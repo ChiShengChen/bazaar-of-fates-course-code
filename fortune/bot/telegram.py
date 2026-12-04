@@ -33,25 +33,9 @@ _users: dict[int, dict] = {}       # telegram user id → {"birth": ..., "sessio
 
 
 _SYSTEMS = ("bazi", "ziwei", "xingming")
-_PLACES = {n for c in cities() for n in (c["name"], *c["aliases"])}     # 城市表裡的名字，整個詞對上才算出生地
 _SYSTEMS += ("meihua",)
-_SYSTEMS = _SYSTEMS + ("astrology",)   # 西洋占星（12-6）
-
-
-def _astro_place(b: BirthInput, text: str) -> BirthInput:
-    """西洋占星（12-6）：/birth 裡若有城市表的地名（台北、高雄、東京…），當出生地而不是姓名；上升與宮位要它的緯度。"""
-    from fortune.geo import cities
-    names = {n for c in cities() for n in [c["name"], *c["aliases"]]}
-    place = next((p for p in text.split() if p in names), None)
-    if not place:
-        return b
-    return b.model_copy(update={"place": place, "longitude": None,
-                                "full_name": None if b.full_name == place else b.full_name}).with_geo()
-
-
-def _astro_birth(b: BirthInput) -> BirthInput:
-    """沒給出生地就當台北（和 _parse_birth 的經度 121.5 一致），上升與宮位才排得出來；台灣日光節約時間由 with_geo 帶入。"""
-    return b if b.place else b.model_copy(update={"place": "台北", "longitude": None}).with_geo()
+_SYSTEMS += ("astrology",)   # 西洋占星（12-6）
+_PLACES = {n for c in cities() for n in (c["name"], *c["aliases"])}     # 城市表裡的名字，整個詞對上才算出生地
 _SYSTEMS += ("xiaoliuren",)        # 小六壬（12-2 加映）
 _SYSTEMS += ("liuren",)                # 大六壬（12-7）
 
@@ -80,7 +64,6 @@ def handle(uid: int, text: str) -> str:
     if text.startswith("/birth"):
         try:
             b = _parse_birth(text[len("/birth"):].strip())
-            b = _astro_place(b, text)                  # 12-6：認得出生地（西洋占星的上升與宮位要緯度）
         except Exception as e:  # noqa: BLE001
             return f"格式不對：{e}\n範例：/birth 1990-06-15 14:30 女"
         sess = start_session(b)
@@ -93,16 +76,16 @@ def handle(uid: int, text: str) -> str:
     system = (text.split()[1:2] or ["bazi"])[0] if text.startswith("/reading") else ""
     if text.startswith("/reading"):                # 扣次數之前先擋掉打錯的系統與缺姓名
         if system not in _SYSTEMS:
-            return "用法：/reading bazi、/reading ziwei、/reading xingming 或 /reading meihua"
+            return "用法：" + "、".join(f"/reading {x}" for x in _SYSTEMS)
         if system == "xingming":
             try:
                 analyze(b.full_name or "")
             except NameInputError as e:
                 return f"{e}。請用 /birth 把姓名加在最後，例如：/birth 1990-06-15 14:30 女 陳美玲"
-        if system == "ziwei" and not b.has_time:
-            return "紫微需要出生時辰，請用 /birth 補上時間。"
         if system == "meihua" and not b.has_time:
             return "梅花易數需要出生時辰（下卦與動爻都要加時辰數）。請用 /birth 補上時間，例如：/birth 1990-06-15 14:30 女"
+        if system == "ziwei" and not b.has_time:
+            return "紫微需要出生時辰，請用 /birth 補上時間。"
         if system == "liuren" and not b.has_time:
             return "大六壬要用時辰起課。請用 /birth 補上時間，例如：/birth 1990-06-15 14:30 女；想占一件事，就填問事當下的日期時間"
     # 解讀與對話會花 AI 費用：跟網站一樣走每人每日次數、全站上限、預算（8-2）
@@ -131,7 +114,7 @@ def handle(uid: int, text: str) -> str:
                     f"動爻第{mh['moving']}爻，體{mh['ti']}用{mh['yong']}・{mh['relations']['ben']['label']}")
         else:
             out += "\n梅花：需要出生時辰"
-        ap = cast("astrology", _astro_birth(b)).payload       # 西洋占星（12-6）
+        ap = cast("astrology", b).payload       # 西洋占星（12-6）
         sun, moon = (next(x for x in ap["planets"] if x["key"] == k) for k in ("sun", "moon"))
         asc = f"上升{ap['angles']['asc']['sign']}座" if ap["angles"] else "上升需要出生時辰"
         out += f"\n占星：太陽{sun['sign']}座、月亮{moon['sign']}座、{asc}"
@@ -141,8 +124,6 @@ def handle(uid: int, text: str) -> str:
             lr = cast("liuren", b, with_alternatives=False).payload
             out += f"\n六壬：{lr['day_gz']}日 {lr['yuejiang']['branch']}將加{lr['occupy']}時，{lr['kind']}，三傳{''.join(x['branch'] for x in lr['chuan'])}"
         return out
-    if text.startswith("/reading") and system == "astrology":
-        b = _astro_birth(b)                            # 12-6：沒給出生地就當台北
     if text.startswith("/reading"):
         try:
             r, _ = make_reading(system, b)
