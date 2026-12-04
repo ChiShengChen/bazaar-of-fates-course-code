@@ -122,3 +122,21 @@ def test_consistency_endpoint_strips_readings_and_reports_cost():
     from fortune.api.main import app
     r = TestClient(app).post("/api/consistency", json={"system": "bazi", "birth": MEI, "runs": 2}).json()
     assert "readings" not in r and r["cost_usd"] == 0.0 and r["runs"] == 2 and len(r["texts"]) == 2
+
+
+def test_expired_sessions_are_removed_from_disk_too(monkeypatch):
+    """對話紀錄超過 SESSION_TTL_HOURS 就刪（8-3）：程式重開前留下、記憶體裡已經沒有的檔也要刪。"""
+    import json
+    import time
+    from fortune.chat import session as S
+    s = get_settings()                                       # 不要 cache_clear：data_dir 要留在 conftest 給的暫存目錄
+    assert "data" in s.data_dir.parts[-1] and s.data_dir.parent.name != "bazaar-of-fates-course"
+    monkeypatch.setattr(s, "session_ttl_hours", 1)
+    d = s.data_dir / "sessions"
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "old1.json").write_text(json.dumps({"id": "old1", "created": time.time() - 7200}), encoding="utf-8")
+    (d / "new1.json").write_text(json.dumps({"id": "new1", "created": time.time()}), encoding="utf-8")
+    assert S.purge_expired(force=True) == 1
+    assert not (d / "old1.json").exists() and (d / "new1.json").exists()
+    monkeypatch.setattr(s, "session_ttl_hours", 0)           # 0＝只放記憶體、不落地：不清
+    assert S.purge_expired(force=True) == 0

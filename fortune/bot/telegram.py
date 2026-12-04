@@ -22,7 +22,7 @@ import httpx
 from fortune.api import limits
 from fortune.birth import BirthInput
 from fortune.chart import cast
-from fortune.chat.session import chat, delete_session, start_session
+from fortune.chat.session import chat, delete_session, purge_expired, start_session
 from fortune.config import get_settings
 from fortune.geo import cities
 from fortune.reading.report import make_reading
@@ -152,6 +152,7 @@ def run() -> None:
         raise SystemExit("請在 .env 設定 TELEGRAM_BOT_TOKEN")
     base = f"https://api.telegram.org/bot{token}"
     offset = None
+    purge_expired(force=True)                             # 重開時，上次留下的過期對話檔先清掉（8-3）
     print("→ Telegram 機器人啟動（long polling）")
     with httpx.Client(timeout=40) as c:
         while True:

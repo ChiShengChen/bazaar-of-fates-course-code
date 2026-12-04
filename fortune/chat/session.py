@@ -57,13 +57,34 @@ def _load(sid: str) -> dict[str, Any] | None:
     return None
 
 
-def purge_expired() -> int:
-    ttl = get_settings().session_ttl_hours * 3600
+_last_purge = 0.0
+
+
+def purge_expired(force: bool = False) -> int:
+    """刪掉超過 SESSION_TTL_HOURS 的對話（8-3 個資「存多久」）：記憶體裡的，加上硬碟上的檔，
+    包括程式重開前留下、記憶體裡已經沒有的。開新對話與 bot 啟動時呼叫；最多每 10 分鐘掃一次。
+    SESSION_TTL_HOURS≤0 表示只放記憶體、不寫硬碟，不設期限。"""
+    global _last_purge
+    s = get_settings()
+    if s.session_ttl_hours <= 0:
+        return 0
     now = time.time()
-    gone = [k for k, v in _SESSIONS.items() if now - v.get("created", 0) > ttl]
+    if not force and now - _last_purge < 600:
+        return 0
+    _last_purge = now
+    ttl = s.session_ttl_hours * 3600
+    gone = {k for k, v in _SESSIONS.items() if now - v.get("created", 0) > ttl}
     for k in gone:
         _SESSIONS.pop(k, None)
-        (get_settings().data_dir / "sessions" / f"{k}.json").unlink(missing_ok=True)
+    d = s.data_dir / "sessions"
+    for f in (d.glob("*.json") if d.exists() else []):
+        try:
+            created = json.loads(f.read_text(encoding="utf-8")).get("created", 0)
+        except (OSError, ValueError):
+            created = f.stat().st_mtime                  # 壞檔：照最後修改時間算
+        if now - created > ttl or f.stem in gone:
+            f.unlink(missing_ok=True)
+            gone.add(f.stem)
     return len(gone)
 
 
@@ -79,6 +100,7 @@ def delete_session(sid: str) -> bool:
 
 def start_session(birth: BirthInput, today: date | None = None, school=None) -> dict[str, Any]:
     from fortune.school import resolve as _resolve_school
+    purge_expired()                                       # 順手清掉過期的對話（含程式重開前留下的檔）
     school = school or _resolve_school()
     charts: dict[str, ChartData] = {"bazi": cast("bazi", birth, today=today, school=school)}
     try:
