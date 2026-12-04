@@ -26,7 +26,7 @@ class Fact(BaseModel):
 
 
 class ChartData(BaseModel):
-    system: Literal["bazi", "ziwei", "xingming", "meihua"]
+    system: Literal["bazi", "ziwei", "xingming", "meihua", "astrology"]
     system_zh: str
     subject: str
     birth: dict[str, Any]
@@ -604,3 +604,13 @@ def cast(system: str, birth: BirthInput, *, school=None, school_name: str | None
     if with_alternatives:
         _attach_alternatives(chart, birth, kw.get("today") or date.today(), school, kw.get("years_ahead", 2))
     return chart
+
+
+# ---------------------------------------------------------------- 西洋占星 → ChartData（12-6；實作在 fortune/astrology/）
+def astrology_chart(birth: BirthInput, *, today: date | None = None, years_ahead: int = 2, school=None, _no_alt: bool = False) -> ChartData:
+    from fortune.astrology.chart import build
+    return build(birth, today=today, years_ahead=years_ahead, school=school, _no_alt=_no_alt)
+
+
+_CHART_FN["astrology"] = astrology_chart
+_SWITCHES["astrology"] = [("astrology", "house_system")]

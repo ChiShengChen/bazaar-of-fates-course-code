@@ -12,6 +12,7 @@
   `birth_time`、`gender`、`place`、`longitude` 都可省略。省略時辰：八字只排三柱；紫微回 `needs_birth_time`。
   `full_name` 只有姓名學用，可省略；複姓或冠夫姓在姓與名之間加空白（`歐陽 娜娜`、`陳林 美玲`），沒空白時第一字當姓（常見複姓自動辨識）。
   有 `place` 但沒 `longitude` 時，伺服器用離線城市表補經度與時區（含台灣日光節約時間）。
+  `latitude`（可省略）只有西洋占星用：上升與宮位要出生地緯度，省略時用 `place` 查城市表；查不到就只排行星、不排上升與宮位。
 - 錯誤格式：`{"error": "<code>", "message": "<中文說明>", ...}`
   - `422 needs_birth_time`：紫微缺時辰，附 `candidates`（十二時辰的命宮主星，給使用者對照）
   - `422 needs_full_name`：姓名學沒填 `full_name`；`422 bad_name`：有非中文字或查不到筆畫的罕用字（訊息會指出哪個字）
@@ -64,6 +65,7 @@
   - 格局事實（擴充包，可選）：`ziwei.geju.<格局名>`（group「格局」；value 如「祿馬交馳（子女宮）」、破格加「，破格」；note 列成格星）。只有 x-iztro 裝得起來、且紫微的閏月／四化／天馬開關是預設值時才有；知識卡 `zwgeju.*`
 - 姓名學：`surname`、`given`、`split_note`、`chars[]{char,role(姓|名),strokes,kangxi,modern,traditional,how}`、`grids[5]{name,id(tian|ren|di|wai|zong),number,shuli,element,yinyang,luck(吉|半吉|凶),formula,role,bazi(喜用|忌|閒)}`、`sancai`（如「金土水」）、`relations{成功運|基礎運|社交運:{kind,text,score}}`、`bazi{favourable[],avoid[],day_master,strength}`
 - 梅花易數：`numbers{year_branch,month,day,hour,upper_sum,lower_sum}`（都從 1 起算）、`lunar{year,year_gz,year_branch,month,day,is_leap,hour_branch,solar_date,text,true_solar,correction_min}`、`hour_note`、`upper`、`lower`、`moving`（1–6，由下往上）、`yong_pos`（上卦｜下卦）、`ben|hu|bian{num,name,upper,lower,lines[6]}`（`lines` 由下而上，1 陽 0 陰）、`ti`、`yong`、`bian_yong`（變卦裡由用卦變出來的卦）、`relations{ben,hu[2],bian,liunian}`（每個 `{kind(bihe|shengti|tike|tisheng|keti),label,verdict,score(+1|−1),why,text}`）、`liunian{year,gz,branch,element}`、`trigrams{卦名:{number,symbol,image,wuxing,nature,lines,id}}`
+- 西洋占星：`planets[10]{key(sun…pluto),name,lon(黃經°),sign,sign_index,deg(星座內度分),house,speed(°/日),retrograde,day_range[2]|null}`、`angles{asc{lon,sign,deg,window_min[進座幾分鐘,再幾分鐘換座]},mc{lon,sign,deg},ramc,obliquity}|null`（沒時辰或出生地為 null）、`houses[]{num,label,topic,cusp,sign,deg,planets[],ruler}`、`aspects[]{id,a,b,type(conjunction|sextile|square|trine|opposition),name,angle,sep,orb}`、`house_system(whole_sign|placidus)|null`、`chart_ruler`、`orb`、`moment{utc,clock,tz_offset_hours,dst_hours,latitude,longitude,geo_note,has_time}`
 
 事實 id 命名：
 
@@ -91,6 +93,11 @@
 | `meihua.ben` `meihua.hu` `meihua.bian` | 本卦、互卦、變卦（note 寫取哪幾爻、哪一爻變） |
 | `meihua.ti` `meihua.yong` `meihua.tiyong` | 體卦、用卦、本卦體用生剋 |
 | `meihua.tiyong.hu` `meihua.tiyong.bian` `meihua.liunian` | 互卦對體（過程）、變卦對體（結局）、今年流年地支對體（課程延伸） |
+| `astro.moment` | 出生時刻（UT）、時區、日光節約、經緯度與來源 |
+| `astro.planet.{sun,moon,mercury,venus,mars,jupiter,saturn,uranus,neptune,pluto}` | 行星：星座度數・宮位・逆行；note 寫黃經與每日速度 |
+| `astro.angle.{asc,mc}` `astro.chart_ruler` | 上升、天頂（note 寫 RAMC、黃赤交角、緯度）、命主星（上升的古典守護星） |
+| `astro.house_system` `astro.house.{1..12}` | 宮制、十二宮（星座或宮頭・宮內行星；note 寫守護星落宮） |
+| `astro.aspect.{a}_{b}` | 主要相位（例 `astro.aspect.jupiter_pluto`）；note 寫兩星黃經、夾角、離正相位幾度與容許度 |
 
 ## 解讀 `Reading`
 
@@ -116,6 +123,7 @@
 六段固定：`overview 總論`、`personality 性格`、`career 事業`、`love 感情`、`wealth 財運`、`year 流年`。
 姓名學的 key 相同，只有第六段標題是「八字配合」（姓名不隨年份變，改看姓名五行與八字喜用）。
 梅花易數的六段標題不變，對應：總論＝本卦體用（兩票）＋互卦＋變卦、性格＝體卦、事業＝互卦對體、感情＝本卦體用、財運＝變卦對體、流年＝今年地支五行對體卦（課程延伸）；生體、比和、體剋 +1，體生、剋體 −1。
+西洋占星的 key 也相同，第六段標題是「相位總覽」（只排本命盤，看全盤和諧與緊張相位的比例，不是流年）。
 `direction` 由程式先依規則判定（吉／平／凶），AI 只負責措辭；這是一致性的來源（6-5）。
 `evidence` 是事實 id、`cards` 是知識卡 id，畫面要能點開顯示原文。
 
@@ -127,6 +135,7 @@
 | POST | `/api/cast` | `{system, birth}` → `ChartData`；`system` ∈ bazi / ziwei / xingming |
 | POST | `/api/cast/all` | `{birth}` → `{bazi, ziwei, ziwei_candidates, xingming, xingming_error}`（紫微缺時辰時 `ziwei` 為 null；沒填 `full_name` 時 `xingming` 為 null，排不出來時 `xingming_error` 寫原因） |
 | POST | `/api/cast`、`/api/cast/all`（梅花易數） | `system: "meihua"` 排梅花；`cast/all` 另回 `meihua`、`meihua_error`（缺時辰時 `meihua` 為 null，`meihua_error` 寫原因） |
+| | | 西洋占星：`/api/cast`、`/api/reading` 的 `system` 也可以是 `astrology`；`/api/cast/all` 多回一個 `astrology`（只有日期也排得出行星）。流派覆寫 `{"overrides": {"astrology": {"house_system": "placidus"}}}` |
 | POST | `/api/reading` | `{system, birth, focus?}` → `Reading`（含 `checks`） |
 | POST | `/api/reading/stream` | 同上，SSE：`event: delta`（文字片段）、`event: done`（完整 `Reading` JSON）、`event: error` |
 | POST | `/api/synastry` | `{a: birth, b: birth}` → `Synastry` |

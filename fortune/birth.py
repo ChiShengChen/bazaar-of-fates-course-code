@@ -19,6 +19,7 @@ class BirthInput(BaseModel):
     gender: str | None = Field(default=None, description="male / female；大運與大限方向需要")
     place: str | None = Field(default=None, description="出生地名（顯示用）")
     longitude: float | None = Field(default=None, ge=-180, le=180, description="出生地經度，算真太陽時用")
+    latitude: float | None = Field(default=None, ge=-90, le=90, description="出生地緯度（西洋占星的上升與宮位用）；空＝依出生地查城市表")
     tz_offset_hours: float = Field(default=8.0, description="出生地時區（台灣 +8；日光節約時間那幾年 +9）")
     dst_hours: float = Field(default=0.0, ge=0, le=2, description="時區裡有幾小時是日光節約時間（查出生地時自動填）；不換算真太陽時，日柱時柱照標準時排")
     use_true_solar_time: bool | None = Field(default=None, description="有經度時是否換算真太陽時；空＝照流派設定")

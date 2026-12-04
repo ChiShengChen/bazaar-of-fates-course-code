@@ -863,3 +863,14 @@ input:focus, select:focus { outline: none; border-color: var(--gold); box-shadow
   .mh-line { width: 48px; }
   .mh-gua-name { font-size: 1rem; }
 }
+
+/* 西洋占星（12-6）：行星位置表、十二宮、相位 */
+.astrology h4 { margin: 14px 0 6px; font-size: 0.85rem; color: var(--ink-mute); letter-spacing: 0.15em; font-weight: 400; }
+.astrology .dtable-wrap { overflow-x: auto; }
+.astro-table td.name, .astro-houses td.name, .astro-aspects td.name { font-family: var(--serif); color: var(--gold); white-space: nowrap; }
+.astro-table td.num, .astro-aspects td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.astro-table td.retro { color: var(--cinnabar); white-space: nowrap; }
+.astro-table tr.astro-angle td { background: var(--gold-soft); }
+.astro-aspects tr.harm td.name { color: var(--jade); }
+.astro-aspects tr.hard td.name { color: var(--cinnabar); }
+.astro-how ul { margin: 6px 0 0; padding-left: 18px; font-size: 0.82rem; color: var(--ink-soft); line-height: 1.6; }

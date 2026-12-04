@@ -26,3 +26,5 @@ xingming:
 meihua:
   hour_source: true_solar
   late_zi: same_day
+astrology:
+  house_system: whole_sign

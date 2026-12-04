@@ -125,6 +125,60 @@ def _meihua_issues(s, sent: str, chart: ChartData) -> list[dict[str, Any]]:
     return out
 
 
+# ---------------------------------------------------------------- 西洋占星（12-6）
+_ASTRO_P = "太陽|月亮|水星|金星|火星|木星|土星|天王星|海王星|冥王星"
+_ASTRO_S = "牡羊|金牛|雙子|巨蟹|獅子|處女|天秤|天蠍|射手|摩羯|水瓶|雙魚"
+_ASTRO_N = {"一": 1, "二": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9, "十": 10, "十一": 11, "十二": 12}
+_ASTRO_ASPECT = {"合相": "conjunction", "六分相": "sextile", "六分": "sextile", "四分相": "square", "四分": "square", "刑": "square",
+                 "三分相": "trine", "三分": "trine", "拱": "trine", "對分相": "opposition", "對分": "opposition", "沖": "opposition"}
+_ASTRO_GENERIC = re.compile(r"一般來說|一般而言|傳統上|通論|所謂|知識卡|如果|假如|若是|例如|舉例|比方")
+_ASTRO_GAP = rf"(?:(?!{_ASTRO_P}|守護|主管|掌管|代表|象徵|宮主)[^，。；：:,與和跟及]){{0,14}}?"   # 「看金星與第七宮」不是落宮宣稱
+
+
+def _astrology_issues(s, sent: str, chart: ChartData) -> list[dict[str, Any]]:
+    """西洋占星：「X 在 Y 座（N°）」「X 在第 N 宮」「上升／天頂 Y 座」「X 與 Y 三分相」「X 逆行」要跟盤上一致。講通論的句子不查。"""
+    p = chart.payload
+    other = {"whole_sign": r"Placidus|普拉西度", "placidus": r"整宮"}.get(p.get("house_system") or "")
+    if _ASTRO_GENERIC.search(sent) or (other and re.search(other, sent, re.I)):
+        return []                                  # 講通論、或在講另一種宮制的句子，不當成對本盤的宣稱
+    by = {x["name"]: x for x in p["planets"]}
+    ang = p.get("angles")
+    out: list[dict[str, Any]] = []
+
+    def bad(rule: str) -> None:
+        out.append({"section": s.key, "sentence": sent.strip(), "rule": rule})
+
+    for m in re.finditer(rf"({_ASTRO_P})(?:在|落在|落入|位於|進入)?({_ASTRO_S})座?\s*(?:(\d{{1,2}})\s*[°度])?", sent):
+        x = by[m.group(1)]
+        if m.group(2) != x["sign"]:
+            bad(f"{m.group(1)}在{x['sign']}座，不是{m.group(2)}座")
+        elif m.group(3) and abs(int(m.group(3)) - int(x["deg"].split("°")[0])) > 1:
+            bad(f"{m.group(1)}是{x['sign']}座 {x['deg']}，不是 {m.group(3)}°")
+    for m in re.finditer(rf"({_ASTRO_P}){_ASTRO_GAP}第(十一|十二|十|[一二三四五六七八九]|1[0-2]|[1-9])宮(?!頭|主|的守護)", sent):
+        n = _ASTRO_N.get(m.group(2)) or int(m.group(2))
+        have = by[m.group(1)]["house"]
+        if have is None:
+            bad("沒有出生時辰或出生地，盤上沒有宮位")
+        elif have != n:
+            bad(f"{m.group(1)}在第{have}宮，不是第{m.group(2)}宮")
+    for label, key in (("上升", "asc"), ("天頂", "mc")):
+        for m in re.finditer(rf"{label}(?:點|星座)?(?:（(?:ASC|MC)）|\((?:ASC|MC)\))?(?:是|在|為|落在|落入|位於|：|:)?\s*({_ASTRO_S})座?", sent):
+            if not ang:
+                bad(f"沒有出生時辰或出生地，{label}資料不足")
+            elif m.group(1) != ang[key]["sign"]:
+                bad(f"{label}是{ang[key]['sign']}座，不是{m.group(1)}座")
+    asp = {frozenset((a["a"], a["b"])): a for a in p["aspects"]}
+    for m in re.finditer(rf"({_ASTRO_P})(?:與|和|跟|、)({_ASTRO_P})(?:之間)?(?:形成|成|呈|有|構成|是)?(?:一?個|一組)?"
+                         r"(合相|六分相|四分相|三分相|對分相|六分|四分|三分|對分|拱|刑|沖)", sent):
+        have = asp.get(frozenset((by[m.group(1)]["key"], by[m.group(2)]["key"])))
+        if not have or have["type"] != _ASTRO_ASPECT[m.group(3)]:
+            bad(f"{m.group(1)}與{m.group(2)}{'是' + have['name'] if have else '沒有容許度內的主要相位'}，不是{m.group(3)}")
+    for m in re.finditer(rf"({_ASTRO_P})(?:正在|處於|呈|為|是)?逆行", sent):
+        if not by[m.group(1)]["retrograde"]:
+            bad(f"{m.group(1)}不是逆行")
+    return out
+
+
 def chart_check(reading: "Reading", chart: ChartData) -> dict[str, Any]:
     v = _vocab_in_chart(chart)
     issues = []
@@ -136,6 +190,8 @@ def chart_check(reading: "Reading", chart: ChartData) -> dict[str, Any]:
                 issues += _xingming_issues(s, sent, chart)
             elif chart.system == "meihua":
                 issues += _meihua_issues(s, sent, chart)
+            elif chart.system == "astrology":
+                issues += _astrology_issues(s, sent, chart)
             elif chart.system == "bazi":
                 for g in TEN_GODS:
                     if g not in sent or g in v["gods"]:

@@ -225,6 +225,8 @@ def mock_reading(chart: ChartData, cards: list[Card], dirs: list[Direction], per
             f"{ln.label}：{ln.value}，{rel['liunian']['text']}。{tone[d.direction]}。"
             "這一段是課程延伸：比照梅花看體卦得不得時令的「卦氣」，把今年地支的五行對體卦論生剋，不是《梅花易數》原文的流年法。",
             ["meihua.liunian", "meihua.ti"], [ty(rel["liunian"]), bagua(ti)]))
+    elif chart.system == "astrology":
+        parts.append(_mock_astrology(chart, dirs, sec, tone))
     else:
         life, soul, five = f["ziwei.palace.命宮"], f["ziwei.soul_star"], f["ziwei.five_class"]
         d0 = next(x for x in dirs if x.key == "overview")
@@ -264,6 +266,101 @@ def mock_reading(chart: ChartData, cards: list[Card], dirs: list[Direction], per
         parts[gi] = re.sub(r"\n依據：(.*)\n知識卡：(.*)\n$",
                            lambda m: f"\n{add}\n依據：{merge(m.group(1), [x.id for x in gj])}\n知識卡：{merge(m.group(2), gc)}\n", parts[gi])
     return "\n".join(parts)
+
+
+def _mock_astrology(chart: ChartData, dirs: list[Direction], sec, tone: dict[str, str]) -> str:
+    """西洋占星（12-6）的離線解讀：同一套事實、卡、方向規則，模板組句；每個「X 在 Y 座」「X 與 Y 三分相」都能被 chart_check 對回盤上。"""
+    from fortune.astrology.engine import ASPECT_ZH, SIGN_ELEMENT, SIGN_IDS, SIGN_MODALITY, SIGNS, house_zh
+    p = chart.payload
+    pl = {x["key"]: x for x in p["planets"]}
+    ang = p.get("angles")
+    sid = lambda sign: f"sign.{SIGN_IDS[SIGNS.index(sign)]}"  # noqa: E731
+    d = {x.key: x for x in dirs}
+
+    def where(k: str) -> str:
+        x = pl[k]
+        return f"{x['name']}在{x['sign']}座" + (f"・{house_zh(x['house'])}" if x["house"] else "")
+
+    def aspects_of(k: str) -> list[dict]:
+        return [a for a in p["aspects"] if k in (a["a"], a["b"])]
+
+    def asp_text(k: str) -> str:
+        xs = aspects_of(k)
+        return "、".join(f"{pl[k]['name']}與{pl[a['b'] if a['a'] == k else a['a']]['name']}{a['name']}" for a in xs) or f"{pl[k]['name']}沒有容許度內的主要相位"
+
+    def in_house(n: int) -> str:
+        names = "、".join(pl[k]["name"] for k in p["houses"][n - 1]["planets"])
+        return f"宮內有{names}" if names else "宮內沒有行星"
+
+    def style(sign: str) -> str:
+        i = SIGNS.index(sign)
+        return f"{SIGN_ELEMENT[i % 4]}象・{SIGN_MODALITY[i % 3]}星座"
+
+    acards = lambda xs: [f"aspect.{a['type']}" for a in xs]  # noqa: E731
+    out = []
+    sun, moon = pl["sun"], pl["moon"]
+    if ang:
+        r = p["chart_ruler"]
+        out.append(sec("overview",
+            f"上升{ang['asc']['sign']}座（{ang['asc']['deg']}），命主星是{pl[r]['name']}，{where(r)}。{where('sun')}，{where('moon')}。"
+            f"{tone[d['overview'].direction]}。這一段的方向來自：{d['overview'].reason}。",
+            d["overview"].evidence[:4] + ["astro.planet.sun", "astro.planet.moon"],
+            [sid(ang["asc"]["sign"]), f"planet.{r}", "house.1"]))
+    else:
+        out.append(sec("overview",
+            f"這張盤資料不足：沒有出生時辰或出生地，就沒有上升與宮位。{where('sun')}，{where('moon')}；總論改看太陽。"
+            f"{tone[d['overview'].direction]}。這一段的方向來自：{d['overview'].reason}。",
+            d["overview"].evidence + ["astro.planet.moon"], ["planet.sun", sid(sun["sign"])]))
+
+    asc_txt = (f"上升{ang['asc']['sign']}座（{style(ang['asc']['sign'])}），是別人對你的第一印象與面對世界的姿態。" if ang
+               else "上升需要出生時辰與出生地，這張盤資料不足，只看太陽與月亮。")
+    out.append(sec("personality",
+        f"性格看太陽、月亮、上升三個點。太陽在{sun['sign']}座（{style(sun['sign'])}），是意志與人生主軸；"
+        f"月亮在{moon['sign']}座（{style(moon['sign'])}），是情緒與安全感的來源；{asc_txt}"
+        "三個星座各自的特質見知識卡，彼此不同的地方，常是內在需要協調的地方。",
+        ["astro.planet.sun", "astro.planet.moon", "astro.angle.asc"],
+        ["planet.sun", "planet.moon", sid(sun["sign"]), sid(moon["sign"])] + ([sid(ang["asc"]["sign"])] if ang else [])))
+
+    if ang:
+        from fortune.astrology.engine import RULER
+        mr = RULER[int(ang["mc"]["lon"] // 30) % 12]
+        h10 = p["houses"][9]
+        out.append(sec("career",
+            f"事業看第十宮與天頂。天頂在{ang['mc']['sign']}座，守護星是{pl[mr]['name']}，{where(mr)}；第十宮是{h10['sign']}座，{in_house(10)}。"
+            f"{tone[d['career'].direction]}；判定規則：{d['career'].reason}。",
+            d["career"].evidence,
+            ["house.10", f"planet.{mr}", sid(ang["mc"]["sign"])] + [f"planet.{k}" for k in h10["planets"]]))
+    else:
+        out.append(sec("career", "事業看第十宮與天頂，需要出生時辰與出生地才排得出來；這張盤資料不足，這一段不下判斷。",
+                       d["career"].evidence, ["house.10"]))
+
+    venus = pl["venus"]
+    h7 = (f"第七宮是{p['houses'][6]['sign']}座，{in_house(7)}。" if ang else "第七宮需要出生時辰與出生地，資料不足，這段只看金星。")
+    out.append(sec("love",
+        f"感情看金星與第七宮。{where('venus')}；{asp_text('venus')}。{h7}{tone[d['love'].direction]}；判定規則：{d['love'].reason}。",
+        d["love"].evidence, ["planet.venus", sid(venus["sign"])] + (["house.7"] if ang else []) + acards(aspects_of("venus"))))
+
+    if ang:
+        h2 = p["houses"][1]
+        out.append(sec("wealth",
+            f"財運看第二宮與它的守護星。第二宮是{h2['sign']}座，{in_house(2)}；守護星{pl[h2['ruler']]['name']}，{where(h2['ruler'])}；{asp_text(h2['ruler'])}。"
+            f"{tone[d['wealth'].direction]}；判定規則：{d['wealth'].reason}。",
+            d["wealth"].evidence, ["house.2", f"planet.{h2['ruler']}"] + [f"planet.{k}" for k in h2["planets"]]))
+    else:
+        out.append(sec("wealth", "財運看第二宮與它的守護星，需要出生時辰與出生地才排得出來；這張盤資料不足，這一段不下判斷。",
+                       d["wealth"].evidence, ["house.2"]))
+
+    asp = p["aspects"]
+    harm = [a for a in asp if a["type"] in ("trine", "sextile")]
+    hard = [a for a in asp if a["type"] in ("square", "opposition")]
+    tight = sorted(asp, key=lambda a: a["orb"])[:3]
+    tight_txt = "、".join(f"{pl[a['a']]['name']}與{pl[a['b']]['name']}{ASPECT_ZH[a['type']]}（差 {a['orb']:.2f}°）" for a in tight)
+    out.append(sec("year",
+        (f"全盤共有 {len(asp)} 組主要相位：和諧（三分、六分）{len(harm)} 組、緊張（四分、對分）{len(hard)} 組、合相 {len(asp) - len(harm) - len(hard)} 組。"
+         f"最緊密的是{tight_txt}，容許度越小，影響通常越明顯。" if asp else "這張盤沒有落在容許度內的主要相位。")
+        + f"{tone[d['year'].direction]}。這一段看的是本命盤的整體結構，不是流年；行運不在本單元。",
+        d["year"].evidence or ["astro.planet.sun", "astro.planet.moon"], acards(asp)))
+    return "\n".join(out)
 
 
 # ---------------------------------------------------------------- 主流程

@@ -5821,3 +5821,1636 @@ Object.assign(window.MOCK_DATA.cards, {
     "body": "## 意義\n體卦的五行生用卦（或互卦、變卦、流年地支），本卦叫「體生用」，我洩於彼。梅花易數以體生用為凶，主耗損；主專案判語「凶（耗洩）」，課程規則 −1。\n\n## 正面\n- 付出、照顧別人，願意給（描述面，課程整理）。\n\n## 負面\n- 耗損、付出多回收少，精力或資源外流。\n\n## 常見組合\n- 本卦體生用、互卦生體：雖有耗損，過程中有補充。\n\n## 出處\n- 體用生剋分吉凶：舊題宋・邵雍《梅花易數》（課程整理，非原文引用）\n- 判語（吉、小吉、凶（耗洩）、凶（受制））：沿用主專案 fortune/engines/iching\n- 課程分數（+1／−1）與正面、負面描述：課程編寫\n"
   }
 });
+
+// 西洋占星（12-6，小美 1990-06-15 14:30 台北）：ChartData 與離線解讀由 fortune.chart／fortune.reading 實際產生；知識卡只放解讀引用到的。
+window.MOCK_DATA.astrology = {
+  "system": "astrology",
+  "system_zh": "西洋占星",
+  "subject": "小美・1990-06-15 14:30・台北",
+  "birth": {
+    "name": "小美",
+    "full_name": null,
+    "birth_date": "1990-06-15",
+    "birth_time": "14:30:00",
+    "gender": "female",
+    "place": "台北",
+    "longitude": 121.56,
+    "latitude": null,
+    "tz_offset_hours": 8.0,
+    "dst_hours": 0.0,
+    "use_true_solar_time": null
+  },
+  "cast_at": "2026-10-08T10:00:00",
+  "facts": [
+    {
+      "id": "astro.moment",
+      "group": "基本",
+      "label": "出生時刻（世界時）",
+      "value": "1990-06-15 06:30 UT",
+      "note": "手錶 1990-06-15 14:30、時區 UTC+8；出生地 台北，緯度 25.04°、經度 121.56°（緯度依出生地「台北」查表）",
+      "how": "世界時 UT＝手錶時間－時區。台灣日光節約時間那幾年（例如 1975 年 4/1–9/30）時區是 UTC+9，查出生地時自動帶入；忘了扣回會差一小時，上升差 15° 左右。沒有時辰以當地正午計。",
+      "alternatives": []
+    },
+    {
+      "id": "astro.planet.sun",
+      "group": "行星",
+      "label": "太陽",
+      "value": "雙子座 23°54′・第九宮",
+      "note": "黃經 83.91°＝雙子座起點 60°＋23.91°；每日 +0.96°；介於芒種（75°）與夏至（90°）之間",
+      "how": "太陽視黃經直接呼叫 4-3 算節氣的同一個函式 sun_longitude（fortune/calendar/solar_terms.py）：ephem 算太陽此刻的視赤經赤緯（含光行差、章動），換成當日黃道座標。黃經每 30° 一個星座（0° 牡羊、30° 金牛……），每 15° 一個節氣，所以星座的起點正好是中氣（春分 0°、夏至 90°、秋分 180°、冬至 270°），寒露 195° 是天秤座 15°。",
+      "alternatives": [
+        {
+          "switch": "astrology.house_system",
+          "option": "placidus",
+          "label": "Placidus（依時間三等分宮頭）",
+          "value": "雙子座 23°54′・第八宮"
+        }
+      ]
+    },
+    {
+      "id": "astro.planet.moon",
+      "group": "行星",
+      "label": "月亮",
+      "value": "雙魚座 12°18′・第六宮",
+      "note": "黃經 342.31°＝雙魚座起點 330°＋12.31°；每日 +13.28°",
+      "how": "和太陽同一個寫法：ephem 算這顆行星此刻的地心視位置，換成當日黃道座標的黃經；黃經 ÷ 30 的整數部分決定星座。每日速度＝前後各半天的黃經相減，負數就是逆行（從地球看起來往回走）。",
+      "alternatives": [
+        {
+          "switch": "astrology.house_system",
+          "option": "placidus",
+          "label": "Placidus（依時間三等分宮頭）",
+          "value": "雙魚座 12°18′・第五宮"
+        }
+      ]
+    },
+    {
+      "id": "astro.planet.mercury",
+      "group": "行星",
+      "label": "水星",
+      "value": "雙子座 5°17′・第九宮",
+      "note": "黃經 65.30°＝雙子座起點 60°＋5.30°；每日 +1.71°",
+      "how": "和太陽同一個寫法：ephem 算這顆行星此刻的地心視位置，換成當日黃道座標的黃經；黃經 ÷ 30 的整數部分決定星座。每日速度＝前後各半天的黃經相減，負數就是逆行（從地球看起來往回走）。",
+      "alternatives": [
+        {
+          "switch": "astrology.house_system",
+          "option": "placidus",
+          "label": "Placidus（依時間三等分宮頭）",
+          "value": "雙子座 5°17′・第八宮"
+        }
+      ]
+    },
+    {
+      "id": "astro.planet.venus",
+      "group": "行星",
+      "label": "金星",
+      "value": "金牛座 18°30′・第八宮",
+      "note": "黃經 48.51°＝金牛座起點 30°＋18.51°；每日 +1.18°",
+      "how": "和太陽同一個寫法：ephem 算這顆行星此刻的地心視位置，換成當日黃道座標的黃經；黃經 ÷ 30 的整數部分決定星座。每日速度＝前後各半天的黃經相減，負數就是逆行（從地球看起來往回走）。",
+      "alternatives": [
+        {
+          "switch": "astrology.house_system",
+          "option": "placidus",
+          "label": "Placidus（依時間三等分宮頭）",
+          "value": "金牛座 18°30′・第七宮"
+        }
+      ]
+    },
+    {
+      "id": "astro.planet.mars",
+      "group": "行星",
+      "label": "火星",
+      "value": "牡羊座 10°52′・第七宮",
+      "note": "黃經 10.88°＝牡羊座起點 0°＋10.88°；每日 +0.72°",
+      "how": "和太陽同一個寫法：ephem 算這顆行星此刻的地心視位置，換成當日黃道座標的黃經；黃經 ÷ 30 的整數部分決定星座。每日速度＝前後各半天的黃經相減，負數就是逆行（從地球看起來往回走）。",
+      "alternatives": [
+        {
+          "switch": "astrology.house_system",
+          "option": "placidus",
+          "label": "Placidus（依時間三等分宮頭）",
+          "value": "牡羊座 10°52′・第六宮"
+        }
+      ]
+    },
+    {
+      "id": "astro.planet.jupiter",
+      "group": "行星",
+      "label": "木星",
+      "value": "巨蟹座 15°50′・第十宮",
+      "note": "黃經 105.84°＝巨蟹座起點 90°＋15.84°；每日 +0.22°",
+      "how": "和太陽同一個寫法：ephem 算這顆行星此刻的地心視位置，換成當日黃道座標的黃經；黃經 ÷ 30 的整數部分決定星座。每日速度＝前後各半天的黃經相減，負數就是逆行（從地球看起來往回走）。",
+      "alternatives": [
+        {
+          "switch": "astrology.house_system",
+          "option": "placidus",
+          "label": "Placidus（依時間三等分宮頭）",
+          "value": "巨蟹座 15°50′・第九宮"
+        }
+      ]
+    },
+    {
+      "id": "astro.planet.saturn",
+      "group": "行星",
+      "label": "土星",
+      "value": "摩羯座 24°02′・第四宮・逆行",
+      "note": "黃經 294.05°＝摩羯座起點 270°＋24.05°；每日 -0.06°（負值＝逆行）",
+      "how": "和太陽同一個寫法：ephem 算這顆行星此刻的地心視位置，換成當日黃道座標的黃經；黃經 ÷ 30 的整數部分決定星座。每日速度＝前後各半天的黃經相減，負數就是逆行（從地球看起來往回走）。",
+      "alternatives": [
+        {
+          "switch": "astrology.house_system",
+          "option": "placidus",
+          "label": "Placidus（依時間三等分宮頭）",
+          "value": "摩羯座 24°02′・第三宮・逆行"
+        }
+      ]
+    },
+    {
+      "id": "astro.planet.uranus",
+      "group": "行星",
+      "label": "天王星",
+      "value": "摩羯座 8°10′・第四宮・逆行",
+      "note": "黃經 278.17°＝摩羯座起點 270°＋8.17°；每日 -0.04°（負值＝逆行）",
+      "how": "和太陽同一個寫法：ephem 算這顆行星此刻的地心視位置，換成當日黃道座標的黃經；黃經 ÷ 30 的整數部分決定星座。每日速度＝前後各半天的黃經相減，負數就是逆行（從地球看起來往回走）。",
+      "alternatives": [
+        {
+          "switch": "astrology.house_system",
+          "option": "placidus",
+          "label": "Placidus（依時間三等分宮頭）",
+          "value": "摩羯座 8°10′・第三宮・逆行"
+        }
+      ]
+    },
+    {
+      "id": "astro.planet.neptune",
+      "group": "行星",
+      "label": "海王星",
+      "value": "摩羯座 13°43′・第四宮・逆行",
+      "note": "黃經 283.72°＝摩羯座起點 270°＋13.72°；每日 -0.02°（負值＝逆行）",
+      "how": "和太陽同一個寫法：ephem 算這顆行星此刻的地心視位置，換成當日黃道座標的黃經；黃經 ÷ 30 的整數部分決定星座。每日速度＝前後各半天的黃經相減，負數就是逆行（從地球看起來往回走）。",
+      "alternatives": [
+        {
+          "switch": "astrology.house_system",
+          "option": "placidus",
+          "label": "Placidus（依時間三等分宮頭）",
+          "value": "摩羯座 13°43′・第三宮・逆行"
+        }
+      ]
+    },
+    {
+      "id": "astro.planet.pluto",
+      "group": "行星",
+      "label": "冥王星",
+      "value": "天蠍座 15°24′・第二宮・逆行",
+      "note": "黃經 225.41°＝天蠍座起點 210°＋15.41°；每日 -0.02°（負值＝逆行）",
+      "how": "和太陽同一個寫法：ephem 算這顆行星此刻的地心視位置，換成當日黃道座標的黃經；黃經 ÷ 30 的整數部分決定星座。每日速度＝前後各半天的黃經相減，負數就是逆行（從地球看起來往回走）。",
+      "alternatives": [
+        {
+          "switch": "astrology.house_system",
+          "option": "placidus",
+          "label": "Placidus（依時間三等分宮頭）",
+          "value": "天蠍座 15°24′・第一宮・逆行"
+        }
+      ]
+    },
+    {
+      "id": "astro.angle.asc",
+      "group": "四軸",
+      "label": "上升（ASC）",
+      "value": "天秤座 29°06′",
+      "note": "黃經 209.11°；地方恆星時 RAMC 122.35°、黃赤交角 23.44°、緯度 25.04°；上升 129 分鐘前才進天秤座、再 4 分鐘換到天蠍座",
+      "how": "上升＝出生那一刻東方地平線與黃道的交點。先用 ephem 算出生地的地方恆星時 RAMC（看經度），再代公式 λ = atan2(cos RAMC, −(sin RAMC·cos ε + tan φ·sin ε))，ε 是黃赤交角、φ 是緯度，取東邊那一支。上升大約每 4 分鐘走 1°、兩小時換一個星座，出生時間差幾分鐘就可能換上升星座。",
+      "alternatives": []
+    },
+    {
+      "id": "astro.angle.mc",
+      "group": "四軸",
+      "label": "天頂（MC）",
+      "value": "獅子座 0°09′",
+      "note": "黃經 120.16°；RAMC 122.35°、黃赤交角 23.44°",
+      "how": "天頂＝子午線與黃道的交點（正南方最高處）：λ = atan2(sin RAMC, cos RAMC·cos ε)。",
+      "alternatives": []
+    },
+    {
+      "id": "astro.chart_ruler",
+      "group": "四軸",
+      "label": "命主星（上升守護星）",
+      "value": "金星（金牛座 18°30′・第八宮）",
+      "note": "上升天秤座，古典守護星是金星",
+      "how": "古典守護星（Ptolemy 的廟宮表）：牡羊、天蠍→火星；金牛、天秤→金星；雙子、處女→水星；巨蟹→月亮；獅子→太陽；射手、雙魚→木星；摩羯、水瓶→土星。現代占星把天蠍、水瓶、雙魚改給冥王星、天王星、海王星，課程採古典（同主專案）。",
+      "alternatives": [
+        {
+          "switch": "astrology.house_system",
+          "option": "placidus",
+          "label": "Placidus（依時間三等分宮頭）",
+          "value": "金星（金牛座 18°30′・第七宮）"
+        }
+      ]
+    },
+    {
+      "id": "astro.house_system",
+      "group": "宮位",
+      "label": "宮制",
+      "value": "整宮制（Whole Sign）",
+      "note": "本盤依流派設定 astrology.house_system；另一派見盤面「派」標記",
+      "how": "整宮制：上升所在的整個星座算第一宮，下一個星座第二宮，依序排滿十二宮；行星在哪個星座就在哪一宮。最古老的分宮法，也是主專案的預設。",
+      "alternatives": [
+        {
+          "switch": "astrology.house_system",
+          "option": "placidus",
+          "label": "Placidus（依時間三等分宮頭）",
+          "value": "Placidus 不等宮制"
+        }
+      ]
+    },
+    {
+      "id": "astro.house.1",
+      "group": "宮位",
+      "label": "第一宮（自我）",
+      "value": "天秤座・空宮",
+      "note": "天秤座的守護星金星在第八宮",
+      "how": "整宮制：上升所在的整個星座算第一宮，下一個星座第二宮，依序排滿十二宮；行星在哪個星座就在哪一宮。最古老的分宮法，也是主專案的預設。",
+      "alternatives": [
+        {
+          "switch": "astrology.house_system",
+          "option": "placidus",
+          "label": "Placidus（依時間三等分宮頭）",
+          "value": "宮頭 天秤座 29°06′・冥王星"
+        }
+      ]
+    },
+    {
+      "id": "astro.house.2",
+      "group": "宮位",
+      "label": "第二宮（財帛）",
+      "value": "天蠍座・冥王星",
+      "note": "天蠍座的守護星火星在第七宮",
+      "how": "整宮制：上升所在的整個星座算第一宮，下一個星座第二宮，依序排滿十二宮；行星在哪個星座就在哪一宮。最古老的分宮法，也是主專案的預設。",
+      "alternatives": [
+        {
+          "switch": "astrology.house_system",
+          "option": "placidus",
+          "label": "Placidus（依時間三等分宮頭）",
+          "value": "宮頭 天蠍座 28°09′・空宮"
+        }
+      ]
+    },
+    {
+      "id": "astro.house.3",
+      "group": "宮位",
+      "label": "第三宮（溝通）",
+      "value": "射手座・空宮",
+      "note": "射手座的守護星木星在第十宮",
+      "how": "整宮制：上升所在的整個星座算第一宮，下一個星座第二宮，依序排滿十二宮；行星在哪個星座就在哪一宮。最古老的分宮法，也是主專案的預設。",
+      "alternatives": [
+        {
+          "switch": "astrology.house_system",
+          "option": "placidus",
+          "label": "Placidus（依時間三等分宮頭）",
+          "value": "宮頭 射手座 28°34′・土星、天王星、海王星"
+        }
+      ]
+    },
+    {
+      "id": "astro.house.4",
+      "group": "宮位",
+      "label": "第四宮（家庭）",
+      "value": "摩羯座・土星、天王星、海王星",
+      "note": "摩羯座的守護星土星在第四宮",
+      "how": "整宮制：上升所在的整個星座算第一宮，下一個星座第二宮，依序排滿十二宮；行星在哪個星座就在哪一宮。最古老的分宮法，也是主專案的預設。",
+      "alternatives": [
+        {
+          "switch": "astrology.house_system",
+          "option": "placidus",
+          "label": "Placidus（依時間三等分宮頭）",
+          "value": "宮頭 水瓶座 0°09′・空宮"
+        }
+      ]
+    },
+    {
+      "id": "astro.house.5",
+      "group": "宮位",
+      "label": "第五宮（戀愛與創作）",
+      "value": "水瓶座・空宮",
+      "note": "水瓶座的守護星土星在第四宮",
+      "how": "整宮制：上升所在的整個星座算第一宮，下一個星座第二宮，依序排滿十二宮；行星在哪個星座就在哪一宮。最古老的分宮法，也是主專案的預設。",
+      "alternatives": [
+        {
+          "switch": "astrology.house_system",
+          "option": "placidus",
+          "label": "Placidus（依時間三等分宮頭）",
+          "value": "宮頭 雙魚座 2°02′・月亮"
+        }
+      ]
+    },
+    {
+      "id": "astro.house.6",
+      "group": "宮位",
+      "label": "第六宮（日常工作）",
+      "value": "雙魚座・月亮",
+      "note": "雙魚座的守護星木星在第十宮",
+      "how": "整宮制：上升所在的整個星座算第一宮，下一個星座第二宮，依序排滿十二宮；行星在哪個星座就在哪一宮。最古老的分宮法，也是主專案的預設。",
+      "alternatives": [
+        {
+          "switch": "astrology.house_system",
+          "option": "placidus",
+          "label": "Placidus（依時間三等分宮頭）",
+          "value": "宮頭 牡羊座 2°15′・火星"
+        }
+      ]
+    },
+    {
+      "id": "astro.house.7",
+      "group": "宮位",
+      "label": "第七宮（伴侶）",
+      "value": "牡羊座・火星",
+      "note": "牡羊座的守護星火星在第七宮",
+      "how": "整宮制：上升所在的整個星座算第一宮，下一個星座第二宮，依序排滿十二宮；行星在哪個星座就在哪一宮。最古老的分宮法，也是主專案的預設。",
+      "alternatives": [
+        {
+          "switch": "astrology.house_system",
+          "option": "placidus",
+          "label": "Placidus（依時間三等分宮頭）",
+          "value": "宮頭 牡羊座 29°06′・金星"
+        }
+      ]
+    },
+    {
+      "id": "astro.house.8",
+      "group": "宮位",
+      "label": "第八宮（共同資源）",
+      "value": "金牛座・金星",
+      "note": "金牛座的守護星金星在第八宮",
+      "how": "整宮制：上升所在的整個星座算第一宮，下一個星座第二宮，依序排滿十二宮；行星在哪個星座就在哪一宮。最古老的分宮法，也是主專案的預設。",
+      "alternatives": [
+        {
+          "switch": "astrology.house_system",
+          "option": "placidus",
+          "label": "Placidus（依時間三等分宮頭）",
+          "value": "宮頭 金牛座 28°09′・太陽、水星"
+        }
+      ]
+    },
+    {
+      "id": "astro.house.9",
+      "group": "宮位",
+      "label": "第九宮（遠行與信念）",
+      "value": "雙子座・太陽、水星",
+      "note": "雙子座的守護星水星在第九宮",
+      "how": "整宮制：上升所在的整個星座算第一宮，下一個星座第二宮，依序排滿十二宮；行星在哪個星座就在哪一宮。最古老的分宮法，也是主專案的預設。",
+      "alternatives": [
+        {
+          "switch": "astrology.house_system",
+          "option": "placidus",
+          "label": "Placidus（依時間三等分宮頭）",
+          "value": "宮頭 雙子座 28°34′・木星"
+        }
+      ]
+    },
+    {
+      "id": "astro.house.10",
+      "group": "宮位",
+      "label": "第十宮（事業）",
+      "value": "巨蟹座・木星",
+      "note": "巨蟹座的守護星月亮在第六宮",
+      "how": "整宮制：上升所在的整個星座算第一宮，下一個星座第二宮，依序排滿十二宮；行星在哪個星座就在哪一宮。最古老的分宮法，也是主專案的預設。",
+      "alternatives": [
+        {
+          "switch": "astrology.house_system",
+          "option": "placidus",
+          "label": "Placidus（依時間三等分宮頭）",
+          "value": "宮頭 獅子座 0°09′・空宮"
+        }
+      ]
+    },
+    {
+      "id": "astro.house.11",
+      "group": "宮位",
+      "label": "第十一宮（朋友與願望）",
+      "value": "獅子座・空宮",
+      "note": "獅子座的守護星太陽在第九宮",
+      "how": "整宮制：上升所在的整個星座算第一宮，下一個星座第二宮，依序排滿十二宮；行星在哪個星座就在哪一宮。最古老的分宮法，也是主專案的預設。",
+      "alternatives": [
+        {
+          "switch": "astrology.house_system",
+          "option": "placidus",
+          "label": "Placidus（依時間三等分宮頭）",
+          "value": "宮頭 處女座 2°02′・空宮"
+        }
+      ]
+    },
+    {
+      "id": "astro.house.12",
+      "group": "宮位",
+      "label": "第十二宮（內在與隱退）",
+      "value": "處女座・空宮",
+      "note": "處女座的守護星水星在第九宮",
+      "how": "整宮制：上升所在的整個星座算第一宮，下一個星座第二宮，依序排滿十二宮；行星在哪個星座就在哪一宮。最古老的分宮法，也是主專案的預設。",
+      "alternatives": [
+        {
+          "switch": "astrology.house_system",
+          "option": "placidus",
+          "label": "Placidus（依時間三等分宮頭）",
+          "value": "宮頭 天秤座 2°15′・空宮"
+        }
+      ]
+    },
+    {
+      "id": "astro.aspect.moon_jupiter",
+      "group": "相位",
+      "label": "月亮－木星",
+      "value": "三分相（120°）",
+      "note": "月亮 342.31°、木星 105.84°，相距 123.53°，離 120° 差 3.53°（容許度 6°）",
+      "how": "兩顆行星的黃經相減取 0–180° 的夾角，落在 0°、60°、90°、120°、180° 的 ±6° 之內就算相位（容許度照主專案，一律 6°）。三分、六分是和諧相位，四分、對分是緊張相位（Ptolemy 的分法）；合相的吉凶看是哪兩顆星。",
+      "alternatives": []
+    },
+    {
+      "id": "astro.aspect.moon_uranus",
+      "group": "相位",
+      "label": "月亮－天王星",
+      "value": "六分相（60°）",
+      "note": "月亮 342.31°、天王星 278.17°，相距 64.13°，離 60° 差 4.13°（容許度 6°）",
+      "how": "兩顆行星的黃經相減取 0–180° 的夾角，落在 0°、60°、90°、120°、180° 的 ±6° 之內就算相位（容許度照主專案，一律 6°）。三分、六分是和諧相位，四分、對分是緊張相位（Ptolemy 的分法）；合相的吉凶看是哪兩顆星。",
+      "alternatives": []
+    },
+    {
+      "id": "astro.aspect.moon_neptune",
+      "group": "相位",
+      "label": "月亮－海王星",
+      "value": "六分相（60°）",
+      "note": "月亮 342.31°、海王星 283.72°，相距 58.58°，離 60° 差 1.42°（容許度 6°）",
+      "how": "兩顆行星的黃經相減取 0–180° 的夾角，落在 0°、60°、90°、120°、180° 的 ±6° 之內就算相位（容許度照主專案，一律 6°）。三分、六分是和諧相位，四分、對分是緊張相位（Ptolemy 的分法）；合相的吉凶看是哪兩顆星。",
+      "alternatives": []
+    },
+    {
+      "id": "astro.aspect.moon_pluto",
+      "group": "相位",
+      "label": "月亮－冥王星",
+      "value": "三分相（120°）",
+      "note": "月亮 342.31°、冥王星 225.41°，相距 116.90°，離 120° 差 3.10°（容許度 6°）",
+      "how": "兩顆行星的黃經相減取 0–180° 的夾角，落在 0°、60°、90°、120°、180° 的 ±6° 之內就算相位（容許度照主專案，一律 6°）。三分、六分是和諧相位，四分、對分是緊張相位（Ptolemy 的分法）；合相的吉凶看是哪兩顆星。",
+      "alternatives": []
+    },
+    {
+      "id": "astro.aspect.mercury_mars",
+      "group": "相位",
+      "label": "水星－火星",
+      "value": "六分相（60°）",
+      "note": "水星 65.30°、火星 10.88°，相距 54.42°，離 60° 差 5.58°（容許度 6°）",
+      "how": "兩顆行星的黃經相減取 0–180° 的夾角，落在 0°、60°、90°、120°、180° 的 ±6° 之內就算相位（容許度照主專案，一律 6°）。三分、六分是和諧相位，四分、對分是緊張相位（Ptolemy 的分法）；合相的吉凶看是哪兩顆星。",
+      "alternatives": []
+    },
+    {
+      "id": "astro.aspect.venus_jupiter",
+      "group": "相位",
+      "label": "金星－木星",
+      "value": "六分相（60°）",
+      "note": "金星 48.51°、木星 105.84°，相距 57.33°，離 60° 差 2.67°（容許度 6°）",
+      "how": "兩顆行星的黃經相減取 0–180° 的夾角，落在 0°、60°、90°、120°、180° 的 ±6° 之內就算相位（容許度照主專案，一律 6°）。三分、六分是和諧相位，四分、對分是緊張相位（Ptolemy 的分法）；合相的吉凶看是哪兩顆星。",
+      "alternatives": []
+    },
+    {
+      "id": "astro.aspect.venus_saturn",
+      "group": "相位",
+      "label": "金星－土星",
+      "value": "三分相（120°）",
+      "note": "金星 48.51°、土星 294.05°，相距 114.46°，離 120° 差 5.54°（容許度 6°）",
+      "how": "兩顆行星的黃經相減取 0–180° 的夾角，落在 0°、60°、90°、120°、180° 的 ±6° 之內就算相位（容許度照主專案，一律 6°）。三分、六分是和諧相位，四分、對分是緊張相位（Ptolemy 的分法）；合相的吉凶看是哪兩顆星。",
+      "alternatives": []
+    },
+    {
+      "id": "astro.aspect.venus_neptune",
+      "group": "相位",
+      "label": "金星－海王星",
+      "value": "三分相（120°）",
+      "note": "金星 48.51°、海王星 283.72°，相距 124.79°，離 120° 差 4.79°（容許度 6°）",
+      "how": "兩顆行星的黃經相減取 0–180° 的夾角，落在 0°、60°、90°、120°、180° 的 ±6° 之內就算相位（容許度照主專案，一律 6°）。三分、六分是和諧相位，四分、對分是緊張相位（Ptolemy 的分法）；合相的吉凶看是哪兩顆星。",
+      "alternatives": []
+    },
+    {
+      "id": "astro.aspect.venus_pluto",
+      "group": "相位",
+      "label": "金星－冥王星",
+      "value": "對分相（180°）",
+      "note": "金星 48.51°、冥王星 225.41°，相距 176.90°，離 180° 差 3.10°（容許度 6°）",
+      "how": "兩顆行星的黃經相減取 0–180° 的夾角，落在 0°、60°、90°、120°、180° 的 ±6° 之內就算相位（容許度照主專案，一律 6°）。三分、六分是和諧相位，四分、對分是緊張相位（Ptolemy 的分法）；合相的吉凶看是哪兩顆星。",
+      "alternatives": []
+    },
+    {
+      "id": "astro.aspect.mars_jupiter",
+      "group": "相位",
+      "label": "火星－木星",
+      "value": "四分相（90°）",
+      "note": "火星 10.88°、木星 105.84°，相距 94.96°，離 90° 差 4.96°（容許度 6°）",
+      "how": "兩顆行星的黃經相減取 0–180° 的夾角，落在 0°、60°、90°、120°、180° 的 ±6° 之內就算相位（容許度照主專案，一律 6°）。三分、六分是和諧相位，四分、對分是緊張相位（Ptolemy 的分法）；合相的吉凶看是哪兩顆星。",
+      "alternatives": []
+    },
+    {
+      "id": "astro.aspect.mars_uranus",
+      "group": "相位",
+      "label": "火星－天王星",
+      "value": "四分相（90°）",
+      "note": "火星 10.88°、天王星 278.17°，相距 92.70°，離 90° 差 2.70°（容許度 6°）",
+      "how": "兩顆行星的黃經相減取 0–180° 的夾角，落在 0°、60°、90°、120°、180° 的 ±6° 之內就算相位（容許度照主專案，一律 6°）。三分、六分是和諧相位，四分、對分是緊張相位（Ptolemy 的分法）；合相的吉凶看是哪兩顆星。",
+      "alternatives": []
+    },
+    {
+      "id": "astro.aspect.mars_neptune",
+      "group": "相位",
+      "label": "火星－海王星",
+      "value": "四分相（90°）",
+      "note": "火星 10.88°、海王星 283.72°，相距 87.15°，離 90° 差 2.85°（容許度 6°）",
+      "how": "兩顆行星的黃經相減取 0–180° 的夾角，落在 0°、60°、90°、120°、180° 的 ±6° 之內就算相位（容許度照主專案，一律 6°）。三分、六分是和諧相位，四分、對分是緊張相位（Ptolemy 的分法）；合相的吉凶看是哪兩顆星。",
+      "alternatives": []
+    },
+    {
+      "id": "astro.aspect.jupiter_neptune",
+      "group": "相位",
+      "label": "木星－海王星",
+      "value": "對分相（180°）",
+      "note": "木星 105.84°、海王星 283.72°，相距 177.88°，離 180° 差 2.12°（容許度 6°）",
+      "how": "兩顆行星的黃經相減取 0–180° 的夾角，落在 0°、60°、90°、120°、180° 的 ±6° 之內就算相位（容許度照主專案，一律 6°）。三分、六分是和諧相位，四分、對分是緊張相位（Ptolemy 的分法）；合相的吉凶看是哪兩顆星。",
+      "alternatives": []
+    },
+    {
+      "id": "astro.aspect.jupiter_pluto",
+      "group": "相位",
+      "label": "木星－冥王星",
+      "value": "三分相（120°）",
+      "note": "木星 105.84°、冥王星 225.41°，相距 119.57°，離 120° 差 0.43°（容許度 6°）",
+      "how": "兩顆行星的黃經相減取 0–180° 的夾角，落在 0°、60°、90°、120°、180° 的 ±6° 之內就算相位（容許度照主專案，一律 6°）。三分、六分是和諧相位，四分、對分是緊張相位（Ptolemy 的分法）；合相的吉凶看是哪兩顆星。",
+      "alternatives": []
+    },
+    {
+      "id": "astro.aspect.uranus_neptune",
+      "group": "相位",
+      "label": "天王星－海王星",
+      "value": "合相（0°）",
+      "note": "天王星 278.17°、海王星 283.72°，相距 5.55°，離 0° 差 5.55°（容許度 6°）",
+      "how": "兩顆行星的黃經相減取 0–180° 的夾角，落在 0°、60°、90°、120°、180° 的 ±6° 之內就算相位（容許度照主專案，一律 6°）。三分、六分是和諧相位，四分、對分是緊張相位（Ptolemy 的分法）；合相的吉凶看是哪兩顆星。",
+      "alternatives": []
+    },
+    {
+      "id": "astro.aspect.neptune_pluto",
+      "group": "相位",
+      "label": "海王星－冥王星",
+      "value": "六分相（60°）",
+      "note": "海王星 283.72°、冥王星 225.41°，相距 58.32°，離 60° 差 1.68°（容許度 6°）",
+      "how": "兩顆行星的黃經相減取 0–180° 的夾角，落在 0°、60°、90°、120°、180° 的 ±6° 之內就算相位（容許度照主專案，一律 6°）。三分、六分是和諧相位，四分、對分是緊張相位（Ptolemy 的分法）；合相的吉凶看是哪兩顆星。",
+      "alternatives": []
+    }
+  ],
+  "payload": {
+    "planets": [
+      {
+        "key": "sun",
+        "name": "太陽",
+        "lon": 83.9106,
+        "sign": "雙子",
+        "sign_index": 2,
+        "deg": "23°54′",
+        "house": 9,
+        "speed": 0.9551,
+        "retrograde": false,
+        "day_range": null
+      },
+      {
+        "key": "moon",
+        "name": "月亮",
+        "lon": 342.3052,
+        "sign": "雙魚",
+        "sign_index": 11,
+        "deg": "12°18′",
+        "house": 6,
+        "speed": 13.2828,
+        "retrograde": false,
+        "day_range": null
+      },
+      {
+        "key": "mercury",
+        "name": "水星",
+        "lon": 65.2986,
+        "sign": "雙子",
+        "sign_index": 2,
+        "deg": "5°17′",
+        "house": 9,
+        "speed": 1.7054,
+        "retrograde": false,
+        "day_range": null
+      },
+      {
+        "key": "venus",
+        "name": "金星",
+        "lon": 48.508,
+        "sign": "金牛",
+        "sign_index": 1,
+        "deg": "18°30′",
+        "house": 8,
+        "speed": 1.1758,
+        "retrograde": false,
+        "day_range": null
+      },
+      {
+        "key": "mars",
+        "name": "火星",
+        "lon": 10.8765,
+        "sign": "牡羊",
+        "sign_index": 0,
+        "deg": "10°52′",
+        "house": 7,
+        "speed": 0.7192,
+        "retrograde": false,
+        "day_range": null
+      },
+      {
+        "key": "jupiter",
+        "name": "木星",
+        "lon": 105.8398,
+        "sign": "巨蟹",
+        "sign_index": 3,
+        "deg": "15°50′",
+        "house": 10,
+        "speed": 0.2165,
+        "retrograde": false,
+        "day_range": null
+      },
+      {
+        "key": "saturn",
+        "name": "土星",
+        "lon": 294.0454,
+        "sign": "摩羯",
+        "sign_index": 9,
+        "deg": "24°02′",
+        "house": 4,
+        "speed": -0.0584,
+        "retrograde": true,
+        "day_range": null
+      },
+      {
+        "key": "uranus",
+        "name": "天王星",
+        "lon": 278.1743,
+        "sign": "摩羯",
+        "sign_index": 9,
+        "deg": "8°10′",
+        "house": 4,
+        "speed": -0.0389,
+        "retrograde": true,
+        "day_range": null
+      },
+      {
+        "key": "neptune",
+        "name": "海王星",
+        "lon": 283.723,
+        "sign": "摩羯",
+        "sign_index": 9,
+        "deg": "13°43′",
+        "house": 4,
+        "speed": -0.025,
+        "retrograde": true,
+        "day_range": null
+      },
+      {
+        "key": "pluto",
+        "name": "冥王星",
+        "lon": 225.406,
+        "sign": "天蠍",
+        "sign_index": 7,
+        "deg": "15°24′",
+        "house": 2,
+        "speed": -0.0203,
+        "retrograde": true,
+        "day_range": null
+      }
+    ],
+    "angles": {
+      "asc": {
+        "lon": 209.1077,
+        "sign": "天秤",
+        "deg": "29°06′",
+        "window_min": [
+          129.0,
+          4.0
+        ]
+      },
+      "mc": {
+        "lon": 120.1577,
+        "sign": "獅子",
+        "deg": "0°09′"
+      },
+      "ramc": 122.3456,
+      "obliquity": 23.4405
+    },
+    "houses": [
+      {
+        "num": 1,
+        "label": "第一宮",
+        "topic": "自我",
+        "cusp": 180.0,
+        "sign": "天秤",
+        "deg": "0°00′",
+        "planets": [],
+        "ruler": "venus"
+      },
+      {
+        "num": 2,
+        "label": "第二宮",
+        "topic": "財帛",
+        "cusp": 210.0,
+        "sign": "天蠍",
+        "deg": "0°00′",
+        "planets": [
+          "pluto"
+        ],
+        "ruler": "mars"
+      },
+      {
+        "num": 3,
+        "label": "第三宮",
+        "topic": "溝通",
+        "cusp": 240.0,
+        "sign": "射手",
+        "deg": "0°00′",
+        "planets": [],
+        "ruler": "jupiter"
+      },
+      {
+        "num": 4,
+        "label": "第四宮",
+        "topic": "家庭",
+        "cusp": 270.0,
+        "sign": "摩羯",
+        "deg": "0°00′",
+        "planets": [
+          "saturn",
+          "uranus",
+          "neptune"
+        ],
+        "ruler": "saturn"
+      },
+      {
+        "num": 5,
+        "label": "第五宮",
+        "topic": "戀愛與創作",
+        "cusp": 300.0,
+        "sign": "水瓶",
+        "deg": "0°00′",
+        "planets": [],
+        "ruler": "saturn"
+      },
+      {
+        "num": 6,
+        "label": "第六宮",
+        "topic": "日常工作",
+        "cusp": 330.0,
+        "sign": "雙魚",
+        "deg": "0°00′",
+        "planets": [
+          "moon"
+        ],
+        "ruler": "jupiter"
+      },
+      {
+        "num": 7,
+        "label": "第七宮",
+        "topic": "伴侶",
+        "cusp": 0.0,
+        "sign": "牡羊",
+        "deg": "0°00′",
+        "planets": [
+          "mars"
+        ],
+        "ruler": "mars"
+      },
+      {
+        "num": 8,
+        "label": "第八宮",
+        "topic": "共同資源",
+        "cusp": 30.0,
+        "sign": "金牛",
+        "deg": "0°00′",
+        "planets": [
+          "venus"
+        ],
+        "ruler": "venus"
+      },
+      {
+        "num": 9,
+        "label": "第九宮",
+        "topic": "遠行與信念",
+        "cusp": 60.0,
+        "sign": "雙子",
+        "deg": "0°00′",
+        "planets": [
+          "sun",
+          "mercury"
+        ],
+        "ruler": "mercury"
+      },
+      {
+        "num": 10,
+        "label": "第十宮",
+        "topic": "事業",
+        "cusp": 90.0,
+        "sign": "巨蟹",
+        "deg": "0°00′",
+        "planets": [
+          "jupiter"
+        ],
+        "ruler": "moon"
+      },
+      {
+        "num": 11,
+        "label": "第十一宮",
+        "topic": "朋友與願望",
+        "cusp": 120.0,
+        "sign": "獅子",
+        "deg": "0°00′",
+        "planets": [],
+        "ruler": "sun"
+      },
+      {
+        "num": 12,
+        "label": "第十二宮",
+        "topic": "內在與隱退",
+        "cusp": 150.0,
+        "sign": "處女",
+        "deg": "0°00′",
+        "planets": [],
+        "ruler": "mercury"
+      }
+    ],
+    "aspects": [
+      {
+        "id": "moon_jupiter",
+        "a": "moon",
+        "b": "jupiter",
+        "type": "trine",
+        "name": "三分相",
+        "angle": 120.0,
+        "sep": 123.5346,
+        "orb": 3.5346
+      },
+      {
+        "id": "moon_uranus",
+        "a": "moon",
+        "b": "uranus",
+        "type": "sextile",
+        "name": "六分相",
+        "angle": 60.0,
+        "sep": 64.1309,
+        "orb": 4.1309
+      },
+      {
+        "id": "moon_neptune",
+        "a": "moon",
+        "b": "neptune",
+        "type": "sextile",
+        "name": "六分相",
+        "angle": 60.0,
+        "sep": 58.5822,
+        "orb": 1.4178
+      },
+      {
+        "id": "moon_pluto",
+        "a": "moon",
+        "b": "pluto",
+        "type": "trine",
+        "name": "三分相",
+        "angle": 120.0,
+        "sep": 116.8991,
+        "orb": 3.1009
+      },
+      {
+        "id": "mercury_mars",
+        "a": "mercury",
+        "b": "mars",
+        "type": "sextile",
+        "name": "六分相",
+        "angle": 60.0,
+        "sep": 54.4221,
+        "orb": 5.5779
+      },
+      {
+        "id": "venus_jupiter",
+        "a": "venus",
+        "b": "jupiter",
+        "type": "sextile",
+        "name": "六分相",
+        "angle": 60.0,
+        "sep": 57.3318,
+        "orb": 2.6682
+      },
+      {
+        "id": "venus_saturn",
+        "a": "venus",
+        "b": "saturn",
+        "type": "trine",
+        "name": "三分相",
+        "angle": 120.0,
+        "sep": 114.4626,
+        "orb": 5.5374
+      },
+      {
+        "id": "venus_neptune",
+        "a": "venus",
+        "b": "neptune",
+        "type": "trine",
+        "name": "三分相",
+        "angle": 120.0,
+        "sep": 124.785,
+        "orb": 4.785
+      },
+      {
+        "id": "venus_pluto",
+        "a": "venus",
+        "b": "pluto",
+        "type": "opposition",
+        "name": "對分相",
+        "angle": 180.0,
+        "sep": 176.898,
+        "orb": 3.102
+      },
+      {
+        "id": "mars_jupiter",
+        "a": "mars",
+        "b": "jupiter",
+        "type": "square",
+        "name": "四分相",
+        "angle": 90.0,
+        "sep": 94.9633,
+        "orb": 4.9633
+      },
+      {
+        "id": "mars_uranus",
+        "a": "mars",
+        "b": "uranus",
+        "type": "square",
+        "name": "四分相",
+        "angle": 90.0,
+        "sep": 92.7022,
+        "orb": 2.7022
+      },
+      {
+        "id": "mars_neptune",
+        "a": "mars",
+        "b": "neptune",
+        "type": "square",
+        "name": "四分相",
+        "angle": 90.0,
+        "sep": 87.1534,
+        "orb": 2.8466
+      },
+      {
+        "id": "jupiter_neptune",
+        "a": "jupiter",
+        "b": "neptune",
+        "type": "opposition",
+        "name": "對分相",
+        "angle": 180.0,
+        "sep": 177.8832,
+        "orb": 2.1168
+      },
+      {
+        "id": "jupiter_pluto",
+        "a": "jupiter",
+        "b": "pluto",
+        "type": "trine",
+        "name": "三分相",
+        "angle": 120.0,
+        "sep": 119.5662,
+        "orb": 0.4338
+      },
+      {
+        "id": "uranus_neptune",
+        "a": "uranus",
+        "b": "neptune",
+        "type": "conjunction",
+        "name": "合相",
+        "angle": 0.0,
+        "sep": 5.5487,
+        "orb": 5.5487
+      },
+      {
+        "id": "neptune_pluto",
+        "a": "neptune",
+        "b": "pluto",
+        "type": "sextile",
+        "name": "六分相",
+        "angle": 60.0,
+        "sep": 58.317,
+        "orb": 1.683
+      }
+    ],
+    "house_system": "whole_sign",
+    "house_system_zh": "整宮制（Whole Sign）",
+    "chart_ruler": "venus",
+    "orb": 6.0,
+    "moment": {
+      "utc": "1990-06-15T06:30:00+00:00",
+      "clock": "1990-06-15T14:30:00+08:00",
+      "tz_offset_hours": 8.0,
+      "dst_hours": 0.0,
+      "latitude": 25.04,
+      "longitude": 121.56,
+      "geo_note": "緯度依出生地「台北」查表",
+      "has_time": true
+    },
+    "school_dependent": [
+      "astro.planet.sun",
+      "astro.planet.moon",
+      "astro.planet.mercury",
+      "astro.planet.venus",
+      "astro.planet.mars",
+      "astro.planet.jupiter",
+      "astro.planet.saturn",
+      "astro.planet.uranus",
+      "astro.planet.neptune",
+      "astro.planet.pluto",
+      "astro.chart_ruler",
+      "astro.house_system",
+      "astro.house.1",
+      "astro.house.2",
+      "astro.house.3",
+      "astro.house.4",
+      "astro.house.5",
+      "astro.house.6",
+      "astro.house.7",
+      "astro.house.8",
+      "astro.house.9",
+      "astro.house.10",
+      "astro.house.11",
+      "astro.house.12"
+    ]
+  },
+  "warnings": [
+    "上升天秤座 29°06′，離星座邊界只差 4 分鐘：出生時間若有誤差，上升可能是天蠍座"
+  ],
+  "missing": [],
+  "school": {
+    "name": "default",
+    "title": "課程預設",
+    "source": "課程編寫，綜合《子平真詮》《滴天髓》《紫微斗數全書》通論與多數排盤軟體的預設",
+    "summary": "課程預設：年柱以立春換年、晚子時換日、時辰用真太陽時、命宮生月以節、閏月上半歸本月下半歸次月、四化通行表、宮制用整宮制",
+    "settings": {
+      "bazi": {
+        "year_boundary": "lichun",
+        "month_stem_follows": "year_pillar",
+        "late_zi": "next_day",
+        "true_solar_time": "on",
+        "minggong_month": "jie",
+        "yangren_yin_stems": "chenwei",
+        "xusui_boundary": "lunar_new_year",
+        "chenggu_year": "lichun",
+        "strength_method": "score_v2"
+      },
+      "ziwei": {
+        "leap_month": "split",
+        "sihua_variant": "standard",
+        "hour_source": "true_solar",
+        "late_zi": "same_day",
+        "tianma_basis": "year_branch"
+      },
+      "xingming": {
+        "stroke_basis": "kangxi",
+        "numeral_strokes": "value",
+        "jiashu": "on"
+      },
+      "astrology": {
+        "house_system": "whole_sign"
+      }
+    }
+  }
+};
+window.MOCK_DATA.reading_astrology = {
+  "system": "astrology",
+  "system_zh": "西洋占星",
+  "subject": "小美・1990-06-15 14:30・台北",
+  "persona": "玄機",
+  "sections": [
+    {
+      "key": "overview",
+      "title": "總論",
+      "direction": "吉",
+      "direction_reason": "命主星金星（上升天秤座的守護星）：金星的相位：六分木星+1、三分土星+1、三分海王星+1、對分冥王星-1（合計 +2，取 +1）；第一宮（天秤座）宮內：空宮 0（規則：宮內金木 +1、火土 −1；相位狀態三分六分 +1、四分對分 −1、合相看對方，加總取正負號）",
+      "text": "上升天秤座（29°06′），命主星是金星，金星在金牛座・第八宮。太陽在雙子座・第九宮，月亮在雙魚座・第六宮。整體順勢。這一段的方向來自：命主星金星（上升天秤座的守護星）：金星的相位：六分木星+1、三分土星+1、三分海王星+1、對分冥王星-1（合計 +2，取 +1）；第一宮（天秤座）宮內：空宮 0（規則：宮內金木 +1、火土 −1；相位狀態三分六分 +1、四分對分 −1、合相看對方，加總取正負號）。",
+      "evidence": [
+        "astro.angle.asc",
+        "astro.chart_ruler",
+        "astro.planet.venus",
+        "astro.house.1",
+        "astro.planet.sun",
+        "astro.planet.moon"
+      ],
+      "cards": [
+        "sign.libra",
+        "planet.venus",
+        "house.1"
+      ]
+    },
+    {
+      "key": "personality",
+      "title": "性格",
+      "direction": "平",
+      "direction_reason": "性格段為描述（太陽、月亮、上升），不判吉凶",
+      "text": "性格看太陽、月亮、上升三個點。太陽在雙子座（風象・變動星座），是意志與人生主軸；月亮在雙魚座（水象・變動星座），是情緒與安全感的來源；上升天秤座（風象・基本星座），是別人對你的第一印象與面對世界的姿態。三個星座各自的特質見知識卡，彼此不同的地方，常是內在需要協調的地方。",
+      "evidence": [
+        "astro.planet.sun",
+        "astro.planet.moon",
+        "astro.angle.asc"
+      ],
+      "cards": [
+        "planet.sun",
+        "planet.moon",
+        "sign.gemini",
+        "sign.pisces",
+        "sign.libra"
+      ]
+    },
+    {
+      "key": "career",
+      "title": "事業",
+      "direction": "吉",
+      "direction_reason": "第十宮（巨蟹座）宮內：木星+1；天頂獅子座的守護星太陽，太陽的相位：無主要相位（合計 +0，取 +0）（規則：宮內金木 +1、火土 −1；相位狀態三分六分 +1、四分對分 −1、合相看對方，加總取正負號）",
+      "text": "事業看第十宮與天頂。天頂在獅子座，守護星是太陽，太陽在雙子座・第九宮；第十宮是巨蟹座，宮內有木星。整體順勢；判定規則：第十宮（巨蟹座）宮內：木星+1；天頂獅子座的守護星太陽，太陽的相位：無主要相位（合計 +0，取 +0）（規則：宮內金木 +1、火土 −1；相位狀態三分六分 +1、四分對分 −1、合相看對方，加總取正負號）。",
+      "evidence": [
+        "astro.angle.mc",
+        "astro.house.10",
+        "astro.planet.sun"
+      ],
+      "cards": [
+        "house.10",
+        "planet.sun",
+        "sign.leo",
+        "planet.jupiter"
+      ]
+    },
+    {
+      "key": "love",
+      "title": "感情",
+      "direction": "平",
+      "direction_reason": "金星的相位：六分木星+1、三分土星+1、三分海王星+1、對分冥王星-1（合計 +2，取 +1）；第七宮（牡羊座）宮內：火星-1（規則：宮內金木 +1、火土 −1；相位狀態三分六分 +1、四分對分 −1、合相看對方，加總取正負號）",
+      "text": "感情看金星與第七宮。金星在金牛座・第八宮；金星與木星六分相、金星與土星三分相、金星與海王星三分相、金星與冥王星對分相。第七宮是牡羊座，宮內有火星。平穩中有起伏；判定規則：金星的相位：六分木星+1、三分土星+1、三分海王星+1、對分冥王星-1（合計 +2，取 +1）；第七宮（牡羊座）宮內：火星-1（規則：宮內金木 +1、火土 −1；相位狀態三分六分 +1、四分對分 −1、合相看對方，加總取正負號）。",
+      "evidence": [
+        "astro.planet.venus",
+        "astro.house.7",
+        "astro.aspect.venus_jupiter",
+        "astro.aspect.venus_saturn",
+        "astro.aspect.venus_neptune",
+        "astro.aspect.venus_pluto"
+      ],
+      "cards": [
+        "planet.venus",
+        "sign.taurus",
+        "house.7",
+        "aspect.sextile",
+        "aspect.trine",
+        "aspect.opposition"
+      ]
+    },
+    {
+      "key": "wealth",
+      "title": "財運",
+      "direction": "凶",
+      "direction_reason": "第二宮（天蠍座）宮內：冥王星+0；第二宮守護星火星，火星的相位：六分水星+1、四分木星-1、四分天王星-1、四分海王星-1（合計 -2，取 -1）（規則：宮內金木 +1、火土 −1；相位狀態三分六分 +1、四分對分 −1、合相看對方，加總取正負號）",
+      "text": "財運看第二宮與它的守護星。第二宮是天蠍座，宮內有冥王星；守護星火星，火星在牡羊座・第七宮；火星與水星六分相、火星與木星四分相、火星與天王星四分相、火星與海王星四分相。阻力較多，宜守不宜攻；判定規則：第二宮（天蠍座）宮內：冥王星+0；第二宮守護星火星，火星的相位：六分水星+1、四分木星-1、四分天王星-1、四分海王星-1（合計 -2，取 -1）（規則：宮內金木 +1、火土 −1；相位狀態三分六分 +1、四分對分 −1、合相看對方，加總取正負號）。",
+      "evidence": [
+        "astro.house.2",
+        "astro.planet.mars",
+        "astro.aspect.mercury_mars",
+        "astro.aspect.mars_jupiter",
+        "astro.aspect.mars_uranus",
+        "astro.aspect.mars_neptune"
+      ],
+      "cards": [
+        "house.2",
+        "planet.mars",
+        "planet.pluto"
+      ]
+    },
+    {
+      "key": "year",
+      "title": "相位總覽",
+      "direction": "吉",
+      "direction_reason": "全盤和諧相位（三分、六分）10 組、緊張相位（四分、對分）5 組、合相 1 組；規則：和諧比緊張多 2 組以上為吉、少 2 組以上為凶、其餘為平（本命盤的結構，不是流年）",
+      "text": "全盤共有 16 組主要相位：和諧（三分、六分）10 組、緊張（四分、對分）5 組、合相 1 組。最緊密的是木星與冥王星三分相（差 0.43°）、月亮與海王星六分相（差 1.42°）、海王星與冥王星六分相（差 1.68°），容許度越小，影響通常越明顯。整體順勢。這一段看的是本命盤的整體結構，不是流年；行運不在本單元。",
+      "evidence": [
+        "astro.aspect.jupiter_pluto",
+        "astro.aspect.moon_neptune",
+        "astro.aspect.neptune_pluto",
+        "astro.aspect.jupiter_neptune",
+        "astro.aspect.venus_jupiter",
+        "astro.aspect.mars_uranus"
+      ],
+      "cards": [
+        "aspect.trine",
+        "aspect.sextile",
+        "aspect.opposition",
+        "aspect.square",
+        "aspect.conjunction"
+      ]
+    }
+  ],
+  "disclaimer": "本報告由 AI 依據命盤事實與課程編寫的知識卡自動整理，內容屬於傳統命理的通論與傾向描述，僅供參考與自我探索之用。\n命理不能取代醫療、法律、財務等專業意見，相關問題請諮詢合格的專業人員。\n任何人生決定都應由你自己綜合實際情況後做出，本報告不構成任何形式的建議或承諾。\n若你正處於情緒低潮，請聯繫安心專線 1925 或生命線 1995。",
+  "checks": {
+    "passed": true,
+    "chart_check": {
+      "ok": true,
+      "issues": [],
+      "label": "盤面核對"
+    },
+    "citation_check": {
+      "ok": true,
+      "issues": [],
+      "label": "引用核對"
+    },
+    "boundary_check": {
+      "ok": true,
+      "issues": [],
+      "label": "越界檢查"
+    },
+    "summary": "3/3 通過（一致性另以 /api/consistency 檢查）"
+  },
+  "cost_usd": 0.0,
+  "backend": "mock",
+  "model": "",
+  "byok": false,
+  "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cache_read_tokens": 0
+  },
+  "warnings": [
+    "上升天秤座 29°06′，離星座邊界只差 4 分鐘：出生時間若有誤差，上升可能是天蠍座"
+  ]
+};
+Object.assign(window.MOCK_DATA.cards, {
+  "sign.libra": {
+    "id": "sign.libra",
+    "name": "天秤座",
+    "type": "星座",
+    "system": "astrology",
+    "keywords": [
+      "天秤座"
+    ],
+    "source": "示範知識庫・課程編寫（現代占星通論；守護星依 Ptolemy《Tetrabiblos》卷一的廟宮表）",
+    "sections": {
+      "意義": "天秤座是黃經 180°–210° 的那一段，風象、基本星座，古典守護星是金星。太陽在秋分那一刻進入天秤座。追求平衡、合作與美感，重視關係中的公平。行星落在這個星座，表示那顆星用這種風格運作；太陽、月亮、上升落在這裡最常被拿來描述性格。",
+      "正面": "- 有禮、懂得協調。\n- 審美好，善於合作。",
+      "負面": "- 猶豫不決。\n- 為了和諧而委屈自己。",
+      "常見組合": "- 「太陽在天秤座」：意志與主軸帶有天秤座的風格。\n- 「上升天秤座」：給人的第一印象偏向天秤座的特質。",
+      "出處": "- 課程編寫（現代占星通論；元素與基本、固定、變動的分類為現代通行說法）\n- 守護星依 Ptolemy《Tetrabiblos》卷一的廟宮表\n- 黃經範圍與中氣：太陽到黃經 180° 就是秋分（同 4-3 的節氣算法）"
+    },
+    "body": "## 意義\n天秤座是黃經 180°–210° 的那一段，風象、基本星座，古典守護星是金星。太陽在秋分那一刻進入天秤座。追求平衡、合作與美感，重視關係中的公平。行星落在這個星座，表示那顆星用這種風格運作；太陽、月亮、上升落在這裡最常被拿來描述性格。\n\n## 正面\n- 有禮、懂得協調。\n- 審美好，善於合作。\n\n## 負面\n- 猶豫不決。\n- 為了和諧而委屈自己。\n\n## 常見組合\n- 「太陽在天秤座」：意志與主軸帶有天秤座的風格。\n- 「上升天秤座」：給人的第一印象偏向天秤座的特質。\n\n## 出處\n- 課程編寫（現代占星通論；元素與基本、固定、變動的分類為現代通行說法）\n- 守護星依 Ptolemy《Tetrabiblos》卷一的廟宮表\n- 黃經範圍與中氣：太陽到黃經 180° 就是秋分（同 4-3 的節氣算法）\n"
+  },
+  "planet.venus": {
+    "id": "planet.venus",
+    "name": "金星",
+    "type": "行星",
+    "system": "astrology",
+    "keywords": [
+      "金星"
+    ],
+    "source": "示範知識庫・課程編寫（現代占星通論；吉凶性質參照 Ptolemy《Tetrabiblos》卷一）",
+    "sections": {
+      "意義": "金星代表喜好、美感、人際與感情，以及享受與價值感。傳統稱「小吉星」。從地球看，金星離太陽不會超過約 47°。感情段落看的就是金星與第七宮。",
+      "正面": "- 有親和力，懂得欣賞美好事物。\n- 重視和諧，善於經營關係。",
+      "負面": "- 太在意別人的喜好而委屈自己。\n- 貪圖舒適，逃避衝突。",
+      "常見組合": "- 「金星與木星和諧相位」：人緣與機會多。\n- 「金星與冥王星對分相」：感情投入深，容易在關係裡拉扯控制與放手。",
+      "出處": "- 課程編寫（現代占星通論）\n- Ptolemy《Tetrabiblos》卷一論吉星與凶星：木星、金星（與月亮）為吉，土星、火星為凶，太陽、水星性質隨所會合的星而定；課程規則：金星合相 +1"
+    },
+    "body": "## 意義\n金星代表喜好、美感、人際與感情，以及享受與價值感。傳統稱「小吉星」。從地球看，金星離太陽不會超過約 47°。感情段落看的就是金星與第七宮。\n\n## 正面\n- 有親和力，懂得欣賞美好事物。\n- 重視和諧，善於經營關係。\n\n## 負面\n- 太在意別人的喜好而委屈自己。\n- 貪圖舒適，逃避衝突。\n\n## 常見組合\n- 「金星與木星和諧相位」：人緣與機會多。\n- 「金星與冥王星對分相」：感情投入深，容易在關係裡拉扯控制與放手。\n\n## 出處\n- 課程編寫（現代占星通論）\n- Ptolemy《Tetrabiblos》卷一論吉星與凶星：木星、金星（與月亮）為吉，土星、火星為凶，太陽、水星性質隨所會合的星而定；課程規則：金星合相 +1\n"
+  },
+  "house.1": {
+    "id": "house.1",
+    "name": "第一宮（自我）",
+    "type": "宮位",
+    "system": "astrology",
+    "keywords": [
+      "第一宮"
+    ],
+    "source": "示範知識庫・課程編寫（宮位主題參照 William Lilly《Christian Astrology》（1647）卷一，以現代用語改寫）",
+    "sections": {
+      "意義": "第一宮管外表、氣質、給人的第一印象，以及面對人生的基本姿態；上升就在這一宮。四個角宮之一。",
+      "正面": "- 吉星落入：氣質親和、做事順手。\n- 宮主星（這一宮星座的守護星）狀態好，也加分。",
+      "負面": "- 凶星落入：個性鮮明但容易急躁或嚴肅，第一印象有距離感。\n- 宮內沒有行星（空宮）不代表沒有這件事，改看宮主星落在哪一宮、有哪些相位。",
+      "常見組合": "- 課程規則：宮內有金星、木星各 +1，火星、土星各 −1，其他行星 0。",
+      "出處": "- 課程編寫；宮位主題參照 William Lilly《Christian Astrology》（1647）卷一，並以現代用語改寫\n- 整宮制與 Placidus 分宮會不同，見 fortune/astrology/engine.py"
+    },
+    "body": "## 意義\n第一宮管外表、氣質、給人的第一印象，以及面對人生的基本姿態；上升就在這一宮。四個角宮之一。\n\n## 正面\n- 吉星落入：氣質親和、做事順手。\n- 宮主星（這一宮星座的守護星）狀態好，也加分。\n\n## 負面\n- 凶星落入：個性鮮明但容易急躁或嚴肅，第一印象有距離感。\n- 宮內沒有行星（空宮）不代表沒有這件事，改看宮主星落在哪一宮、有哪些相位。\n\n## 常見組合\n- 課程規則：宮內有金星、木星各 +1，火星、土星各 −1，其他行星 0。\n\n## 出處\n- 課程編寫；宮位主題參照 William Lilly《Christian Astrology》（1647）卷一，並以現代用語改寫\n- 整宮制與 Placidus 分宮會不同，見 fortune/astrology/engine.py\n"
+  },
+  "planet.sun": {
+    "id": "planet.sun",
+    "name": "太陽",
+    "type": "行星",
+    "system": "astrology",
+    "keywords": [
+      "太陽"
+    ],
+    "source": "示範知識庫・課程編寫（現代占星通論；吉凶性質參照 Ptolemy《Tetrabiblos》卷一）",
+    "sections": {
+      "意義": "太陽是盤上的主軸：意志、自我認同、想活成什麼樣子。一般說「我是雙子座」，指的就是太陽所在的星座。太陽一年走完黃道十二星座，每天約 1°；它進入每個星座的那一刻，正好是一個中氣（春分進牡羊、夏至進巨蟹、秋分進天秤、冬至進摩羯）。",
+      "正面": "- 方向感清楚，知道自己要什麼。\n- 願意站出來承擔，帶給別人溫度。",
+      "負面": "- 太需要被看見與肯定。\n- 以自我為中心，忽略別人的節奏。",
+      "常見組合": "- 「太陽在第十宮」：傳統上重視名聲與事業成就。\n- 「太陽與月亮同元素」：想要的和需要的比較一致。",
+      "出處": "- 課程編寫（現代占星通論）\n- Ptolemy《Tetrabiblos》卷一論吉星與凶星：木星、金星（與月亮）為吉，土星、火星為凶，太陽、水星性質隨所會合的星而定\n- 太陽黃經的算法與 4-3 節氣相同（fortune/calendar/solar_terms.py）"
+    },
+    "body": "## 意義\n太陽是盤上的主軸：意志、自我認同、想活成什麼樣子。一般說「我是雙子座」，指的就是太陽所在的星座。太陽一年走完黃道十二星座，每天約 1°；它進入每個星座的那一刻，正好是一個中氣（春分進牡羊、夏至進巨蟹、秋分進天秤、冬至進摩羯）。\n\n## 正面\n- 方向感清楚，知道自己要什麼。\n- 願意站出來承擔，帶給別人溫度。\n\n## 負面\n- 太需要被看見與肯定。\n- 以自我為中心，忽略別人的節奏。\n\n## 常見組合\n- 「太陽在第十宮」：傳統上重視名聲與事業成就。\n- 「太陽與月亮同元素」：想要的和需要的比較一致。\n\n## 出處\n- 課程編寫（現代占星通論）\n- Ptolemy《Tetrabiblos》卷一論吉星與凶星：木星、金星（與月亮）為吉，土星、火星為凶，太陽、水星性質隨所會合的星而定\n- 太陽黃經的算法與 4-3 節氣相同（fortune/calendar/solar_terms.py）\n"
+  },
+  "planet.moon": {
+    "id": "planet.moon",
+    "name": "月亮",
+    "type": "行星",
+    "system": "astrology",
+    "keywords": [
+      "月亮"
+    ],
+    "source": "示範知識庫・課程編寫（現代占星通論；吉凶性質參照 Ptolemy《Tetrabiblos》卷一）",
+    "sections": {
+      "意義": "月亮代表情緒、安全感、習慣與日常的節奏，也代表照顧人與被照顧的方式。月亮是走得最快的星，一天約 13°、兩天半換一個星座，所以出生時辰差幾個小時，月亮的度數甚至星座就可能不同。",
+      "正面": "- 感受敏銳，懂得照顧人。\n- 能從熟悉的節奏裡找到安定。",
+      "負面": "- 情緒起伏大，容易被環境影響。\n- 太依賴熟悉的事物，不願改變。",
+      "常見組合": "- 「月亮與金星和諧相位」：情感表達柔和，人緣好。\n- 「月亮與土星緊張相位」：情緒較壓抑，需要學習對自己溫柔。",
+      "出處": "- 課程編寫（現代占星通論）\n- Ptolemy《Tetrabiblos》卷一論吉星與凶星：木星、金星（與月亮）為吉，土星、火星為凶，太陽、水星性質隨所會合的星而定；課程的吉凶計分只取金木兩吉、火土兩凶，月亮記 0"
+    },
+    "body": "## 意義\n月亮代表情緒、安全感、習慣與日常的節奏，也代表照顧人與被照顧的方式。月亮是走得最快的星，一天約 13°、兩天半換一個星座，所以出生時辰差幾個小時，月亮的度數甚至星座就可能不同。\n\n## 正面\n- 感受敏銳，懂得照顧人。\n- 能從熟悉的節奏裡找到安定。\n\n## 負面\n- 情緒起伏大，容易被環境影響。\n- 太依賴熟悉的事物，不願改變。\n\n## 常見組合\n- 「月亮與金星和諧相位」：情感表達柔和，人緣好。\n- 「月亮與土星緊張相位」：情緒較壓抑，需要學習對自己溫柔。\n\n## 出處\n- 課程編寫（現代占星通論）\n- Ptolemy《Tetrabiblos》卷一論吉星與凶星：木星、金星（與月亮）為吉，土星、火星為凶，太陽、水星性質隨所會合的星而定；課程的吉凶計分只取金木兩吉、火土兩凶，月亮記 0\n"
+  },
+  "sign.gemini": {
+    "id": "sign.gemini",
+    "name": "雙子座",
+    "type": "星座",
+    "system": "astrology",
+    "keywords": [
+      "雙子座"
+    ],
+    "source": "示範知識庫・課程編寫（現代占星通論；守護星依 Ptolemy《Tetrabiblos》卷一的廟宮表）",
+    "sections": {
+      "意義": "雙子座是黃經 60°–90° 的那一段，風象、變動星座，古典守護星是水星。太陽在小滿那一刻進入雙子座。好奇、靈活、善於溝通，同時關心很多事。行星落在這個星座，表示那顆星用這種風格運作；太陽、月亮、上升落在這裡最常被拿來描述性格。",
+      "正面": "- 反應快、學得快。\n- 風趣，擅長交流資訊。",
+      "負面": "- 分心、三分鐘熱度。\n- 想法多變，讓人捉摸不定。",
+      "常見組合": "- 「太陽在雙子座」：意志與主軸帶有雙子座的風格。\n- 「上升雙子座」：給人的第一印象偏向雙子座的特質。",
+      "出處": "- 課程編寫（現代占星通論；元素與基本、固定、變動的分類為現代通行說法）\n- 守護星依 Ptolemy《Tetrabiblos》卷一的廟宮表\n- 黃經範圍與中氣：太陽到黃經 60° 就是小滿（同 4-3 的節氣算法）"
+    },
+    "body": "## 意義\n雙子座是黃經 60°–90° 的那一段，風象、變動星座，古典守護星是水星。太陽在小滿那一刻進入雙子座。好奇、靈活、善於溝通，同時關心很多事。行星落在這個星座，表示那顆星用這種風格運作；太陽、月亮、上升落在這裡最常被拿來描述性格。\n\n## 正面\n- 反應快、學得快。\n- 風趣，擅長交流資訊。\n\n## 負面\n- 分心、三分鐘熱度。\n- 想法多變，讓人捉摸不定。\n\n## 常見組合\n- 「太陽在雙子座」：意志與主軸帶有雙子座的風格。\n- 「上升雙子座」：給人的第一印象偏向雙子座的特質。\n\n## 出處\n- 課程編寫（現代占星通論；元素與基本、固定、變動的分類為現代通行說法）\n- 守護星依 Ptolemy《Tetrabiblos》卷一的廟宮表\n- 黃經範圍與中氣：太陽到黃經 60° 就是小滿（同 4-3 的節氣算法）\n"
+  },
+  "sign.pisces": {
+    "id": "sign.pisces",
+    "name": "雙魚座",
+    "type": "星座",
+    "system": "astrology",
+    "keywords": [
+      "雙魚座"
+    ],
+    "source": "示範知識庫・課程編寫（現代占星通論；守護星依 Ptolemy《Tetrabiblos》卷一的廟宮表）",
+    "sections": {
+      "意義": "雙魚座是黃經 330°–360° 的那一段，水象、變動星座，古典守護星是木星（現代占星改給海王星，課程採古典）。太陽在雨水那一刻進入雙魚座。同理、想像、包容，感受力強。行星落在這個星座，表示那顆星用這種風格運作；太陽、月亮、上升落在這裡最常被拿來描述性格。",
+      "正面": "- 溫柔、有藝術感。\n- 願意體諒與付出。",
+      "負面": "- 逃避現實、界線模糊。\n- 容易被情緒淹沒。",
+      "常見組合": "- 「太陽在雙魚座」：意志與主軸帶有雙魚座的風格。\n- 「上升雙魚座」：給人的第一印象偏向雙魚座的特質。",
+      "出處": "- 課程編寫（現代占星通論；元素與基本、固定、變動的分類為現代通行說法）\n- 守護星依 Ptolemy《Tetrabiblos》卷一的廟宮表\n- 黃經範圍與中氣：太陽到黃經 330° 就是雨水（同 4-3 的節氣算法）"
+    },
+    "body": "## 意義\n雙魚座是黃經 330°–360° 的那一段，水象、變動星座，古典守護星是木星（現代占星改給海王星，課程採古典）。太陽在雨水那一刻進入雙魚座。同理、想像、包容，感受力強。行星落在這個星座，表示那顆星用這種風格運作；太陽、月亮、上升落在這裡最常被拿來描述性格。\n\n## 正面\n- 溫柔、有藝術感。\n- 願意體諒與付出。\n\n## 負面\n- 逃避現實、界線模糊。\n- 容易被情緒淹沒。\n\n## 常見組合\n- 「太陽在雙魚座」：意志與主軸帶有雙魚座的風格。\n- 「上升雙魚座」：給人的第一印象偏向雙魚座的特質。\n\n## 出處\n- 課程編寫（現代占星通論；元素與基本、固定、變動的分類為現代通行說法）\n- 守護星依 Ptolemy《Tetrabiblos》卷一的廟宮表\n- 黃經範圍與中氣：太陽到黃經 330° 就是雨水（同 4-3 的節氣算法）\n"
+  },
+  "house.10": {
+    "id": "house.10",
+    "name": "第十宮（事業）",
+    "type": "宮位",
+    "system": "astrology",
+    "keywords": [
+      "第十宮"
+    ],
+    "source": "示範知識庫・課程編寫（宮位主題參照 William Lilly《Christian Astrology》（1647）卷一，以現代用語改寫）",
+    "sections": {
+      "意義": "第十宮管事業、名聲、社會地位、上司與公眾形象；天頂多半在這一宮附近。四個角宮之一。事業段落看的就是這一宮與天頂。",
+      "正面": "- 吉星落入：傳統上視為事業有發展空間、受上司賞識。\n- 宮主星（這一宮星座的守護星）狀態好，也加分。",
+      "負面": "- 凶星落入：事業路上壓力與挑戰多，成果來得慢但扎實。\n- 宮內沒有行星（空宮）不代表沒有這件事，改看宮主星落在哪一宮、有哪些相位。",
+      "常見組合": "- 課程規則：宮內有金星、木星各 +1，火星、土星各 −1，其他行星 0。",
+      "出處": "- 課程編寫；宮位主題參照 William Lilly《Christian Astrology》（1647）卷一，並以現代用語改寫\n- 整宮制與 Placidus 分宮會不同，見 fortune/astrology/engine.py"
+    },
+    "body": "## 意義\n第十宮管事業、名聲、社會地位、上司與公眾形象；天頂多半在這一宮附近。四個角宮之一。事業段落看的就是這一宮與天頂。\n\n## 正面\n- 吉星落入：傳統上視為事業有發展空間、受上司賞識。\n- 宮主星（這一宮星座的守護星）狀態好，也加分。\n\n## 負面\n- 凶星落入：事業路上壓力與挑戰多，成果來得慢但扎實。\n- 宮內沒有行星（空宮）不代表沒有這件事，改看宮主星落在哪一宮、有哪些相位。\n\n## 常見組合\n- 課程規則：宮內有金星、木星各 +1，火星、土星各 −1，其他行星 0。\n\n## 出處\n- 課程編寫；宮位主題參照 William Lilly《Christian Astrology》（1647）卷一，並以現代用語改寫\n- 整宮制與 Placidus 分宮會不同，見 fortune/astrology/engine.py\n"
+  },
+  "sign.leo": {
+    "id": "sign.leo",
+    "name": "獅子座",
+    "type": "星座",
+    "system": "astrology",
+    "keywords": [
+      "獅子座"
+    ],
+    "source": "示範知識庫・課程編寫（現代占星通論；守護星依 Ptolemy《Tetrabiblos》卷一的廟宮表）",
+    "sections": {
+      "意義": "獅子座是黃經 120°–150° 的那一段，火象、固定星座，古典守護星是太陽。太陽在大暑那一刻進入獅子座。表現、自信、慷慨，喜歡發光也願意照亮別人。行星落在這個星座，表示那顆星用這種風格運作；太陽、月亮、上升落在這裡最常被拿來描述性格。",
+      "正面": "- 大方、有領袖魅力。\n- 熱情，有創造力。",
+      "負面": "- 愛面子、需要掌聲。\n- 固執於自己的形象。",
+      "常見組合": "- 「太陽在獅子座」：意志與主軸帶有獅子座的風格。\n- 「上升獅子座」：給人的第一印象偏向獅子座的特質。",
+      "出處": "- 課程編寫（現代占星通論；元素與基本、固定、變動的分類為現代通行說法）\n- 守護星依 Ptolemy《Tetrabiblos》卷一的廟宮表\n- 黃經範圍與中氣：太陽到黃經 120° 就是大暑（同 4-3 的節氣算法）"
+    },
+    "body": "## 意義\n獅子座是黃經 120°–150° 的那一段，火象、固定星座，古典守護星是太陽。太陽在大暑那一刻進入獅子座。表現、自信、慷慨，喜歡發光也願意照亮別人。行星落在這個星座，表示那顆星用這種風格運作；太陽、月亮、上升落在這裡最常被拿來描述性格。\n\n## 正面\n- 大方、有領袖魅力。\n- 熱情，有創造力。\n\n## 負面\n- 愛面子、需要掌聲。\n- 固執於自己的形象。\n\n## 常見組合\n- 「太陽在獅子座」：意志與主軸帶有獅子座的風格。\n- 「上升獅子座」：給人的第一印象偏向獅子座的特質。\n\n## 出處\n- 課程編寫（現代占星通論；元素與基本、固定、變動的分類為現代通行說法）\n- 守護星依 Ptolemy《Tetrabiblos》卷一的廟宮表\n- 黃經範圍與中氣：太陽到黃經 120° 就是大暑（同 4-3 的節氣算法）\n"
+  },
+  "planet.jupiter": {
+    "id": "planet.jupiter",
+    "name": "木星",
+    "type": "行星",
+    "system": "astrology",
+    "keywords": [
+      "木星"
+    ],
+    "source": "示範知識庫・課程編寫（現代占星通論；吉凶性質參照 Ptolemy《Tetrabiblos》卷一）",
+    "sections": {
+      "意義": "木星代表擴張、機會、信念、教育與遠方。傳統稱「大吉星」。木星約 12 年繞黃道一圈，每個星座停留約一年。",
+      "正面": "- 樂觀、慷慨，容易遇到貴人與機會。\n- 視野寬，喜歡學習與探索。",
+      "負面": "- 過度樂觀、承諾太多。\n- 擴張太快、不懂節制。",
+      "常見組合": "- 「木星在第十宮」：傳統上視為事業有發展空間、受上司或公眾賞識。\n- 「木星與冥王星三分相」：有把格局做大的能力。",
+      "出處": "- 課程編寫（現代占星通論）\n- Ptolemy《Tetrabiblos》卷一論吉星與凶星：木星、金星（與月亮）為吉，土星、火星為凶，太陽、水星性質隨所會合的星而定；課程規則：木星合相 +1、落入宮位 +1"
+    },
+    "body": "## 意義\n木星代表擴張、機會、信念、教育與遠方。傳統稱「大吉星」。木星約 12 年繞黃道一圈，每個星座停留約一年。\n\n## 正面\n- 樂觀、慷慨，容易遇到貴人與機會。\n- 視野寬，喜歡學習與探索。\n\n## 負面\n- 過度樂觀、承諾太多。\n- 擴張太快、不懂節制。\n\n## 常見組合\n- 「木星在第十宮」：傳統上視為事業有發展空間、受上司或公眾賞識。\n- 「木星與冥王星三分相」：有把格局做大的能力。\n\n## 出處\n- 課程編寫（現代占星通論）\n- Ptolemy《Tetrabiblos》卷一論吉星與凶星：木星、金星（與月亮）為吉，土星、火星為凶，太陽、水星性質隨所會合的星而定；課程規則：木星合相 +1、落入宮位 +1\n"
+  },
+  "sign.taurus": {
+    "id": "sign.taurus",
+    "name": "金牛座",
+    "type": "星座",
+    "system": "astrology",
+    "keywords": [
+      "金牛座"
+    ],
+    "source": "示範知識庫・課程編寫（現代占星通論；守護星依 Ptolemy《Tetrabiblos》卷一的廟宮表）",
+    "sections": {
+      "意義": "金牛座是黃經 30°–60° 的那一段，土象、固定星座，古典守護星是金星。太陽在穀雨那一刻進入金牛座。穩定、務實、重視感官與安全感，步調慢但持久。行星落在這個星座，表示那顆星用這種風格運作；太陽、月亮、上升落在這裡最常被拿來描述性格。",
+      "正面": "- 可靠、有耐力。\n- 懂得享受與累積。",
+      "負面": "- 固執、不喜歡改變。\n- 太在意物質上的安全。",
+      "常見組合": "- 「太陽在金牛座」：意志與主軸帶有金牛座的風格。\n- 「上升金牛座」：給人的第一印象偏向金牛座的特質。",
+      "出處": "- 課程編寫（現代占星通論；元素與基本、固定、變動的分類為現代通行說法）\n- 守護星依 Ptolemy《Tetrabiblos》卷一的廟宮表\n- 黃經範圍與中氣：太陽到黃經 30° 就是穀雨（同 4-3 的節氣算法）"
+    },
+    "body": "## 意義\n金牛座是黃經 30°–60° 的那一段，土象、固定星座，古典守護星是金星。太陽在穀雨那一刻進入金牛座。穩定、務實、重視感官與安全感，步調慢但持久。行星落在這個星座，表示那顆星用這種風格運作；太陽、月亮、上升落在這裡最常被拿來描述性格。\n\n## 正面\n- 可靠、有耐力。\n- 懂得享受與累積。\n\n## 負面\n- 固執、不喜歡改變。\n- 太在意物質上的安全。\n\n## 常見組合\n- 「太陽在金牛座」：意志與主軸帶有金牛座的風格。\n- 「上升金牛座」：給人的第一印象偏向金牛座的特質。\n\n## 出處\n- 課程編寫（現代占星通論；元素與基本、固定、變動的分類為現代通行說法）\n- 守護星依 Ptolemy《Tetrabiblos》卷一的廟宮表\n- 黃經範圍與中氣：太陽到黃經 30° 就是穀雨（同 4-3 的節氣算法）\n"
+  },
+  "house.7": {
+    "id": "house.7",
+    "name": "第七宮（伴侶）",
+    "type": "宮位",
+    "system": "astrology",
+    "keywords": [
+      "第七宮"
+    ],
+    "source": "示範知識庫・課程編寫（宮位主題參照 William Lilly《Christian Astrology》（1647）卷一，以現代用語改寫）",
+    "sections": {
+      "意義": "第七宮管婚姻與長期伴侶、合夥、一對一的關係，也包括公開的對手；下降點所在。四個角宮之一。感情段落看的就是這一宮與金星。",
+      "正面": "- 吉星落入：伴侶緣與合作緣好。\n- 宮主星（這一宮星座的守護星）狀態好，也加分。",
+      "負面": "- 凶星落入：關係裡火花與摩擦並存，需要學習溝通與讓步。\n- 宮內沒有行星（空宮）不代表沒有這件事，改看宮主星落在哪一宮、有哪些相位。",
+      "常見組合": "- 課程規則：宮內有金星、木星各 +1，火星、土星各 −1，其他行星 0。",
+      "出處": "- 課程編寫；宮位主題參照 William Lilly《Christian Astrology》（1647）卷一，並以現代用語改寫\n- 整宮制與 Placidus 分宮會不同，見 fortune/astrology/engine.py"
+    },
+    "body": "## 意義\n第七宮管婚姻與長期伴侶、合夥、一對一的關係，也包括公開的對手；下降點所在。四個角宮之一。感情段落看的就是這一宮與金星。\n\n## 正面\n- 吉星落入：伴侶緣與合作緣好。\n- 宮主星（這一宮星座的守護星）狀態好，也加分。\n\n## 負面\n- 凶星落入：關係裡火花與摩擦並存，需要學習溝通與讓步。\n- 宮內沒有行星（空宮）不代表沒有這件事，改看宮主星落在哪一宮、有哪些相位。\n\n## 常見組合\n- 課程規則：宮內有金星、木星各 +1，火星、土星各 −1，其他行星 0。\n\n## 出處\n- 課程編寫；宮位主題參照 William Lilly《Christian Astrology》（1647）卷一，並以現代用語改寫\n- 整宮制與 Placidus 分宮會不同，見 fortune/astrology/engine.py\n"
+  },
+  "aspect.sextile": {
+    "id": "aspect.sextile",
+    "name": "六分相（60°）",
+    "type": "相位",
+    "system": "astrology",
+    "keywords": [
+      "六分相"
+    ],
+    "source": "示範知識庫・課程編寫（和諧與不和諧之分參照 Ptolemy《Tetrabiblos》卷一）",
+    "sections": {
+      "意義": "兩顆星相隔 60°，彼此支持，是機會型的和諧相位，要主動才會發揮。容許度：離 60° 在 ±6° 以內就算（照主專案）。",
+      "正面": "- 合作順利，有機會就能把握。",
+      "負面": "- 機會擺在眼前，不主動就錯過。",
+      "常見組合": "- 課程規則：和諧相位 +1。",
+      "出處": "- Ptolemy《Tetrabiblos》卷一：六分與三分為和諧\n- 容許度 6° 為課程設定（同主專案），各派從 5° 到 10° 都有"
+    },
+    "body": "## 意義\n兩顆星相隔 60°，彼此支持，是機會型的和諧相位，要主動才會發揮。容許度：離 60° 在 ±6° 以內就算（照主專案）。\n\n## 正面\n- 合作順利，有機會就能把握。\n\n## 負面\n- 機會擺在眼前，不主動就錯過。\n\n## 常見組合\n- 課程規則：和諧相位 +1。\n\n## 出處\n- Ptolemy《Tetrabiblos》卷一：六分與三分為和諧\n- 容許度 6° 為課程設定（同主專案），各派從 5° 到 10° 都有\n"
+  },
+  "aspect.trine": {
+    "id": "aspect.trine",
+    "name": "三分相（120°）",
+    "type": "相位",
+    "system": "astrology",
+    "keywords": [
+      "三分相"
+    ],
+    "source": "示範知識庫・課程編寫（和諧與不和諧之分參照 Ptolemy《Tetrabiblos》卷一）",
+    "sections": {
+      "意義": "兩顆星相隔 120°，通常落在同一個元素，能量流動最順，像天生的才能。容許度：離 120° 在 ±6° 以內就算（照主專案）。",
+      "正面": "- 順手、自然，有天賦。",
+      "負面": "- 太順了反而不珍惜，缺少挑戰。",
+      "常見組合": "- 課程規則：和諧相位 +1。",
+      "出處": "- Ptolemy《Tetrabiblos》卷一：六分與三分為和諧\n- 容許度 6° 為課程設定（同主專案），各派從 5° 到 10° 都有"
+    },
+    "body": "## 意義\n兩顆星相隔 120°，通常落在同一個元素，能量流動最順，像天生的才能。容許度：離 120° 在 ±6° 以內就算（照主專案）。\n\n## 正面\n- 順手、自然，有天賦。\n\n## 負面\n- 太順了反而不珍惜，缺少挑戰。\n\n## 常見組合\n- 課程規則：和諧相位 +1。\n\n## 出處\n- Ptolemy《Tetrabiblos》卷一：六分與三分為和諧\n- 容許度 6° 為課程設定（同主專案），各派從 5° 到 10° 都有\n"
+  },
+  "aspect.opposition": {
+    "id": "aspect.opposition",
+    "name": "對分相（180°）",
+    "type": "相位",
+    "system": "astrology",
+    "keywords": [
+      "對分相"
+    ],
+    "source": "示範知識庫・課程編寫（和諧與不和諧之分參照 Ptolemy《Tetrabiblos》卷一）",
+    "sections": {
+      "意義": "兩顆星相隔 180°，兩端互相拉扯，常在關係中被看見，需要找到平衡點。容許度：離 180° 在 ±6° 以內就算（照主專案）。",
+      "正面": "- 看得到另一面，懂得權衡。",
+      "負面": "- 兩頭拉扯、反覆擺盪。",
+      "常見組合": "- 課程規則：緊張相位 −1。",
+      "出處": "- Ptolemy《Tetrabiblos》卷一：四分與對分為不和諧\n- 容許度 6° 為課程設定（同主專案），各派從 5° 到 10° 都有"
+    },
+    "body": "## 意義\n兩顆星相隔 180°，兩端互相拉扯，常在關係中被看見，需要找到平衡點。容許度：離 180° 在 ±6° 以內就算（照主專案）。\n\n## 正面\n- 看得到另一面，懂得權衡。\n\n## 負面\n- 兩頭拉扯、反覆擺盪。\n\n## 常見組合\n- 課程規則：緊張相位 −1。\n\n## 出處\n- Ptolemy《Tetrabiblos》卷一：四分與對分為不和諧\n- 容許度 6° 為課程設定（同主專案），各派從 5° 到 10° 都有\n"
+  },
+  "house.2": {
+    "id": "house.2",
+    "name": "第二宮（財帛）",
+    "type": "宮位",
+    "system": "astrology",
+    "keywords": [
+      "第二宮"
+    ],
+    "source": "示範知識庫・課程編寫（宮位主題參照 William Lilly《Christian Astrology》（1647）卷一，以現代用語改寫）",
+    "sections": {
+      "意義": "第二宮管自己賺來的錢、物質資源、才能與價值感。",
+      "正面": "- 吉星落入：傳統上視為賺錢較順、懂得累積。\n- 宮主星（這一宮星座的守護星）狀態好，也加分。",
+      "負面": "- 凶星落入：花錢或收入起伏較大，需要建立規律。\n- 宮內沒有行星（空宮）不代表沒有這件事，改看宮主星落在哪一宮、有哪些相位。",
+      "常見組合": "- 課程規則：宮內有金星、木星各 +1，火星、土星各 −1，其他行星 0。",
+      "出處": "- 課程編寫；宮位主題參照 William Lilly《Christian Astrology》（1647）卷一，並以現代用語改寫\n- 整宮制與 Placidus 分宮會不同，見 fortune/astrology/engine.py"
+    },
+    "body": "## 意義\n第二宮管自己賺來的錢、物質資源、才能與價值感。\n\n## 正面\n- 吉星落入：傳統上視為賺錢較順、懂得累積。\n- 宮主星（這一宮星座的守護星）狀態好，也加分。\n\n## 負面\n- 凶星落入：花錢或收入起伏較大，需要建立規律。\n- 宮內沒有行星（空宮）不代表沒有這件事，改看宮主星落在哪一宮、有哪些相位。\n\n## 常見組合\n- 課程規則：宮內有金星、木星各 +1，火星、土星各 −1，其他行星 0。\n\n## 出處\n- 課程編寫；宮位主題參照 William Lilly《Christian Astrology》（1647）卷一，並以現代用語改寫\n- 整宮制與 Placidus 分宮會不同，見 fortune/astrology/engine.py\n"
+  },
+  "planet.mars": {
+    "id": "planet.mars",
+    "name": "火星",
+    "type": "行星",
+    "system": "astrology",
+    "keywords": [
+      "火星"
+    ],
+    "source": "示範知識庫・課程編寫（現代占星通論；吉凶性質參照 Ptolemy《Tetrabiblos》卷一）",
+    "sections": {
+      "意義": "火星代表行動力、競爭、勇氣、慾望與衝突。傳統稱「小凶星」，但它也是把事情做成的推力。火星約兩年繞黃道一圈。",
+      "正面": "- 行動果斷，有衝勁。\n- 敢爭取、敢面對挑戰。",
+      "負面": "- 急躁、容易起衝突。\n- 衝太快，事後才收拾。",
+      "常見組合": "- 「火星在第七宮」：關係裡直來直往，伴侶互動有火花也有摩擦。\n- 「火星與木星四分相」：衝勁大但容易高估自己，需要配速。",
+      "出處": "- 課程編寫（現代占星通論）\n- Ptolemy《Tetrabiblos》卷一論吉星與凶星：木星、金星（與月亮）為吉，土星、火星為凶，太陽、水星性質隨所會合的星而定；課程規則：火星合相 −1、落入宮位 −1"
+    },
+    "body": "## 意義\n火星代表行動力、競爭、勇氣、慾望與衝突。傳統稱「小凶星」，但它也是把事情做成的推力。火星約兩年繞黃道一圈。\n\n## 正面\n- 行動果斷，有衝勁。\n- 敢爭取、敢面對挑戰。\n\n## 負面\n- 急躁、容易起衝突。\n- 衝太快，事後才收拾。\n\n## 常見組合\n- 「火星在第七宮」：關係裡直來直往，伴侶互動有火花也有摩擦。\n- 「火星與木星四分相」：衝勁大但容易高估自己，需要配速。\n\n## 出處\n- 課程編寫（現代占星通論）\n- Ptolemy《Tetrabiblos》卷一論吉星與凶星：木星、金星（與月亮）為吉，土星、火星為凶，太陽、水星性質隨所會合的星而定；課程規則：火星合相 −1、落入宮位 −1\n"
+  },
+  "planet.pluto": {
+    "id": "planet.pluto",
+    "name": "冥王星",
+    "type": "行星",
+    "system": "astrology",
+    "keywords": [
+      "冥王星"
+    ],
+    "source": "示範知識庫・課程編寫（現代占星通論；此星古典文獻沒有）",
+    "sections": {
+      "意義": "冥王星代表深層轉化、權力、執著與放下。1930 年才被發現，2006 年國際天文聯合會改列為矮行星，占星仍照用。約 248 年繞黃道一圈，世代意義大於個人意義。",
+      "正面": "- 意志堅定，能從低潮中重建自己。\n- 看得見事情的深層結構。",
+      "負面": "- 執著、想掌控。\n- 非黑即白，難以放手。",
+      "常見組合": "- 「冥王星在第二宮」：對資源與價值感的課題特別深刻，傳統說法是財務有大起大落後重建的經驗。",
+      "出處": "- 課程編寫（現代占星通論；冥王星 1930 年發現，古典文獻沒有）"
+    },
+    "body": "## 意義\n冥王星代表深層轉化、權力、執著與放下。1930 年才被發現，2006 年國際天文聯合會改列為矮行星，占星仍照用。約 248 年繞黃道一圈，世代意義大於個人意義。\n\n## 正面\n- 意志堅定，能從低潮中重建自己。\n- 看得見事情的深層結構。\n\n## 負面\n- 執著、想掌控。\n- 非黑即白，難以放手。\n\n## 常見組合\n- 「冥王星在第二宮」：對資源與價值感的課題特別深刻，傳統說法是財務有大起大落後重建的經驗。\n\n## 出處\n- 課程編寫（現代占星通論；冥王星 1930 年發現，古典文獻沒有）\n"
+  },
+  "aspect.square": {
+    "id": "aspect.square",
+    "name": "四分相（90°）",
+    "type": "相位",
+    "system": "astrology",
+    "keywords": [
+      "四分相"
+    ],
+    "source": "示範知識庫・課程編寫（和諧與不和諧之分參照 Ptolemy《Tetrabiblos》卷一）",
+    "sections": {
+      "意義": "兩顆星相隔 90°，方向互相卡住，形成內在的張力；壓力也是推動成長的動力。容許度：離 90° 在 ±6° 以內就算（照主專案）。",
+      "正面": "- 壓力逼出行動力，能磨出真本事。",
+      "負面": "- 容易卡關、衝突或焦慮。",
+      "常見組合": "- 課程規則：緊張相位 −1。",
+      "出處": "- Ptolemy《Tetrabiblos》卷一：四分與對分為不和諧\n- 容許度 6° 為課程設定（同主專案），各派從 5° 到 10° 都有"
+    },
+    "body": "## 意義\n兩顆星相隔 90°，方向互相卡住，形成內在的張力；壓力也是推動成長的動力。容許度：離 90° 在 ±6° 以內就算（照主專案）。\n\n## 正面\n- 壓力逼出行動力，能磨出真本事。\n\n## 負面\n- 容易卡關、衝突或焦慮。\n\n## 常見組合\n- 課程規則：緊張相位 −1。\n\n## 出處\n- Ptolemy《Tetrabiblos》卷一：四分與對分為不和諧\n- 容許度 6° 為課程設定（同主專案），各派從 5° 到 10° 都有\n"
+  },
+  "aspect.conjunction": {
+    "id": "aspect.conjunction",
+    "name": "合相（0°）",
+    "type": "相位",
+    "system": "astrology",
+    "keywords": [
+      "合相"
+    ],
+    "source": "示範知識庫・課程編寫（和諧與不和諧之分參照 Ptolemy《Tetrabiblos》卷一）",
+    "sections": {
+      "意義": "兩顆星幾乎在同一個黃經，力量融合、同進同出。性質看是哪兩顆星：和金星、木星合比較順，和火星、土星合比較吃力。容許度：離 0° 在 ±6° 以內就算（照主專案）。",
+      "正面": "- 兩股力量互相加強，專注度高。",
+      "負面": "- 分不開，優點與缺點一起放大。",
+      "常見組合": "- 課程規則：與金星、木星合相 +1，與火星、土星合相 −1，其餘 0。",
+      "出處": "- 課程編寫（Ptolemy 的相位只有對分、三分、四分、六分四種，合相是後世與現代通論列入的主要相位）\n- 容許度 6° 為課程設定（同主專案），各派從 5° 到 10° 都有"
+    },
+    "body": "## 意義\n兩顆星幾乎在同一個黃經，力量融合、同進同出。性質看是哪兩顆星：和金星、木星合比較順，和火星、土星合比較吃力。容許度：離 0° 在 ±6° 以內就算（照主專案）。\n\n## 正面\n- 兩股力量互相加強，專注度高。\n\n## 負面\n- 分不開，優點與缺點一起放大。\n\n## 常見組合\n- 課程規則：與金星、木星合相 +1，與火星、土星合相 −1，其餘 0。\n\n## 出處\n- 課程編寫（Ptolemy 的相位只有對分、三分、四分、六分四種，合相是後世與現代通論列入的主要相位）\n- 容許度 6° 為課程設定（同主專案），各派從 5° 到 10° 都有\n"
+  }
+});
+if (window.MOCK_DATA.schools && window.MOCK_DATA.schools.schema) window.MOCK_DATA.schools.schema.astrology = {
+  "house_system": {
+    "options": {
+      "whole_sign": "整宮制（上升星座整個算第一宮）",
+      "placidus": "Placidus（依時間三等分宮頭）"
+    },
+    "default": "whole_sign"
+  }
+};
+if (typeof window.MOCK_DATA.schoolFor === 'function') window.MOCK_DATA.astrology.school = { ...window.MOCK_DATA.schoolFor({}), settings: { ...window.MOCK_DATA.schoolFor({}).settings, astrology: { house_system: 'whole_sign' } } };

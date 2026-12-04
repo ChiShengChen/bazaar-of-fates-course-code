@@ -91,6 +91,36 @@ def run_case(case: dict) -> dict:
             got["meihua"] = "needs_birth_time"
             if exp["meihua"] != "needs_birth_time":
                 diffs.append({"system": "meihua", "field": "cast", "want": exp["meihua"], "got": "needs_birth_time"})
+    if "astrology" in exp:                       # 西洋占星（12-6）：黃經比對有容許誤差（度），其餘逐項相等
+        from fortune.astrology import engine as A
+        n = A.natal(birth.with_geo(), house_system=school.astrology.house_system)
+        ang = {"asc": n.asc, "mc": n.mc}
+        got["astrology"] = {
+            "utc": n.utc.strftime("%Y-%m-%d %H:%M"), "house_system": n.house_system if n.has_houses else None, "missing": n.missing,
+            "lon": {**{p.key: round(p.lon, 4) for p in n.planets}, **{k: round(v, 4) for k, v in ang.items() if v is not None}},
+            "sign": {**{p.key: p.sign for p in n.planets}, **{k: (A.sign_of(v) if v is not None else None) for k, v in ang.items()}},
+            "house": {p.key: p.house for p in n.planets}, "cusps": {h.num: round(h.cusp, 4) for h in n.houses},
+            "aspects": {a.id: a.type for a in n.aspects}, "retrograde": [p.key for p in n.planets if p.retrograde],
+        }
+        tol = float(exp["astrology"].get("tolerance", 0.01))
+        for k, want in exp["astrology"].items():
+            have = got["astrology"].get(k)
+            if k == "tolerance":
+                continue
+            if k in ("lon", "cusps"):
+                for name, w in want.items():
+                    h = have.get(name)
+                    if h is None or abs((h - w + 180) % 360 - 180) > tol:
+                        diffs.append({"system": "astrology", "field": f"{k}.{name}", "want": f"{w}（±{tol}°）", "got": h})
+            elif k in ("sign", "house", "aspects"):
+                for name, w in want.items():
+                    if have.get(name) != w:
+                        diffs.append({"system": "astrology", "field": f"{k}.{name}", "want": w, "got": have.get(name)})
+            elif k == "retrograde":
+                if sorted(have) != sorted(want):
+                    diffs.append({"system": "astrology", "field": k, "want": want, "got": have})
+            elif have != want:
+                diffs.append({"system": "astrology", "field": k, "want": want, "got": have})
     return {"id": case["id"], "title": case.get("title", ""), "note": case.get("note", ""), "ok": not diffs, "diffs": diffs, "got": got}
 
 

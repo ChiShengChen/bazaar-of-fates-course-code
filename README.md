@@ -80,6 +80,8 @@ python -m fortune cast 1990-06-15 14:30 女            # 排盤
 python -m fortune reading bazi 1990-06-15 14:30 女    # 六段解讀＋查核
 python -m fortune name 陳美玲 1990-06-15 14:30 女      # 姓名學：筆畫、五格、三才、配八字喜用
 python -m fortune meihua 1990-06-15 14:30 女          # 梅花易數：年月日時起卦、本互變卦、體用生剋
+python -m fortune astro 1990-06-15 14:30 女 台北 小美   # 西洋占星本命盤：十顆行星、上升、天頂、宮位、相位
+python -m fortune reading astrology 1990-06-15 14:30 女 台北   # 西洋占星六段解讀＋查核
 python -m fortune.tools.chart_check                    # 標準命例逐格驗收（4-2）
 python -m fortune.tools.reading_check --demo ziwei 1990-06-15 14:30 女   # 解讀查核（第 6 章）
 python -m fortune.tools.consistency bazi 1990-06-15 14:30 女            # 同盤問三次（6-5）
@@ -104,6 +106,15 @@ pip install -e ".[oracles]" && python -m fortune.tools.oracle_check --n 200   # 
 - 六段解讀：總論＝本卦體用（兩票）＋互卦＋變卦；性格＝體卦；事業＝互卦；感情＝本卦體用；財運＝變卦；流年＝今年地支五行對體卦（課程延伸）。規則在 [fortune/reading/sections.py](fortune/reading/sections.py)
 - 沒有出生時辰不起卦（下卦與動爻都要加時辰數），跟紫微一樣先要時辰；流派開關：時辰用真太陽時或手錶時間、晚子時的農曆日換不換
 - 知識卡：八卦 8 張（`bagua.*`）、體用生剋 5 張（`tiyong.*`）、卦法 3 張（`guafa.*`）；標準命例在 `standard_cases.yaml` 的 `meihua_*`
+
+## 西洋占星（12-6，本命盤）
+
+排盤分頁多一個「占星」：十顆行星的星座、度數、黃經、宮位與逆行，上升、天頂、命主星，十二宮，主要相位（容許度 6°）。不畫星盤圓圖。解讀一樣六段、標依據、跑查核；只排本命盤，第六段改成「相位總覽」（行運、推運、返照不在本單元）。
+
+- 和 4-3 同一套天文計算：太陽黃經直接呼叫 `fortune/calendar/solar_terms.py` 的 `sun_longitude`（寒露＝太陽到 195°＝天秤座 15°；星座的起點正好是中氣），其他九顆行星同一個寫法；上升、天頂用出生地的地方恆星時
+- 時區與日光節約照課程的 `birth`／`geo`：只填出生地就自動帶入經緯度與時區（1975 台北夏天是 UTC+9）；上升與宮位要時辰＋出生地，缺了就只排行星、明說資料不足
+- 流派開關 `astrology.house_system`：整宮制（預設，同主專案）／Placidus
+- 準確度：行星黃經對 JPL Horizons 差 ≤ 2″，上升、天頂、Placidus 宮頭對主專案（Swiss Ephemeris 驗過）差 < 0.01°；標準命例在 [tests/cases/standard_cases.yaml](tests/cases/standard_cases.yaml) 的 `astro_*`
 
 ## 這個專案怎麼對應課程
 
@@ -149,6 +160,7 @@ fortune/
   ziwei/        紫微引擎（含閏月規則、時辰候選）
   xingming/     姓名學引擎（康熙筆畫表、五格、三才、81 數理）
   meihua/       梅花易數引擎（年月日時起卦、六十四卦表、互卦變卦、體用生剋）
+  astrology/    西洋占星引擎（行星黃經、上升天頂、整宮制／Placidus、相位）
   chart.py      統一命盤格式：facts（有 id 的事實）＋ payload（畫面用）
   knowledge/    知識卡（cards/*.md）與挑卡邏輯
   reading/      人設、六段方向規則、prompt、LLM 閘道、報告、四種查核

@@ -251,6 +251,7 @@ def api_cast_all(req: AllRequest):
         out["meihua"] = cast("meihua", req.birth, school=sch)
     except NeedsBirthHour as e:
         out["meihua_error"] = str(e)
+    out["astrology"] = cast("astrology", req.birth, school=sch)   # 西洋占星（12-6）：只有日期也排得出行星；上升與宮位要時辰＋出生地
     return out
 
 

@@ -30,6 +30,7 @@ const SWITCH_LABELS = {
   bazi: { year_boundary: '年柱換年', month_stem_follows: '月干依據', late_zi: '晚子時', true_solar_time: '真太陽時', minggong_month: '命宮生月', yangren_yin_stems: '陰干羊刃', xusui_boundary: '虛歲', chenggu_year: '稱骨年', strength_method: '旺衰' },
   ziwei: { leap_month: '閏月', sihua_variant: '四化', hour_source: '時支', late_zi: '晚子時', tianma_basis: '天馬' },
   xingming: { stroke_basis: '筆畫', numeral_strokes: '數字字', jiashu: '假數' },
+  astrology: { house_system: '宮制' },
 };
 SWITCH_LABELS.meihua = { hour_source: '時辰', late_zi: '晚子時' };
 const SCHOOL_STORE_KEY = 'bof.school';
@@ -213,12 +214,14 @@ async function mockRequest(path, body) {
     const hasTime = birthHasTime(body.birth);
     return { bazi: withSchool(M.bazi), ziwei: hasTime ? withSchool(M.ziwei) : null, ziwei_candidates: hasTime ? null : M.ziwei_candidates,
       xingming: hasName ? withSchool(M.xingming) : null, xingming_error: null,
-      meihua: hasTime && M.meihua ? withSchool(M.meihua) : null, meihua_error: hasTime ? null : '梅花易數需要出生時辰：下卦與動爻都要加上時辰數，沒有時辰不硬猜' };
+      meihua: hasTime && M.meihua ? withSchool(M.meihua) : null, meihua_error: hasTime ? null : '梅花易數需要出生時辰：下卦與動爻都要加上時辰數，沒有時辰不硬猜', astrology: M.astrology ? withSchool(M.astrology) : null };
   }
   // 梅花易數：有時辰才有盤（mock 只有一份：小美）
   const meihuaGuard = () => { if (body.system === 'meihua' && !birthHasTime(body.birth)) throw new ApiError(422, { error: 'needs_birth_time', system: 'meihua', message: '梅花易數需要出生時辰：下卦與動爻都要加上時辰數，沒有時辰不硬猜' }); };
   if (path === API.cast && body.system === 'meihua') { meihuaGuard(); return withSchool(M.meihua); }
   if (path === API.reading && body.system === 'meihua') { meihuaGuard(); return withByok(M.reading_meihua); }
+  // 西洋占星（12-6）：mock 只有一份（小美）
+  if ((path === API.cast || path === API.reading) && body.system === 'astrology' && M.astrology) return path === API.cast ? withSchool(M.astrology) : withByok(M.reading_astrology);
   if (path === API.cast) {
     if (body.system === 'ziwei' && !birthHasTime(body.birth)) throw new ApiError(422, { error: 'needs_birth_time', message: '紫微斗數需要出生時辰', candidates: M.ziwei_candidates });
     needsName();
@@ -548,6 +551,7 @@ function renderSchoolSwitches() {
   const base = schoolBase(state.school.name);
   const titles = { bazi: '八字', ziwei: '紫微', xingming: '姓名學' };
   titles.meihua = '梅花易數';
+  titles.astrology = '西洋占星';   // 12-6
   for (const sys of Object.keys(schema)) {
     const fields = Object.entries(schema[sys] || {}).filter(([, sw]) => sw && sw.options && typeof sw.options === 'object');
     if (!fields.length) continue;
@@ -915,6 +919,11 @@ function renderChartArea() {
     $('#print-chart').disabled = !chart;
     return;
   }
+  if (sys === 'astrology') {   // 西洋占星（12-6）：只有日期也排得出行星；上升與宮位要時辰＋出生地
+    area.append(chart ? renderAstrology(chart) : el('p', { class: 'empty', text: state.charts.bazi ? '尚無此系統的命盤。' : '填好出生資料後按「排盤」。' }));
+    $('#export-png').disabled = !chart; $('#print-chart').disabled = !chart;
+    return;
+  }
   if (chart) area.append(sys === 'bazi' ? renderBazi(chart, { order: state.pillarOrder, onOrder: setPillarOrder }) : { ziwei: renderZiwei, xingming: renderXingming }[sys](chart));
   else if (sys === 'ziwei' && state.candidates) area.append(renderCandidates(state.candidates));
   else if (sys === 'xingming' && state.charts.bazi) area.append(el('p', { class: 'empty', text: state.xingmingError ? `姓名學排不出來：${state.xingmingError}` : '在出生資料填「姓名」，再按「排盤」就會排姓名學。' }));
@@ -936,6 +945,8 @@ async function castAll(birth) {
     state.xingmingError = data.xingming_error || null;
     state.charts.meihua = data.meihua || null;    // 梅花易數：沒時辰時是 null，原因在 meihua_error
     state.meihuaError = data.meihua_error || null;
+    state.charts.astrology = data.astrology || null;   // 西洋占星（12-6）
+    learnSchool(state.charts.astrology);
     state.candidates = data.ziwei ? null : (data.ziwei_candidates || null);
     state.chat.sessionId = null;                  // 換了出生資料，對話要重新開 session
     $('#birth-brief').textContent = describeBirth(birth);

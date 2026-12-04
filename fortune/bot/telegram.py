@@ -6,6 +6,7 @@
   /chart                         看八字四柱＋紫微命宮（有姓名再加五格）
   /reading bazi|ziwei|xingming   六段解讀（含查核結果）
   /reading meihua                梅花易數（年月日時起卦；需要出生時辰）
+  /reading astrology             西洋占星六段解讀；/birth 可加出生地（例：/birth 1990-06-15 14:30 女 台北），沒給就當台北
   其他文字                        追問（走 /api/chat 同一套邏輯）
   /forget                        刪除自己的資料
 """
@@ -32,6 +33,23 @@ _users: dict[int, dict] = {}       # telegram user id → {"birth": ..., "sessio
 _SYSTEMS = ("bazi", "ziwei", "xingming")
 _PLACES = {n for c in cities() for n in (c["name"], *c["aliases"])}     # 城市表裡的名字，整個詞對上才算出生地
 _SYSTEMS += ("meihua",)
+_SYSTEMS = _SYSTEMS + ("astrology",)   # 西洋占星（12-6）
+
+
+def _astro_place(b: BirthInput, text: str) -> BirthInput:
+    """西洋占星（12-6）：/birth 裡若有城市表的地名（台北、高雄、東京…），當出生地而不是姓名；上升與宮位要它的緯度。"""
+    from fortune.geo import cities
+    names = {n for c in cities() for n in [c["name"], *c["aliases"]]}
+    place = next((p for p in text.split() if p in names), None)
+    if not place:
+        return b
+    return b.model_copy(update={"place": place, "longitude": None,
+                                "full_name": None if b.full_name == place else b.full_name}).with_geo()
+
+
+def _astro_birth(b: BirthInput) -> BirthInput:
+    """沒給出生地就當台北（和 _parse_birth 的經度 121.5 一致），上升與宮位才排得出來；台灣日光節約時間由 with_geo 帶入。"""
+    return b if b.place else b.model_copy(update={"place": "台北", "longitude": None}).with_geo()
 
 
 def _parse_birth(text: str) -> BirthInput:
@@ -58,6 +76,7 @@ def handle(uid: int, text: str) -> str:
     if text.startswith("/birth"):
         try:
             b = _parse_birth(text[len("/birth"):].strip())
+            b = _astro_place(b, text)                  # 12-6：認得出生地（西洋占星的上升與宮位要緯度）
         except Exception as e:  # noqa: BLE001
             return f"格式不對：{e}\n範例：/birth 1990-06-15 14:30 女"
         sess = start_session(b)
@@ -106,7 +125,13 @@ def handle(uid: int, text: str) -> str:
                     f"動爻第{mh['moving']}爻，體{mh['ti']}用{mh['yong']}・{mh['relations']['ben']['label']}")
         else:
             out += "\n梅花：需要出生時辰"
+        ap = cast("astrology", _astro_birth(b)).payload       # 西洋占星（12-6）
+        sun, moon = (next(x for x in ap["planets"] if x["key"] == k) for k in ("sun", "moon"))
+        asc = f"上升{ap['angles']['asc']['sign']}座" if ap["angles"] else "上升需要出生時辰"
+        out += f"\n占星：太陽{sun['sign']}座、月亮{moon['sign']}座、{asc}"
         return out
+    if text.startswith("/reading") and system == "astrology":
+        b = _astro_birth(b)                            # 12-6：沒給出生地就當台北
     if text.startswith("/reading"):
         try:
             r, _ = make_reading(system, b)

@@ -6,6 +6,8 @@
   python -m fortune reading xingming 陳美玲 1990-06-15 14:30 女
   python -m fortune meihua 1990-06-15 14:30 女     梅花易數（年月日時起卦：本卦、互卦、變卦、體用生剋）
   python -m fortune reading meihua 1990-06-15 14:30 女
+  python -m fortune astro 1990-06-15 14:30 女 台北 小美   西洋占星本命盤（行星、上升、天頂、宮位、相位）
+  python -m fortune reading astrology 1990-06-15 14:30 女 台北
   python -m fortune bot             啟動 Telegram 機器人（需 TELEGRAM_BOT_TOKEN）
 """
 
@@ -23,6 +25,21 @@ def _birth(args: list[str]):
     g = next((a for a in args if a in genders), None)
     n = next((a for a in args if a not in genders and any("一" <= ch <= "鿿" for ch in a)), None)
     return BirthInput(birth_date=d, birth_time=t, gender=g, longitude=121.5, full_name=n)
+
+
+def _astro_birth(args: list[str]):
+    """西洋占星（12-6）：日期、時間、性別，再加出生地（城市表查得到的名字，例：台北、Tokyo）與稱呼，順序不拘。
+    上升與宮位要緯度，所以出生地交給 with_geo() 補經緯度與時區（含台灣日光節約時間）；沒給出生地就當台北（同上面的經度 121.5）。"""
+    from fortune.birth import BirthInput
+    from fortune.geo import lookup
+    genders = ("male", "female", "男", "女")
+    d = next(a for a in args if a[:4].isdigit() and "-" in a)
+    t = next((a for a in args if ":" in a), None)
+    g = next((a for a in args if a in genders), None)
+    rest = [a for a in args if a not in (d, t, g)]
+    place = next((a for a in rest if lookup(a)), "台北")
+    name = next((a for a in rest if a != place), None)
+    return BirthInput(name=name, birth_date=d, birth_time=t, gender=g, place=place).with_geo()
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -61,6 +78,15 @@ def main(argv: list[str] | None = None) -> None:
             print(cast("meihua", _birth(argv[1:])).facts_text())
         except NeedsBirthHour as e:
             print(f"梅花易數：{e}")
+    elif cmd == "astro":
+        from fortune.chart import cast
+        print(cast("astrology", _astro_birth(argv[1:])).facts_text())
+    elif cmd == "reading" and argv[1:2] == ["astrology"]:
+        from fortune.reading.report import make_reading
+        r, _ = make_reading("astrology", _astro_birth(argv[2:]))
+        for s in r.sections:
+            print(f"\n## {s.title}（{s.direction}）\n{s.text}\n依據：{', '.join(s.evidence)}\n知識卡：{', '.join(s.cards) or '無'}")
+        print("\n查核：", r.checks["summary"])
     elif cmd == "reading":
         from fortune.reading.report import make_reading
         system = argv[1]

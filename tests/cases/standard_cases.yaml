@@ -243,3 +243,94 @@
   expect:
     meihua: needs_birth_time
   note: 下卦數與動爻都要加時辰數，沒有時辰不硬猜。主專案以午時代替；課程版跟紫微一樣先要時辰。
+
+# ---------------------------------------------------------------- 西洋占星（12-6，本命盤）
+# 行星黃經（lon）是「地心視黃經、當日春分點」，期望值取自 JPL Horizons（https://ssd.jpl.nasa.gov/horizons/，
+# 觀測者 500@399 地心、QUANTITIES=31 ObsEcLon、時間 UT），四捨五入到小數 4 位；引擎和 Horizons 實測差 ≤ 2″（冥王星最大 1.6″）。
+# 上升、天頂、Placidus 宮頭（asc、mc、cusps）取自主專案 fortune/astro_ext.py（主專案以 Swiss Ephemeris 驗過，四捨五入到小數 2 位）。
+# 容許誤差 tolerance 一律 0.01°（36″）；星座、宮位、相位、逆行逐項相等。出生地只給「台北」：緯度 25.04°、經度 121.56°、時區由城市表帶入。
+
+- id: astro_1990_xiaomei
+  title: 西洋占星：一般命例（1990-06-15 14:30 女 台北）
+  birth: {name: 小美, birth_date: "1990-06-15", birth_time: "14:30", gender: female, place: 台北}
+  expect:
+    astrology:
+      tolerance: 0.01
+      utc: "1990-06-15 06:30"
+      house_system: whole_sign
+      lon: {sun: 83.9107, moon: 342.3052, mercury: 65.2987, venus: 48.5081, mars: 10.8765, jupiter: 105.8398, saturn: 294.0453,
+            uranus: 278.1741, neptune: 283.7228, pluto: 225.4061, asc: 209.11, mc: 120.16}
+      sign: {sun: 雙子, moon: 雙魚, mercury: 雙子, venus: 金牛, mars: 牡羊, jupiter: 巨蟹, saturn: 摩羯, uranus: 摩羯, neptune: 摩羯,
+             pluto: 天蠍, asc: 天秤, mc: 獅子}
+      house: {sun: 9, moon: 6, mercury: 9, venus: 8, mars: 7, jupiter: 10, saturn: 4, uranus: 4, neptune: 4, pluto: 2}
+      aspects: {jupiter_pluto: trine, moon_neptune: sextile, venus_pluto: opposition, mars_uranus: square, uranus_neptune: conjunction}
+      retrograde: [saturn, uranus, neptune, pluto]
+  note: 基準案例。UT＝14:30－8＝06:30。整宮制：上升天秤座整個算第一宮，太陽雙子座是第九宮。上升在天秤座 29°06′，再 4 分鐘就換天蠍座（見下一例）。
+
+- id: astro_asc_time_sensitive
+  title: 西洋占星：晚 5 分鐘上升就換座（1990-06-15 14:35 台北）
+  birth: {name: 小美, birth_date: "1990-06-15", birth_time: "14:35", gender: female, place: 台北}
+  expect:
+    astrology:
+      tolerance: 0.01
+      lon: {asc: 210.22, mc: 121.36}
+      sign: {asc: 天蠍, sun: 雙子}
+      house: {sun: 8, moon: 5, jupiter: 9, pluto: 1}
+  note: 和上一例只差 5 分鐘：上升從天秤座 29°06′ 走到天蠍座 0°13′（約每 4 分鐘 1°）。行星幾乎沒動，但整宮制下每顆行星的宮位都退一宮——出生時間不準，上升與宮位就不能信。
+
+- id: astro_sun_ingress_before
+  title: 西洋占星：夏至前 8 分鐘，太陽還在雙子座（1990-06-21 23:25 台北）
+  birth: {birth_date: "1990-06-21", birth_time: "23:25", place: 台北}
+  expect:
+    astrology:
+      tolerance: 0.01
+      lon: {sun: 89.9948, moon: 73.9095, asc: 349.61, mc: 263.0}
+      sign: {sun: 雙子, asc: 雙魚}
+  note: 1990 夏至在 6/21 23:32:57（台北），就是 4-3 算節氣的太陽黃經 90° 那一刻，也是太陽進巨蟹座的那一刻。23:25 太陽黃經 89.99°＝雙子座 29°59′。查表法「6/21 起算巨蟹」會錯。
+
+- id: astro_sun_ingress_after
+  title: 西洋占星：夏至後 7 分鐘，太陽進巨蟹座（1990-06-21 23:40 台北）
+  birth: {birth_date: "1990-06-21", birth_time: "23:40", place: 台北}
+  expect:
+    astrology:
+      tolerance: 0.01
+      lon: {sun: 90.0048, moon: 74.0663, asc: 354.72, mc: 266.45}
+      sign: {sun: 巨蟹, asc: 雙魚}
+  note: 同一晚過了夏至，太陽黃經 90.00°＝巨蟹座 0°00′。和上一例對照：星座邊界就是中氣（春分 0°、穀雨 30°……夏至 90°）。
+
+- id: astro_dst_1975
+  title: 西洋占星：日光節約時間（1975-07-15 13:00 台北，UTC+9）
+  birth: {birth_date: "1975-07-15", birth_time: "13:00", gender: male, place: 台北}
+  expect:
+    astrology:
+      tolerance: 0.01
+      utc: "1975-07-15 04:00"
+      lon: {sun: 112.0748, moon: 193.4601, mercury: 94.3647, venus: 153.9095, mars: 39.8265, jupiter: 23.2047, saturn: 112.4449,
+            uranus: 208.3858, neptune: 249.3778, pluto: 186.6965, asc: 201.62, mc: 112.17}
+      sign: {asc: 天秤, sun: 巨蟹, moon: 天秤}
+  note: 1975 年 4/1–9/30 台灣實施日光節約時間，時鐘撥快 1 小時，時區是 UTC+9（4-3 的坑）。只給出生地，城市表會自動帶入 +9，UT＝13:00－9＝04:00。忘了扣回、照 +8 算成 05:00 UT，上升會變天蠍座 4°59′（主專案同算法 214.99°）。
+
+- id: astro_no_birth_time
+  title: 西洋占星：時辰不明（1990-06-15 台北）
+  birth: {birth_date: "1990-06-15", place: 台北}
+  expect:
+    astrology:
+      tolerance: 0.01
+      utc: "1990-06-15 04:00"
+      missing: [hour]
+      house_system: null
+      lon: {sun: 83.8112, moon: 340.9237}
+      sign: {sun: 雙子, moon: 雙魚, asc: null, mc: null}
+  note: 沒時辰以當地正午（UT 04:00）計，不排上升、天頂、宮位，也不猜。月亮一天約走 13°：這天從雙魚座 4° 走到 17°，還好沒換座；換座的日子會另外警告。
+
+- id: astro_placidus
+  title: 西洋占星：Placidus 宮制（同小美）
+  birth: {name: 小美, birth_date: "1990-06-15", birth_time: "14:30", gender: female, place: 台北}
+  overrides: {astrology: {house_system: placidus}}
+  expect:
+    astrology:
+      tolerance: 0.01
+      house_system: placidus
+      cusps: {1: 209.11, 2: 238.16, 3: 268.58, 10: 120.16, 11: 152.05, 12: 182.25}
+      house: {sun: 8, moon: 5, venus: 7, mars: 6, jupiter: 9, saturn: 3, pluto: 1}
+  note: 同一張盤換 Placidus：第 1 宮頭＝上升 209.11°、第 10 宮頭＝天頂 120.16°，中間宮頭依時間三等分。上升在天秤座 29°，所以天秤座幾乎都還在第十二宮，太陽從整宮制的第九宮變第八宮、木星從第十宮變第九宮——兩派事業段看的宮不一樣。

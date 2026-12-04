@@ -60,6 +60,10 @@ class MeihuaRules(BaseModel):
     late_zi: Literal["same_day", "next_day"] = "same_day"                  # 晚子時（23 時後）的農曆日：不換｜換隔日
 
 
+class AstrologyRules(BaseModel):
+    house_system: Literal["whole_sign", "placidus"] = "whole_sign"         # 宮制：整宮制（主專案預設、最古老）｜Placidus（現代西洋最常見）
+
+
 class School(BaseModel):
     name: str = "default"
     title: str = "課程預設"
@@ -69,6 +73,7 @@ class School(BaseModel):
     ziwei: ZiweiRules = Field(default_factory=ZiweiRules)
     xingming: XingmingRules = Field(default_factory=XingmingRules)
     meihua: MeihuaRules = Field(default_factory=MeihuaRules)
+    astrology: AstrologyRules = Field(default_factory=AstrologyRules)
 
     def summary(self, system: str | None = None) -> str:
         """給 AI 與畫面看的一行說明。姓名學的開關只在姓名學的盤上列出。"""
@@ -86,6 +91,8 @@ class School(BaseModel):
         if system == "meihua":
             m = self.meihua
             parts.append(f"梅花時辰{'用真太陽時' if m.hour_source == 'true_solar' else '用手錶時間'}、晚子時農曆日{'不換' if m.late_zi == 'same_day' else '算隔日'}")
+        if system == "astrology":
+            parts.append(f"宮制用{'整宮制' if self.astrology.house_system == 'whole_sign' else 'Placidus'}")
         return f"{self.title}：" + "、".join(parts)
 
     def as_dict(self) -> dict[str, Any]:
@@ -120,6 +127,9 @@ OPTION_LABELS: dict[str, dict[str, dict[str, str]]] = {
 OPTION_LABELS["meihua"] = {
     "hour_source": {"true_solar": "梅花時辰數用真太陽時", "clock": "梅花時辰數用手錶時間"},
     "late_zi": {"same_day": "晚子時農曆日不換（日數照當天）", "next_day": "晚子時農曆日算隔日（日數加一）"},
+}
+OPTION_LABELS["astrology"] = {   # 西洋占星（12-6）
+    "house_system": {"whole_sign": "整宮制（上升星座整個算第一宮）", "placidus": "Placidus（依時間三等分宮頭）"},
 }
 
 
@@ -170,6 +180,9 @@ def resolve(name: str | None = None, overrides: dict[str, Any] | None = None) ->
     for k, v in (overrides.get("meihua") or {}).items():
         if k in data["meihua"]:
             data["meihua"][k] = v
+    for k, v in (overrides.get("astrology") or {}).items():   # 西洋占星（12-6）
+        if k in data["astrology"]:
+            data["astrology"][k] = v
     data["name"] = f"{base.name}+custom"
     data["title"] = f"{base.title}（單次覆寫）"
     return School.model_validate(data)        # 不合法的選項值會在這裡丟 ValidationError
