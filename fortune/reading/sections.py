@@ -21,6 +21,10 @@ SECTIONS_BY_SYSTEM = {"xingming": [(k, "八字配合" if k == "year" else t) for
 SECTIONS_BY_SYSTEM["astrology"] = [(k, "相位總覽" if k == "year" else t) for k, t in SECTIONS]
 # 小六壬是占事、不是本命：第二段不論性格，改看月上→日上→時上的三宮走勢；第六段不推流年（一課只管眼前這件事），改看時機宜忌
 SECTIONS_BY_SYSTEM["xiaoliuren"] = [(k, {"personality": "三宮走勢", "year": "時機宜忌"}.get(k, t)) for k, t in SECTIONS]
+# 大六壬是占事：六段照起課的順序讀「這件事」——總論、課體（事情的型態）、人我（干上／支上）、初傳發端、中傳經過、末傳結果。
+# key 不變（畫面、查核、一致性照常運作），只換標題
+SECTIONS_BY_SYSTEM["liuren"] = [("overview", "總論"), ("personality", "課體"), ("career", "人我"),
+                                ("love", "發端"), ("wealth", "經過"), ("year", "結果")]
 
 
 def sections_for(system: str) -> list[tuple[str, str]]:
@@ -329,6 +333,38 @@ def _xiaoliuren_directions(c: ChartData) -> list[Direction]:
     return out
 
 
+# ---------------------------------------------------------------- 大六壬（12-7）
+# 傳神（或上神）五行對日干：沿用主專案 liuren_regime 的規則——生我、比和、我剋為順（+1），我生（洩）、剋我為逆（−1）
+_LR_REL = {"生我": 1, "比和": 1, "我剋": 1, "我生": -1, "剋我": -1}
+_LR_RULE = "規則：傳神對日干 生我、比和、我剋 +1，我生、剋我 −1；吉將（貴人、六合、青龍、太常、太陰、天后）+1、凶將 −1"
+_sg = lambda n: f"{n:+d}".replace("-", "−")   # noqa: E731
+
+
+def _liuren_directions(c: ChartData) -> list[Direction]:
+    from fortune.liuren.engine import GENERAL_IDS, GENERALS, liqin_of_branch
+    p = c.payload
+    out: list[Direction] = []
+    chuan = []
+    for x in p["chuan"]:
+        r, g = _LR_REL[x["relation"]], (1 if x["good_general"] else -1)
+        chuan.append((r + g, f"{x['pos']}{x['branch']}：{x['liuqin']}（{x['relation']}）{_sg(r)}、{x['general']}{_sg(g)}",
+                      [x["id"], f"liuren.jiang.{GENERAL_IDS[GENERALS.index(x['general'])]}"]))
+    total = sum(s for s, _w, _e in chuan)
+    out.append(Direction("overview", _d(total), f"三傳神將合計 {_sg(total)}：" + "；".join(w for _s, w, _e in chuan) + f"（{_LR_RULE}）",
+                         ["liuren.chuan.chu", "liuren.chuan.zhong", "liuren.chuan.mo", "liuren.kind"]))
+    out.append(Direction("personality", "平", f"課體段描述事情的型態（{p['kind']}，九宗門「{p['men']}」），不判吉凶", ["liuren.kind", "liuren.plate"]))
+    k1, k3 = p["courses"][0], p["courses"][2]
+    _lq1, r1 = liqin_of_branch(p["day_elem"], k1["upper"])
+    _lq3, r3 = liqin_of_branch(k3["lower_elem"], k3["upper"])
+    s = _LR_REL[r1] + _LR_REL[r3]
+    out.append(Direction("career", _d(s), f"干上神{k1['upper']}對日干{p['day_stem']}：{r1}{_sg(_LR_REL[r1])}；支上神{k3['upper']}對日支{p['day_branch']}：{r3}{_sg(_LR_REL[r3])}"
+                         "（干上是問事的人，支上是對方或事情本身；生我、比和、我剋 +1，我生、剋我 −1）",
+                         ["liuren.ke.1", "liuren.ke.3", "liuren.day"]))
+    for key, (sc, why, ev) in zip(("love", "wealth", "year"), chuan):
+        out.append(Direction(key, _d(sc), f"{why}（{_LR_RULE}）", ev))
+    return out
+
+
 def directions(chart: ChartData) -> list[Direction]:
     if chart.system == "meihua":
         return _meihua_directions(chart)
@@ -336,4 +372,6 @@ def directions(chart: ChartData) -> list[Direction]:
         return _astrology_directions(chart)
     if chart.system == "xiaoliuren":
         return _xiaoliuren_directions(chart)
+    if chart.system == "liuren":
+        return _liuren_directions(chart)
     return {"bazi": _bazi_directions, "ziwei": _ziwei_directions, "xingming": _xingming_directions}[chart.system](chart)

@@ -68,6 +68,11 @@ class XiaoliurenRules(BaseModel):
     late_zi: Literal["same_day", "next_day"] = "same_day"                  # 晚子時（23 時後）的農曆日：不換｜換隔日（時辰都算子）；時辰真太陽時跟 bazi.true_solar_time
 
 
+class LiurenRules(BaseModel):
+    yuejiang: Literal["zhongqi", "jie"] = "zhongqi"                        # 月將換將：中氣（太陽過宮）｜節（月建之合）
+    guiren: Literal["niuyang", "yangniu"] = "niuyang"                      # 貴人表：甲戊庚牛羊（甲晝丑夜未）｜甲羊戊庚牛（甲晝未夜丑）
+
+
 class School(BaseModel):
     name: str = "default"
     title: str = "課程預設"
@@ -79,6 +84,7 @@ class School(BaseModel):
     meihua: MeihuaRules = Field(default_factory=MeihuaRules)
     astrology: AstrologyRules = Field(default_factory=AstrologyRules)
     xiaoliuren: XiaoliurenRules = Field(default_factory=XiaoliurenRules)
+    liuren: LiurenRules = Field(default_factory=LiurenRules)
 
     def summary(self, system: str | None = None) -> str:
         """給 AI 與畫面看的一行說明。姓名學的開關只在姓名學的盤上列出。"""
@@ -100,6 +106,9 @@ class School(BaseModel):
             parts.append(f"宮制用{'整宮制' if self.astrology.house_system == 'whole_sign' else 'Placidus'}")
         if system == "xiaoliuren":
             parts.append(f"小六壬晚子時農曆日{'算隔日' if self.xiaoliuren.late_zi == 'next_day' else '不換'}")
+        if system == "liuren":
+            parts.append(f"月將以{'中氣' if self.liuren.yuejiang == 'zhongqi' else '節'}換將")
+            parts.append(f"貴人表{'甲戊庚牛羊' if self.liuren.guiren == 'niuyang' else '甲羊戊庚牛'}")
         return f"{self.title}：" + "、".join(parts)
 
     def as_dict(self) -> dict[str, Any]:
@@ -140,6 +149,11 @@ OPTION_LABELS["meihua"] = {
 }
 OPTION_LABELS["astrology"] = {   # 西洋占星（12-6）
     "house_system": {"whole_sign": "整宮制（上升星座整個算第一宮）", "placidus": "Placidus（依時間三等分宮頭）"},
+}
+OPTION_LABELS["liuren"] = {   # 大六壬（12-7）
+    "yuejiang": {"zhongqi": "月將以中氣換將（太陽過宮：雨水後亥將、春分後戌將…）", "jie": "月將以節換將（月建之合：立春後亥將、驚蟄後戌將…）"},
+    "guiren": {"niuyang": "貴人表「甲戊庚牛羊」：甲戊庚晝丑夜未、辛晝午夜寅、壬癸晝巳夜卯…",
+               "yangniu": "貴人表「甲羊戊庚牛」：甲晝未夜丑、辛晝寅夜午、壬晝卯夜巳…"},
 }
 
 
@@ -196,6 +210,9 @@ def resolve(name: str | None = None, overrides: dict[str, Any] | None = None) ->
     for k, v in (overrides.get("xiaoliuren") or {}).items():   # 小六壬（12-2 加映）
         if k in data["xiaoliuren"]:
             data["xiaoliuren"][k] = v
+    for k, v in (overrides.get("liuren") or {}).items():   # 大六壬（12-7）；合併各系統時可併進上面的 tuple
+        if k in data["liuren"]:
+            data["liuren"][k] = v
     data["name"] = f"{base.name}+custom"
     data["title"] = f"{base.title}（單次覆寫）"
     return School.model_validate(data)        # 不合法的選項值會在這裡丟 ValidationError

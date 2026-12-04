@@ -10,6 +10,8 @@
   python -m fortune reading astrology 1990-06-15 14:30 女 台北
   python -m fortune xiaoliuren 1990-06-15 14:30 女    小六壬（以輸入的日期時間起課：月上、日上、時上；--school／--late-zi next_day 換流派）
   python -m fortune reading xiaoliuren 1990-06-15 14:30 女
+  python -m fortune liuren 1990-06-15 14:30 女   大六壬（月將、天地盤、四課、九宗門、三傳、天將）；占事就填問事當下的時間
+  python -m fortune reading liuren 1990-06-15 14:30 女
   python -m fortune bot             啟動 Telegram 機器人（需 TELEGRAM_BOT_TOKEN）
 """
 
@@ -98,6 +100,13 @@ def main(argv: list[str] | None = None) -> None:
         ov = {"xiaoliuren": {"late_zi": opt("--late-zi")}} if opt("--late-zi") else None
         args = [a for i, a in enumerate(rest) if not a.startswith("--") and (i == 0 or rest[i - 1] not in ("--school", "--late-zi"))]
         print(cast("xiaoliuren", _birth(args), school=resolve(opt("--school"), ov)).facts_text())
+    elif cmd == "liuren":                          # 大六壬（12-7）
+        from fortune.chart import cast
+        from fortune.liuren.engine import NeedsHour
+        try:
+            print(cast("liuren", _birth(argv[1:])).facts_text())
+        except NeedsHour as e:
+            print(f"大六壬：{e}")
     elif cmd == "reading":
         from fortune.reading.report import make_reading
         system = argv[1]

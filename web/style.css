@@ -903,3 +903,43 @@ input:focus, select:focus { outline: none; border-color: var(--gold); box-shadow
   .xl-palaces { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .xl-name { font-size: 1.15rem; }
 }
+
+/* 大六壬（12-7）：天地盤 4×4（地盤位置同紫微），四課由右往左，三傳一列一傳 */
+.lr-head { margin: 16px 0 6px; font-family: var(--serif); color: var(--gold); font-size: 0.95rem; font-weight: 400; letter-spacing: 0.15em; }
+.lr-plate { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(4, minmax(72px, auto)); gap: 2px;
+  background: var(--line); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; max-width: 520px; }
+.lr-cell { background: var(--panel-solid); padding: 4px 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; position: relative; cursor: help; }
+.lr-cell.in-chuan { background: var(--gold-soft); }
+.lr-cell.occupy .lr-ground { color: var(--cinnabar); }
+.lr-sky { font-family: var(--serif); font-size: 1.5rem; line-height: 1.1; color: var(--ink); }
+.lr-ground { font-size: 0.68rem; color: var(--ink-mute); }
+.lr-tag { position: absolute; top: 3px; right: 4px; font-size: 0.62rem; color: var(--gold); border: 1px solid var(--gold); border-radius: 3px; padding: 0 3px; }
+.lr-gen { display: inline-block; font-size: 0.72rem; padding: 0 5px; border: 1px solid; border-radius: 999px; line-height: 1.5; }
+.lr-gen.good { color: var(--jade); border-color: var(--jade); }
+.lr-gen.bad { color: var(--cinnabar); border-color: var(--cinnabar); }
+.lr-cell.gui .lr-gen { font-weight: 600; }
+.lr-center { grid-column: 2 / 4; grid-row: 2 / 4; background: var(--panel-solid); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 8px; text-align: center; font-size: 0.82rem; color: var(--ink-soft); }
+.lr-center .who { font-family: var(--serif); color: var(--gold); font-size: 1rem; }
+.lr-kind { font-family: var(--serif); color: var(--ink); font-size: 1rem; }
+.lr-chuan-line { font-family: var(--serif); font-size: 1.3rem; color: var(--gold); letter-spacing: 0.2em; }
+.lr-courses { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; max-width: 520px; }
+.lr-course { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; border: 1px solid var(--line-soft); border-radius: var(--radius); cursor: help; }
+.lr-up { font-family: var(--serif); font-size: 1.5rem; line-height: 1.2; color: var(--ink); }
+.lr-lo { font-family: var(--serif); font-size: 1.2rem; color: var(--ink-soft); border-top: 1px solid var(--line-soft); padding-top: 2px; min-width: 2em; text-align: center; }
+.lr-course small { color: var(--ink-mute); font-size: 0.7rem; }
+.lr-rel { font-size: 0.72rem; color: var(--ink-mute); }
+.lr-rel.ke { color: var(--cinnabar); }
+.lr-chuan { display: grid; gap: 6px; }
+.lr-chuan-row { display: grid; grid-template-columns: 6.5em 2em 1.5em auto 1fr; gap: 4px 10px; align-items: center; padding: 6px 10px; border: 1px solid var(--line-soft); border-radius: var(--radius); cursor: help; }
+.lr-chuan-row b { color: var(--ink-mute); font-weight: 400; font-size: 0.8rem; }
+.lr-cb { font-family: var(--serif); font-size: 1.4rem; color: var(--ink); }
+.lr-elem { color: var(--ink-soft); font-size: 0.85rem; }
+.lr-lq { font-size: 0.85rem; color: var(--ink-soft); }
+.lr-why { grid-column: 1 / -1; color: var(--ink-mute); font-size: 0.75rem; }
+.card.liuren ol { margin: 6px 0; padding-left: 1.4em; color: var(--ink-soft); }
+.card.liuren ol li { margin: 3px 0; }
+@media (max-width: 560px) {
+  .lr-sky { font-size: 1.2rem; }
+  .lr-chuan-row { grid-template-columns: 5.5em 1.6em 1.4em 1fr; }
+  .lr-lq { grid-column: 1 / -1; }
+}

@@ -92,6 +92,10 @@ def select_cards(chart: ChartData, limit: int = 30) -> list[Card]:
     elif chart.system == "xiaoliuren":
         # 小六壬：只挑三步實際落到的宮（月上、日上、時上），數的過程經過的宮不算
         text = " ".join(f.value for f in chart.facts if f.id.startswith("xiaoliuren.step."))
+    elif chart.system == "liuren":
+        # 大六壬：課體（九宗門）、四課與三傳乘的天將、三傳的六親；十二天將全表不算（不然十二張卡全進來）
+        text = " ".join(f.value + " " + f.note for f in chart.facts
+                        if f.id == "liuren.kind" or f.id.startswith(("liuren.ke.", "liuren.chuan.")) or f.id == "liuren.guiren")
     else:
         keys = ("ziwei.palace.命宮", "ziwei.palace.夫妻宮", "ziwei.palace.官祿宮", "ziwei.palace.財帛宮",
                 "ziwei.palace.遷移宮", "ziwei.palace.福德宮", "ziwei.daxian.current", "ziwei.body_palace", "ziwei.laiyin_palace")

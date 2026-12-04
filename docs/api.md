@@ -18,6 +18,7 @@
   - `422 needs_birth_time`：紫微缺時辰，附 `candidates`（十二時辰的命宮主星，給使用者對照）
   - `422 needs_full_name`：姓名學沒填 `full_name`；`422 bad_name`：有非中文字或查不到筆畫的罕用字（訊息會指出哪個字）
   - `422 needs_birth_time` 且 `system: "meihua"`：梅花易數缺時辰（下卦與動爻都要加時辰數），不附 `candidates`；解讀類端點在扣用量之前就擋
+  - `422 liuren_needs_time`：大六壬沒有時辰（占時）起不了課；`/api/reading` 在扣用量之前就回
   - `429 rate_limited`：超過每人每日次數或全站上限
   - `503 maintenance`：緊急開關已開
   - `400 refused`：越界問題（醫療／投資／法律／生死），附 `reply` 為命理師的婉拒語
@@ -31,6 +32,7 @@
 小六壬的開關：`{"xiaoliuren": {"late_zi": "next_day"}}`（晚子時農曆日算隔日，預設 `same_day` 不換）；時辰用真太陽時或手錶時間跟 `bazi.true_solar_time` 同一個開關。
 `GET /api/schools` → `{default, schools[{name,title,source,description}], schema{bazi{開關{options{值:文字}, default}}, ziwei{…}, xingming{…}}}`。
 梅花易數的開關在 `overrides.meihua`：`hour_source`（`true_solar`｜`clock`）、`late_zi`（`same_day` 晚子時農曆日不換｜`next_day` 算隔日）；`schema.meihua` 一起回傳，梅花盤的 `school.settings.meihua` 是實際採用的值。
+大六壬的開關：`overrides.liuren.yuejiang`（`zhongqi` 中氣換將｜`jie` 節換將）、`overrides.liuren.guiren`（`niuyang` 甲戊庚牛羊｜`yangniu` 甲羊戊庚牛）。
 `ChartData` 多 `school{name,title,source,summary,settings}`；每條 fact 多 `alternatives[{switch,option,label,value}]`（換一派會得到什麼）；`payload.school_dependent[]` 列出受流派影響的事實 id。
 
 ### 自帶金鑰、自選模型（所有會叫 AI 的 POST 都可帶）
@@ -69,6 +71,7 @@
 - 梅花易數：`numbers{year_branch,month,day,hour,upper_sum,lower_sum}`（都從 1 起算）、`lunar{year,year_gz,year_branch,month,day,is_leap,hour_branch,solar_date,text,true_solar,correction_min}`、`hour_note`、`upper`、`lower`、`moving`（1–6，由下往上）、`yong_pos`（上卦｜下卦）、`ben|hu|bian{num,name,upper,lower,lines[6]}`（`lines` 由下而上，1 陽 0 陰）、`ti`、`yong`、`bian_yong`（變卦裡由用卦變出來的卦）、`relations{ben,hu[2],bian,liunian}`（每個 `{kind(bihe|shengti|tike|tisheng|keti),label,verdict,score(+1|−1),why,text}`）、`liunian{year,gz,branch,element}`、`trigrams{卦名:{number,symbol,image,wuxing,nature,lines,id}}`
 - 西洋占星：`planets[10]{key(sun…pluto),name,lon(黃經°),sign,sign_index,deg(星座內度分),house,speed(°/日),retrograde,day_range[2]|null}`、`angles{asc{lon,sign,deg,window_min[進座幾分鐘,再幾分鐘換座]},mc{lon,sign,deg},ramc,obliquity}|null`（沒時辰或出生地為 null）、`houses[]{num,label,topic,cusp,sign,deg,planets[],ruler}`、`aspects[]{id,a,b,type(conjunction|sextile|square|trine|opposition),name,angle,sep,orb}`、`house_system(whole_sign|placidus)|null`、`chart_ruler`、`orb`、`moment{utc,clock,tz_offset_hours,dst_hours,latitude,longitude,geo_note,has_time}`
 - 小六壬：`palaces[6]{name,id,element,direction,luck(吉|凶),god,omen,meaning,advice}`（六宮表，依數的順序：大安、留連、速喜、赤口、小吉、空亡）、`lunar{year,year_gz,month,day,is_leap,text,note,date}`、`hour{branch,index,time,source,correction_min}|null`、`steps[]{key(month|day|hour),label(月上|日上|時上),unit,count,from,palace,luck,index}`、`result`、`luck`、`pattern`（三宮皆吉｜三宮皆凶｜吉凶互見）、`candidates[12]{branch,palace,luck}|null`（時辰不明時）
+- 大六壬：`moment`、`day_gz`、`hour_gz`、`day_stem`、`day_branch`、`day_elem`、`yang_day`、`yuejiang{branch,name,basis(zhongqi|jie),sun_lon,term,term_at,next_term,next_at}`、`occupy`、`occupy_time`、`shift`（月將－占時）、`plate[12]{ground,sky,general,good}`（依地盤子→亥）、`courses[4]{no,name,lower,lower_branch,lower_elem,upper,upper_elem,relation,general,good}`、`kind`、`family`、`men`（九宗門）、`men_no`、`notes[]`、`steps[]`（起課每一步）、`chuan[3]{id,pos,role,branch,elem,general,good_general,liuqin,relation,why}`、`guiren{branch,ground,day,forward,table}`、`generals{天盤支:天將}`
 
 事實 id 命名：
 
@@ -104,6 +107,10 @@
 | `xiaoliuren.moment` `xiaoliuren.hour` `xiaoliuren.lunar` | 小六壬起課：起課時刻、時辰（真太陽時或手錶時間）、農曆月日（閏月按本月數） |
 | `xiaoliuren.step.{month,day,hour}` | 月上、日上、時上各落哪一宮（`note` 寫出怎麼數的） |
 | `xiaoliuren.result` `xiaoliuren.path` `xiaoliuren.advice` `xiaoliuren.candidates` | 本課（時上落宮）、三宮走勢、宜忌；十二時辰候選（只在時辰不明時有） |
+| `liuren.moment` `liuren.day` `liuren.yuejiang` `liuren.occupy` | 起課時刻、日干支、月將（中氣／節的時刻）、占時 |
+| `liuren.plate` `liuren.ke.{1,2,3,4}` | 天地盤、四課（第一課干上、第三課支上） |
+| `liuren.kind` `liuren.chuan.{chu,zhong,mo}` | 課體（九宗門第幾門、怎麼取的）、三傳（六親、天將、取法） |
+| `liuren.guiren` `liuren.jiang.{guiren,tengshe,zhuque,liuhe,gouchen,qinglong,tiankong,baihu,taichang,xuanwu,taiyin,tianhou}` | 貴人（晝夜、順逆）、十二天將各乘哪一支 |
 
 ## 解讀 `Reading`
 
@@ -131,6 +138,7 @@
 梅花易數的六段標題不變，對應：總論＝本卦體用（兩票）＋互卦＋變卦、性格＝體卦、事業＝互卦對體、感情＝本卦體用、財運＝變卦對體、流年＝今年地支五行對體卦（課程延伸）；生體、比和、體剋 +1，體生、剋體 −1。
 西洋占星的 key 也相同，第六段標題是「相位總覽」（只排本命盤，看全盤和諧與緊張相位的比例，不是流年）。
 小六壬的 key 也相同，第二段標題是「三宮走勢」（占事不論性格，看月上→日上→時上）、第六段是「時機宜忌」（一課只管眼前這件事，不推流年）。
+大六壬的 key 也相同，標題換成占事的讀法：`overview 總論`、`personality 課體`、`career 人我`、`love 發端`、`wealth 經過`、`year 結果`（規則見 `fortune/reading/sections.py` 的 `_liuren_directions`）。
 `direction` 由程式先依規則判定（吉／平／凶），AI 只負責措辭；這是一致性的來源（6-5）。
 `evidence` 是事實 id、`cards` 是知識卡 id，畫面要能點開顯示原文。
 
@@ -144,6 +152,7 @@
 | POST | `/api/cast`、`/api/cast/all`（梅花易數） | `system: "meihua"` 排梅花；`cast/all` 另回 `meihua`、`meihua_error`（缺時辰時 `meihua` 為 null，`meihua_error` 寫原因） |
 | | | 西洋占星：`/api/cast`、`/api/reading` 的 `system` 也可以是 `astrology`；`/api/cast/all` 多回一個 `astrology`（只有日期也排得出行星）。流派覆寫 `{"overrides": {"astrology": {"house_system": "placidus"}}}` |
 | POST | `/api/cast`・`/api/cast/all`（小六壬） | `system` 也可以是 `xiaoliuren`；`cast/all` 多回 `xiaoliuren`（一定有；沒時辰時時上列十二時辰候選） |
+| POST | `/api/cast` 大六壬 | `{system: "liuren", birth}`：以 `birth` 的日期時間起課；`/api/cast/all` 另回 `liuren`、`liuren_error`（沒時辰時 `liuren` 為 null、`liuren_error` 寫原因） |
 | POST | `/api/reading` | `{system, birth, focus?}` → `Reading`（含 `checks`） |
 | POST | `/api/reading/stream` | 同上，SSE：`event: delta`（文字片段）、`event: done`（完整 `Reading` JSON）、`event: error` |
 | POST | `/api/synastry` | `{a: birth, b: birth}` → `Synastry` |

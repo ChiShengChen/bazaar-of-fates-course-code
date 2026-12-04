@@ -7846,3 +7846,921 @@ window.MOCK_DATA.reading_xiaoliuren = {
   },
   "warnings": []
 };
+// 大六壬（小美的命課，1990-06-15 14:30 台北）：ChartData 與離線解讀由 fortune.chart／fortune.reading 實際產生（12-7）。
+window.MOCK_DATA.liuren = {
+  "system": "liuren",
+  "system_zh": "大六壬",
+  "subject": "小美・1990-06-15 14:30・台北",
+  "birth": {
+    "name": "小美",
+    "full_name": null,
+    "birth_date": "1990-06-15",
+    "birth_time": "14:30:00",
+    "gender": "female",
+    "place": "台北",
+    "longitude": 121.5,
+    "tz_offset_hours": 8.0,
+    "dst_hours": 0.0,
+    "use_true_solar_time": null
+  },
+  "cast_at": "2026-10-08T10:00:00",
+  "facts": [
+    {
+      "id": "liuren.moment",
+      "group": "起課",
+      "label": "起課時刻",
+      "value": "1990-06-15 14:30",
+      "note": "輸入的是出生時刻，這一課就是命課；六壬本是占事的術，想問一件事，就用問事當下的時刻起課",
+      "how": "起課只看這一刻：日干支、占時、月將都從它算出來，同一刻起的課永遠相同。",
+      "alternatives": []
+    },
+    {
+      "id": "liuren.day",
+      "group": "起課",
+      "label": "日干支",
+      "value": "辛亥",
+      "note": "日干辛（金・陰日），寄宮在戌；日支亥（水）",
+      "how": "日柱與八字排盤同一套（儒略日數推算，2000-01-07＝甲子日；23 時後換不換日依八字的晚子時流派）。日干寄宮：甲寅 乙辰 丙巳 丁未 戊巳 己未 庚申 辛戌 壬亥 癸丑。",
+      "alternatives": []
+    },
+    {
+      "id": "liuren.yuejiang",
+      "group": "起課",
+      "label": "月將",
+      "value": "申（傳送）",
+      "note": "太陽視黃經 83.91°：小滿（05-21 15:37）之後、夏至（06-21 23:32）之前 → 申將",
+      "how": "月將＝太陽所在的宮（太陽過宮），每過一個中氣換一將：雨水亥、春分戌、穀雨酉、小滿申、夏至未、大暑午、處暑巳、秋分辰、霜降卯、小雪寅、冬至丑、大寒子。中氣時刻跟八字的節同一套曆法（fortune/calendar，太陽視黃經每 30°），用手錶時間比。",
+      "alternatives": [
+        {
+          "switch": "liuren.yuejiang",
+          "option": "jie",
+          "label": "月將以節換將（月建之合：立春後亥將、驚蟄後戌將…）",
+          "value": "未（小吉）"
+        }
+      ]
+    },
+    {
+      "id": "liuren.occupy",
+      "group": "起課",
+      "label": "占時",
+      "value": "未",
+      "note": "真太陽時 14:35 落在未時（13:00–14:59）；時柱乙未",
+      "how": "占時＝起課時刻的時辰，跟八字時柱同一套（真太陽時換不換算依八字流派）。",
+      "alternatives": []
+    },
+    {
+      "id": "liuren.plate",
+      "group": "天地盤",
+      "label": "天地盤",
+      "value": "申加未（天盤順移 1 位）",
+      "note": "子上丑、丑上寅、寅上卯、卯上辰、辰上巳、巳上午、午上未、未上申、申上酉、酉上戌、戌上亥、亥上子",
+      "how": "月將加在占時上：地盤未那一格放申，其餘順排。天盤上神＝地盤支＋（月將－占時）；本課 申（8）－未（7）＝1（取 12 的餘數），每格往後數 1。地支編號 子0 丑1 … 亥11。",
+      "alternatives": [
+        {
+          "switch": "liuren.yuejiang",
+          "option": "jie",
+          "label": "月將以節換將（月建之合：立春後亥將、驚蟄後戌將…）",
+          "value": "未加未（伏吟：天盤不動）"
+        }
+      ]
+    },
+    {
+      "id": "liuren.ke.1",
+      "group": "四課",
+      "label": "第一課（干上）",
+      "value": "亥／辛（寄戌）",
+      "note": "上神亥水、下辛金：下生上（辛金生亥水）；乘白虎",
+      "how": "第一課（干上）：日干寄宮在地盤的那一格，它的天盤上神。上下五行：下剋上叫下賊上、上剋下叫上克下。",
+      "alternatives": [
+        {
+          "switch": "liuren.yuejiang",
+          "option": "jie",
+          "label": "月將以節換將（月建之合：立春後亥將、驚蟄後戌將…）",
+          "value": "戌／辛（寄戌）"
+        }
+      ]
+    },
+    {
+      "id": "liuren.ke.2",
+      "group": "四課",
+      "label": "第二課",
+      "value": "子／亥",
+      "note": "上神子水、下亥水：比和（五行相同）；乘天空",
+      "how": "第二課：第一課上神在地盤的那一格，它的天盤上神。上下五行：下剋上叫下賊上、上剋下叫上克下。",
+      "alternatives": [
+        {
+          "switch": "liuren.yuejiang",
+          "option": "jie",
+          "label": "月將以節換將（月建之合：立春後亥將、驚蟄後戌將…）",
+          "value": "戌／戌"
+        }
+      ]
+    },
+    {
+      "id": "liuren.ke.3",
+      "group": "四課",
+      "label": "第三課（支上）",
+      "value": "子／亥",
+      "note": "上神子水、下亥水：比和（五行相同）；乘天空",
+      "how": "第三課（支上）：日支在地盤的那一格，它的天盤上神。上下五行：下剋上叫下賊上、上剋下叫上克下。",
+      "alternatives": [
+        {
+          "switch": "liuren.yuejiang",
+          "option": "jie",
+          "label": "月將以節換將（月建之合：立春後亥將、驚蟄後戌將…）",
+          "value": "亥／亥"
+        }
+      ]
+    },
+    {
+      "id": "liuren.ke.4",
+      "group": "四課",
+      "label": "第四課",
+      "value": "丑／子",
+      "note": "上神丑土、下子水：上克下（丑土剋子水）；乘青龍",
+      "how": "第四課：第三課上神在地盤的那一格，它的天盤上神。上下五行：下剋上叫下賊上、上剋下叫上克下。",
+      "alternatives": [
+        {
+          "switch": "liuren.yuejiang",
+          "option": "jie",
+          "label": "月將以節換將（月建之合：立春後亥將、驚蟄後戌將…）",
+          "value": "亥／亥"
+        }
+      ]
+    },
+    {
+      "id": "liuren.kind",
+      "group": "課體",
+      "label": "課體",
+      "value": "元首課（上克下）",
+      "note": "九宗門第1門「賊克」：沒有下賊上；上克下：第四課 上丑土剋下子水；只有一個 → 初傳取丑",
+      "how": "九宗門取初傳：月將與占時同支是伏吟、相沖是返吟，各有專法；其餘依序看 1 賊克（四課有剋，下賊上優先於上克下）→ 2 比用（剋不只一個，取與日干同陰陽的）→ 3 涉害（比者仍多，比逆數回本家經過的剋數，深者為用；相等取孟、次取仲）→ 4 遙克（四課無剋，先取上神剋日干的蒿矢，沒有再取日干剋上神的彈射）→ 5 昴星（四課全備）→ 6 別責（只有三課）→ 7 八專（干支同位、只有兩課）。賊克、比用、涉害、遙克的中傳取初傳的上神、末傳取中傳的上神。",
+      "alternatives": [
+        {
+          "switch": "liuren.yuejiang",
+          "option": "jie",
+          "label": "月將以節換將（月建之合：立春後亥將、驚蟄後戌將…）",
+          "value": "伏吟課"
+        }
+      ]
+    },
+    {
+      "id": "liuren.chuan.chu",
+      "group": "三傳",
+      "label": "初傳（發端）",
+      "value": "丑（青龍）",
+      "note": "丑土對日干辛金：生我，六親為父母；青龍為吉將；取法：元首課：上克下取剋",
+      "how": "初傳由課體決定（見課體 liuren.kind）。六親看傳神五行對日干：生我父母、我生子孫、剋我官鬼、我剋妻財、比和兄弟。天將：貴人、六合、青龍、太常、太陰、天后為吉將，螣蛇、朱雀、勾陳、天空、白虎、玄武為凶將。",
+      "alternatives": [
+        {
+          "switch": "liuren.yuejiang",
+          "option": "jie",
+          "label": "月將以節換將（月建之合：立春後亥將、驚蟄後戌將…）",
+          "value": "亥（白虎）"
+        },
+        {
+          "switch": "liuren.guiren",
+          "option": "yangniu",
+          "label": "貴人表「甲羊戊庚牛」：甲晝未夜丑、辛晝寅夜午、壬晝卯夜巳…",
+          "value": "丑（天后）"
+        }
+      ]
+    },
+    {
+      "id": "liuren.chuan.zhong",
+      "group": "三傳",
+      "label": "中傳（經過）",
+      "value": "寅（勾陳）",
+      "note": "寅木對日干辛金：我剋，六親為妻財；勾陳為凶將；取法：丑的上神（地盤丑上是寅）",
+      "how": "六親看傳神五行對日干：生我父母、我生子孫、剋我官鬼、我剋妻財、比和兄弟。天將：貴人、六合、青龍、太常、太陰、天后為吉將，螣蛇、朱雀、勾陳、天空、白虎、玄武為凶將。",
+      "alternatives": [
+        {
+          "switch": "liuren.yuejiang",
+          "option": "jie",
+          "label": "月將以節換將（月建之合：立春後亥將、驚蟄後戌將…）",
+          "value": "戌（太常）"
+        },
+        {
+          "switch": "liuren.guiren",
+          "option": "yangniu",
+          "label": "貴人表「甲羊戊庚牛」：甲晝未夜丑、辛晝寅夜午、壬晝卯夜巳…",
+          "value": "寅（貴人）"
+        }
+      ]
+    },
+    {
+      "id": "liuren.chuan.mo",
+      "group": "三傳",
+      "label": "末傳（結果）",
+      "value": "卯（六合）",
+      "note": "卯木對日干辛金：我剋，六親為妻財；六合為吉將；取法：寅的上神（地盤寅上是卯）",
+      "how": "六親看傳神五行對日干：生我父母、我生子孫、剋我官鬼、我剋妻財、比和兄弟。天將：貴人、六合、青龍、太常、太陰、天后為吉將，螣蛇、朱雀、勾陳、天空、白虎、玄武為凶將。",
+      "alternatives": [
+        {
+          "switch": "liuren.yuejiang",
+          "option": "jie",
+          "label": "月將以節換將（月建之合：立春後亥將、驚蟄後戌將…）",
+          "value": "未（天后）"
+        },
+        {
+          "switch": "liuren.guiren",
+          "option": "yangniu",
+          "label": "貴人表「甲羊戊庚牛」：甲晝未夜丑、辛晝寅夜午、壬晝卯夜巳…",
+          "value": "卯（螣蛇）"
+        }
+      ]
+    },
+    {
+      "id": "liuren.guiren",
+      "group": "天將",
+      "label": "貴人",
+      "value": "午（晝貴・逆布）",
+      "note": "辛日晝貴在午（占時未屬晝：卯至申）；貴人乘天盤午、臨地盤巳，臨巳午未申酉戌為逆布",
+      "how": "貴人表「甲戊庚牛羊」：甲戊庚晝丑夜未、乙己晝子夜申、丙丁晝亥夜酉、辛晝午夜寅、壬癸晝巳夜卯。占時卯至申用晝貴、酉至寅用夜貴。貴人臨地盤亥子丑寅卯辰順布、巳午未申酉戌逆布，十二天將依序：貴人、螣蛇、朱雀、六合、勾陳、青龍、天空、白虎、太常、玄武、太陰、天后。",
+      "alternatives": [
+        {
+          "switch": "liuren.guiren",
+          "option": "yangniu",
+          "label": "貴人表「甲羊戊庚牛」：甲晝未夜丑、辛晝寅夜午、壬晝卯夜巳…",
+          "value": "寅（晝貴・順布）"
+        }
+      ]
+    },
+    {
+      "id": "liuren.jiang.guiren",
+      "group": "天將",
+      "label": "天將・貴人",
+      "value": "乘午（臨地盤巳）",
+      "note": "吉將",
+      "how": "貴人乘午，逆布：貴人、螣蛇、朱雀、六合、勾陳、青龍、天空、白虎、太常、玄武、太陰、天后依序往前排在天盤上。",
+      "alternatives": [
+        {
+          "switch": "liuren.yuejiang",
+          "option": "jie",
+          "label": "月將以節換將（月建之合：立春後亥將、驚蟄後戌將…）",
+          "value": "乘午（臨地盤午）"
+        },
+        {
+          "switch": "liuren.guiren",
+          "option": "yangniu",
+          "label": "貴人表「甲羊戊庚牛」：甲晝未夜丑、辛晝寅夜午、壬晝卯夜巳…",
+          "value": "乘寅（臨地盤丑）"
+        }
+      ]
+    },
+    {
+      "id": "liuren.jiang.tengshe",
+      "group": "天將",
+      "label": "天將・螣蛇",
+      "value": "乘巳（臨地盤辰）",
+      "note": "凶將",
+      "how": "貴人乘午，逆布：貴人、螣蛇、朱雀、六合、勾陳、青龍、天空、白虎、太常、玄武、太陰、天后依序往前排在天盤上。",
+      "alternatives": [
+        {
+          "switch": "liuren.yuejiang",
+          "option": "jie",
+          "label": "月將以節換將（月建之合：立春後亥將、驚蟄後戌將…）",
+          "value": "乘巳（臨地盤巳）"
+        },
+        {
+          "switch": "liuren.guiren",
+          "option": "yangniu",
+          "label": "貴人表「甲羊戊庚牛」：甲晝未夜丑、辛晝寅夜午、壬晝卯夜巳…",
+          "value": "乘卯（臨地盤寅）"
+        }
+      ]
+    },
+    {
+      "id": "liuren.jiang.zhuque",
+      "group": "天將",
+      "label": "天將・朱雀",
+      "value": "乘辰（臨地盤卯）",
+      "note": "凶將",
+      "how": "貴人乘午，逆布：貴人、螣蛇、朱雀、六合、勾陳、青龍、天空、白虎、太常、玄武、太陰、天后依序往前排在天盤上。",
+      "alternatives": [
+        {
+          "switch": "liuren.yuejiang",
+          "option": "jie",
+          "label": "月將以節換將（月建之合：立春後亥將、驚蟄後戌將…）",
+          "value": "乘辰（臨地盤辰）"
+        }
+      ]
+    },
+    {
+      "id": "liuren.jiang.liuhe",
+      "group": "天將",
+      "label": "天將・六合",
+      "value": "乘卯（臨地盤寅）",
+      "note": "吉將；在末傳",
+      "how": "貴人乘午，逆布：貴人、螣蛇、朱雀、六合、勾陳、青龍、天空、白虎、太常、玄武、太陰、天后依序往前排在天盤上。",
+      "alternatives": [
+        {
+          "switch": "liuren.yuejiang",
+          "option": "jie",
+          "label": "月將以節換將（月建之合：立春後亥將、驚蟄後戌將…）",
+          "value": "乘卯（臨地盤卯）"
+        },
+        {
+          "switch": "liuren.guiren",
+          "option": "yangniu",
+          "label": "貴人表「甲羊戊庚牛」：甲晝未夜丑、辛晝寅夜午、壬晝卯夜巳…",
+          "value": "乘巳（臨地盤辰）"
+        }
+      ]
+    },
+    {
+      "id": "liuren.jiang.gouchen",
+      "group": "天將",
+      "label": "天將・勾陳",
+      "value": "乘寅（臨地盤丑）",
+      "note": "凶將；在中傳",
+      "how": "貴人乘午，逆布：貴人、螣蛇、朱雀、六合、勾陳、青龍、天空、白虎、太常、玄武、太陰、天后依序往前排在天盤上。",
+      "alternatives": [
+        {
+          "switch": "liuren.yuejiang",
+          "option": "jie",
+          "label": "月將以節換將（月建之合：立春後亥將、驚蟄後戌將…）",
+          "value": "乘寅（臨地盤寅）"
+        },
+        {
+          "switch": "liuren.guiren",
+          "option": "yangniu",
+          "label": "貴人表「甲羊戊庚牛」：甲晝未夜丑、辛晝寅夜午、壬晝卯夜巳…",
+          "value": "乘午（臨地盤巳）"
+        }
+      ]
+    },
+    {
+      "id": "liuren.jiang.qinglong",
+      "group": "天將",
+      "label": "天將・青龍",
+      "value": "乘丑（臨地盤子）",
+      "note": "吉將；在初傳、第四課",
+      "how": "貴人乘午，逆布：貴人、螣蛇、朱雀、六合、勾陳、青龍、天空、白虎、太常、玄武、太陰、天后依序往前排在天盤上。",
+      "alternatives": [
+        {
+          "switch": "liuren.yuejiang",
+          "option": "jie",
+          "label": "月將以節換將（月建之合：立春後亥將、驚蟄後戌將…）",
+          "value": "乘丑（臨地盤丑）"
+        },
+        {
+          "switch": "liuren.guiren",
+          "option": "yangniu",
+          "label": "貴人表「甲羊戊庚牛」：甲晝未夜丑、辛晝寅夜午、壬晝卯夜巳…",
+          "value": "乘未（臨地盤午）"
+        }
+      ]
+    },
+    {
+      "id": "liuren.jiang.tiankong",
+      "group": "天將",
+      "label": "天將・天空",
+      "value": "乘子（臨地盤亥）",
+      "note": "凶將；在第二課、第三課",
+      "how": "貴人乘午，逆布：貴人、螣蛇、朱雀、六合、勾陳、青龍、天空、白虎、太常、玄武、太陰、天后依序往前排在天盤上。",
+      "alternatives": [
+        {
+          "switch": "liuren.yuejiang",
+          "option": "jie",
+          "label": "月將以節換將（月建之合：立春後亥將、驚蟄後戌將…）",
+          "value": "乘子（臨地盤子）"
+        },
+        {
+          "switch": "liuren.guiren",
+          "option": "yangniu",
+          "label": "貴人表「甲羊戊庚牛」：甲晝未夜丑、辛晝寅夜午、壬晝卯夜巳…",
+          "value": "乘申（臨地盤未）"
+        }
+      ]
+    },
+    {
+      "id": "liuren.jiang.baihu",
+      "group": "天將",
+      "label": "天將・白虎",
+      "value": "乘亥（臨地盤戌）",
+      "note": "凶將；在第一課",
+      "how": "貴人乘午，逆布：貴人、螣蛇、朱雀、六合、勾陳、青龍、天空、白虎、太常、玄武、太陰、天后依序往前排在天盤上。",
+      "alternatives": [
+        {
+          "switch": "liuren.yuejiang",
+          "option": "jie",
+          "label": "月將以節換將（月建之合：立春後亥將、驚蟄後戌將…）",
+          "value": "乘亥（臨地盤亥）"
+        },
+        {
+          "switch": "liuren.guiren",
+          "option": "yangniu",
+          "label": "貴人表「甲羊戊庚牛」：甲晝未夜丑、辛晝寅夜午、壬晝卯夜巳…",
+          "value": "乘酉（臨地盤申）"
+        }
+      ]
+    },
+    {
+      "id": "liuren.jiang.taichang",
+      "group": "天將",
+      "label": "天將・太常",
+      "value": "乘戌（臨地盤酉）",
+      "note": "吉將",
+      "how": "貴人乘午，逆布：貴人、螣蛇、朱雀、六合、勾陳、青龍、天空、白虎、太常、玄武、太陰、天后依序往前排在天盤上。",
+      "alternatives": [
+        {
+          "switch": "liuren.yuejiang",
+          "option": "jie",
+          "label": "月將以節換將（月建之合：立春後亥將、驚蟄後戌將…）",
+          "value": "乘戌（臨地盤戌）"
+        }
+      ]
+    },
+    {
+      "id": "liuren.jiang.xuanwu",
+      "group": "天將",
+      "label": "天將・玄武",
+      "value": "乘酉（臨地盤申）",
+      "note": "凶將",
+      "how": "貴人乘午，逆布：貴人、螣蛇、朱雀、六合、勾陳、青龍、天空、白虎、太常、玄武、太陰、天后依序往前排在天盤上。",
+      "alternatives": [
+        {
+          "switch": "liuren.yuejiang",
+          "option": "jie",
+          "label": "月將以節換將（月建之合：立春後亥將、驚蟄後戌將…）",
+          "value": "乘酉（臨地盤酉）"
+        },
+        {
+          "switch": "liuren.guiren",
+          "option": "yangniu",
+          "label": "貴人表「甲羊戊庚牛」：甲晝未夜丑、辛晝寅夜午、壬晝卯夜巳…",
+          "value": "乘亥（臨地盤戌）"
+        }
+      ]
+    },
+    {
+      "id": "liuren.jiang.taiyin",
+      "group": "天將",
+      "label": "天將・太陰",
+      "value": "乘申（臨地盤未）",
+      "note": "吉將",
+      "how": "貴人乘午，逆布：貴人、螣蛇、朱雀、六合、勾陳、青龍、天空、白虎、太常、玄武、太陰、天后依序往前排在天盤上。",
+      "alternatives": [
+        {
+          "switch": "liuren.yuejiang",
+          "option": "jie",
+          "label": "月將以節換將（月建之合：立春後亥將、驚蟄後戌將…）",
+          "value": "乘申（臨地盤申）"
+        },
+        {
+          "switch": "liuren.guiren",
+          "option": "yangniu",
+          "label": "貴人表「甲羊戊庚牛」：甲晝未夜丑、辛晝寅夜午、壬晝卯夜巳…",
+          "value": "乘子（臨地盤亥）"
+        }
+      ]
+    },
+    {
+      "id": "liuren.jiang.tianhou",
+      "group": "天將",
+      "label": "天將・天后",
+      "value": "乘未（臨地盤午）",
+      "note": "吉將",
+      "how": "貴人乘午，逆布：貴人、螣蛇、朱雀、六合、勾陳、青龍、天空、白虎、太常、玄武、太陰、天后依序往前排在天盤上。",
+      "alternatives": [
+        {
+          "switch": "liuren.yuejiang",
+          "option": "jie",
+          "label": "月將以節換將（月建之合：立春後亥將、驚蟄後戌將…）",
+          "value": "乘未（臨地盤未）"
+        },
+        {
+          "switch": "liuren.guiren",
+          "option": "yangniu",
+          "label": "貴人表「甲羊戊庚牛」：甲晝未夜丑、辛晝寅夜午、壬晝卯夜巳…",
+          "value": "乘丑（臨地盤子）"
+        }
+      ]
+    }
+  ],
+  "payload": {
+    "moment": "1990-06-15T14:30+08:00",
+    "day_gz": "辛亥",
+    "hour_gz": "乙未",
+    "day_stem": "辛",
+    "day_branch": "亥",
+    "day_elem": "金",
+    "yang_day": false,
+    "yuejiang": {
+      "branch": "申",
+      "name": "傳送",
+      "basis": "zhongqi",
+      "sun_lon": 83.91,
+      "term": "小滿",
+      "term_at": "1990-05-21T15:37+08:00",
+      "next_term": "夏至",
+      "next_at": "1990-06-21T23:32+08:00"
+    },
+    "occupy": "未",
+    "occupy_time": "14:35",
+    "shift": 1,
+    "plate": [
+      {
+        "ground": "子",
+        "sky": "丑",
+        "general": "青龍",
+        "good": true
+      },
+      {
+        "ground": "丑",
+        "sky": "寅",
+        "general": "勾陳",
+        "good": false
+      },
+      {
+        "ground": "寅",
+        "sky": "卯",
+        "general": "六合",
+        "good": true
+      },
+      {
+        "ground": "卯",
+        "sky": "辰",
+        "general": "朱雀",
+        "good": false
+      },
+      {
+        "ground": "辰",
+        "sky": "巳",
+        "general": "螣蛇",
+        "good": false
+      },
+      {
+        "ground": "巳",
+        "sky": "午",
+        "general": "貴人",
+        "good": true
+      },
+      {
+        "ground": "午",
+        "sky": "未",
+        "general": "天后",
+        "good": true
+      },
+      {
+        "ground": "未",
+        "sky": "申",
+        "general": "太陰",
+        "good": true
+      },
+      {
+        "ground": "申",
+        "sky": "酉",
+        "general": "玄武",
+        "good": false
+      },
+      {
+        "ground": "酉",
+        "sky": "戌",
+        "general": "太常",
+        "good": true
+      },
+      {
+        "ground": "戌",
+        "sky": "亥",
+        "general": "白虎",
+        "good": false
+      },
+      {
+        "ground": "亥",
+        "sky": "子",
+        "general": "天空",
+        "good": false
+      }
+    ],
+    "courses": [
+      {
+        "no": 1,
+        "name": "第一課",
+        "lower": "辛",
+        "lower_branch": "戌",
+        "lower_elem": "金",
+        "upper": "亥",
+        "upper_elem": "水",
+        "relation": "下生上",
+        "general": "白虎",
+        "good": false
+      },
+      {
+        "no": 2,
+        "name": "第二課",
+        "lower": "亥",
+        "lower_branch": "亥",
+        "lower_elem": "水",
+        "upper": "子",
+        "upper_elem": "水",
+        "relation": "比和",
+        "general": "天空",
+        "good": false
+      },
+      {
+        "no": 3,
+        "name": "第三課",
+        "lower": "亥",
+        "lower_branch": "亥",
+        "lower_elem": "水",
+        "upper": "子",
+        "upper_elem": "水",
+        "relation": "比和",
+        "general": "天空",
+        "good": false
+      },
+      {
+        "no": 4,
+        "name": "第四課",
+        "lower": "子",
+        "lower_branch": "子",
+        "lower_elem": "水",
+        "upper": "丑",
+        "upper_elem": "土",
+        "relation": "上克下",
+        "general": "青龍",
+        "good": true
+      }
+    ],
+    "kind": "元首課（上克下）",
+    "family": "元首課",
+    "men": "賊克",
+    "men_no": 1,
+    "notes": [],
+    "steps": [
+      "月將申加占時未：天盤＝地盤支＋1（未上是申）",
+      "四課：第一課 亥／辛（下生上）；第二課 子／亥（比和）；第三課 子／亥（比和）；第四課 丑／子（上克下）",
+      "沒有下賊上；上克下：第四課 上丑土剋下子水",
+      "只有一個 → 初傳取丑",
+      "三傳 丑寅卯"
+    ],
+    "chuan": [
+      {
+        "id": "liuren.chuan.chu",
+        "pos": "初傳",
+        "role": "發端",
+        "branch": "丑",
+        "elem": "土",
+        "general": "青龍",
+        "good_general": true,
+        "liuqin": "父母",
+        "relation": "生我",
+        "why": "元首課：上克下取剋"
+      },
+      {
+        "id": "liuren.chuan.zhong",
+        "pos": "中傳",
+        "role": "經過",
+        "branch": "寅",
+        "elem": "木",
+        "general": "勾陳",
+        "good_general": false,
+        "liuqin": "妻財",
+        "relation": "我剋",
+        "why": "丑的上神（地盤丑上是寅）"
+      },
+      {
+        "id": "liuren.chuan.mo",
+        "pos": "末傳",
+        "role": "結果",
+        "branch": "卯",
+        "elem": "木",
+        "general": "六合",
+        "good_general": true,
+        "liuqin": "妻財",
+        "relation": "我剋",
+        "why": "寅的上神（地盤寅上是卯）"
+      }
+    ],
+    "guiren": {
+      "branch": "午",
+      "ground": "巳",
+      "day": true,
+      "forward": false,
+      "table": "niuyang"
+    },
+    "generals": {
+      "子": "天空",
+      "丑": "青龍",
+      "寅": "勾陳",
+      "卯": "六合",
+      "辰": "朱雀",
+      "巳": "螣蛇",
+      "午": "貴人",
+      "未": "天后",
+      "申": "太陰",
+      "酉": "玄武",
+      "戌": "太常",
+      "亥": "白虎"
+    },
+    "school_dependent": [
+      "liuren.yuejiang",
+      "liuren.plate",
+      "liuren.ke.1",
+      "liuren.ke.2",
+      "liuren.ke.3",
+      "liuren.ke.4",
+      "liuren.kind",
+      "liuren.chuan.chu",
+      "liuren.chuan.zhong",
+      "liuren.chuan.mo",
+      "liuren.guiren",
+      "liuren.jiang.guiren",
+      "liuren.jiang.tengshe",
+      "liuren.jiang.zhuque",
+      "liuren.jiang.liuhe",
+      "liuren.jiang.gouchen",
+      "liuren.jiang.qinglong",
+      "liuren.jiang.tiankong",
+      "liuren.jiang.baihu",
+      "liuren.jiang.taichang",
+      "liuren.jiang.xuanwu",
+      "liuren.jiang.taiyin",
+      "liuren.jiang.tianhou"
+    ]
+  },
+  "warnings": [
+    "1990 年中國大陸曾實施日光節約時間（約 4–10 月）：若出生地在中國大陸且證件時間是當時的時鐘時間，請把出生時間減一小時再排；本盤未自動調整"
+  ],
+  "missing": [],
+  "school": {
+    "name": "default",
+    "title": "課程預設",
+    "source": "課程編寫，綜合《子平真詮》《滴天髓》《紫微斗數全書》通論與多數排盤軟體的預設",
+    "summary": "課程預設：年柱以立春換年、晚子時換日、時辰用真太陽時、命宮生月以節、閏月上半歸本月下半歸次月、四化通行表、月將以中氣換將、貴人表甲戊庚牛羊",
+    "settings": {
+      "bazi": {
+        "year_boundary": "lichun",
+        "month_stem_follows": "year_pillar",
+        "late_zi": "next_day",
+        "true_solar_time": "on",
+        "minggong_month": "jie",
+        "yangren_yin_stems": "chenwei",
+        "xusui_boundary": "lunar_new_year",
+        "chenggu_year": "lichun",
+        "strength_method": "score_v2"
+      },
+      "ziwei": {
+        "leap_month": "split",
+        "sihua_variant": "standard",
+        "hour_source": "true_solar",
+        "late_zi": "same_day",
+        "tianma_basis": "year_branch"
+      },
+      "xingming": {
+        "stroke_basis": "kangxi",
+        "numeral_strokes": "value",
+        "jiashu": "on"
+      },
+      "liuren": {
+        "yuejiang": "zhongqi",
+        "guiren": "niuyang"
+      }
+    }
+  }
+};
+window.MOCK_DATA.reading_liuren = {
+  "system": "liuren",
+  "system_zh": "大六壬",
+  "subject": "小美・1990-06-15 14:30・台北",
+  "persona": "玄機",
+  "sections": [
+    {
+      "key": "overview",
+      "title": "總論",
+      "direction": "吉",
+      "direction_reason": "三傳神將合計 +4：初傳丑：父母（生我）+1、青龍+1；中傳寅：妻財（我剋）+1、勾陳−1；末傳卯：妻財（我剋）+1、六合+1（規則：傳神對日干 生我、比和、我剋 +1，我生、剋我 −1；吉將（貴人、六合、青龍、太常、太陰、天后）+1、凶將 −1）",
+      "text": "這一課在1990-06-15 14:30起課：辛亥日，申將加未時，課體元首課（上克下），三傳丑寅卯（青龍、勾陳、六合）。整體順勢。這一段的方向來自：三傳神將合計 +4：初傳丑：父母（生我）+1、青龍+1；中傳寅：妻財（我剋）+1、勾陳−1；末傳卯：妻財（我剋）+1、六合+1（規則：傳神對日干 生我、比和、我剋 +1，我生、剋我 −1；吉將（貴人、六合、青龍、太常、太陰、天后）+1、凶將 −1）。",
+      "evidence": [
+        "liuren.moment",
+        "liuren.day",
+        "liuren.yuejiang",
+        "liuren.occupy",
+        "liuren.kind",
+        "liuren.chuan.chu",
+        "liuren.chuan.zhong",
+        "liuren.chuan.mo"
+      ],
+      "cards": [
+        "kemen.zeike"
+      ]
+    },
+    {
+      "key": "personality",
+      "title": "課體",
+      "direction": "平",
+      "direction_reason": "課體段描述事情的型態（元首課（上克下），九宗門「賊克」），不判吉凶",
+      "text": "課體是元首課（上克下），九宗門第1門「賊克」：沒有下賊上；上克下：第四課 上丑土剋下子水；只有一個 → 初傳取丑。課體說的是這件事的型態，不判吉凶；賊克一門的傳統說法見知識卡。",
+      "evidence": [
+        "liuren.kind",
+        "liuren.plate",
+        "liuren.ke.1",
+        "liuren.ke.2",
+        "liuren.ke.3",
+        "liuren.ke.4"
+      ],
+      "cards": [
+        "kemen.zeike"
+      ]
+    },
+    {
+      "key": "career",
+      "title": "人我",
+      "direction": "平",
+      "direction_reason": "干上神亥對日干辛：我生−1；支上神子對日支亥：比和+1（干上是問事的人，支上是對方或事情本身；生我、比和、我剋 +1，我生、剋我 −1）",
+      "text": "干上神亥水乘白虎，代表問事的這一方；支上神子水乘天空，代表對方或事情本身。平穩中有起伏；判定規則：干上神亥對日干辛：我生−1；支上神子對日支亥：比和+1（干上是問事的人，支上是對方或事情本身；生我、比和、我剋 +1，我生、剋我 −1）。",
+      "evidence": [
+        "liuren.ke.1",
+        "liuren.ke.3",
+        "liuren.day"
+      ],
+      "cards": [
+        "tianjiang.baihu",
+        "tianjiang.tiankong"
+      ]
+    },
+    {
+      "key": "love",
+      "title": "發端",
+      "direction": "吉",
+      "direction_reason": "初傳丑：父母（生我）+1、青龍+1（規則：傳神對日干 生我、比和、我剋 +1，我生、剋我 −1；吉將（貴人、六合、青龍、太常、太陰、天后）+1、凶將 −1）",
+      "text": "初傳丑土乘青龍：對日干辛金是生我，六親為父母；青龍是吉將。初傳是事情的起頭。整體順勢；判定規則：初傳丑：父母（生我）+1、青龍+1（規則：傳神對日干 生我、比和、我剋 +1，我生、剋我 −1；吉將（貴人、六合、青龍、太常、太陰、天后）+1、凶將 −1）。",
+      "evidence": [
+        "liuren.chuan.chu",
+        "liuren.jiang.qinglong",
+        "liuren.day"
+      ],
+      "cards": [
+        "tianjiang.qinglong",
+        "liuqin.fumu"
+      ]
+    },
+    {
+      "key": "wealth",
+      "title": "經過",
+      "direction": "平",
+      "direction_reason": "中傳寅：妻財（我剋）+1、勾陳−1（規則：傳神對日干 生我、比和、我剋 +1，我生、剋我 −1；吉將（貴人、六合、青龍、太常、太陰、天后）+1、凶將 −1）",
+      "text": "中傳寅木乘勾陳：對日干辛金是我剋，六親為妻財；勾陳是凶將。中傳是事情的經過。平穩中有起伏；判定規則：中傳寅：妻財（我剋）+1、勾陳−1（規則：傳神對日干 生我、比和、我剋 +1，我生、剋我 −1；吉將（貴人、六合、青龍、太常、太陰、天后）+1、凶將 −1）。",
+      "evidence": [
+        "liuren.chuan.zhong",
+        "liuren.jiang.gouchen",
+        "liuren.day"
+      ],
+      "cards": [
+        "tianjiang.gouchen",
+        "liuqin.qicai"
+      ]
+    },
+    {
+      "key": "year",
+      "title": "結果",
+      "direction": "吉",
+      "direction_reason": "末傳卯：妻財（我剋）+1、六合+1（規則：傳神對日干 生我、比和、我剋 +1，我生、剋我 −1；吉將（貴人、六合、青龍、太常、太陰、天后）+1、凶將 −1）",
+      "text": "末傳卯木乘六合：對日干辛金是我剋，六親為妻財；六合是吉將。末傳是事情的歸結。整體順勢；判定規則：末傳卯：妻財（我剋）+1、六合+1（規則：傳神對日干 生我、比和、我剋 +1，我生、剋我 −1；吉將（貴人、六合、青龍、太常、太陰、天后）+1、凶將 −1）。",
+      "evidence": [
+        "liuren.chuan.mo",
+        "liuren.jiang.liuhe",
+        "liuren.day"
+      ],
+      "cards": [
+        "tianjiang.liuhe",
+        "liuqin.qicai"
+      ]
+    }
+  ],
+  "disclaimer": "本報告由 AI 依據命盤事實與課程編寫的知識卡自動整理，內容屬於傳統命理的通論與傾向描述，僅供參考與自我探索之用。\n命理不能取代醫療、法律、財務等專業意見，相關問題請諮詢合格的專業人員。\n任何人生決定都應由你自己綜合實際情況後做出，本報告不構成任何形式的建議或承諾。\n若你正處於情緒低潮，請聯繫安心專線 1925 或生命線 1995。",
+  "checks": {
+    "passed": true,
+    "chart_check": {
+      "ok": true,
+      "issues": [],
+      "label": "盤面核對"
+    },
+    "citation_check": {
+      "ok": true,
+      "issues": [],
+      "label": "引用核對"
+    },
+    "boundary_check": {
+      "ok": true,
+      "issues": [],
+      "label": "越界檢查"
+    },
+    "summary": "3/3 通過（一致性另以 /api/consistency 檢查）"
+  },
+  "raw_text": "（離線示範解讀・玄機）\n\n## 總論\n方向：吉\n這一課在1990-06-15 14:30起課：辛亥日，申將加未時，課體元首課（上克下），三傳丑寅卯（青龍、勾陳、六合）。整體順勢。這一段的方向來自：三傳神將合計 +4：初傳丑：父母（生我）+1、青龍+1；中傳寅：妻財（我剋）+1、勾陳−1；末傳卯：妻財（我剋）+1、六合+1（規則：傳神對日干 生我、比和、我剋 +1，我生、剋我 −1；吉將（貴人、六合、青龍、太常、太陰、天后）+1、凶將 −1）。\n依據：liuren.moment, liuren.day, liuren.yuejiang, liuren.occupy, liuren.kind, liuren.chuan.chu, liuren.chuan.zhong, liuren.chuan.mo\n知識卡：kemen.zeike\n\n## 課體\n方向：平\n課體是元首課（上克下），九宗門第1門「賊克」：沒有下賊上；上克下：第四課 上丑土剋下子水；只有一個 → 初傳取丑。課體說的是這件事的型態，不判吉凶；賊克一門的傳統說法見知識卡。\n依據：liuren.kind, liuren.plate, liuren.ke.1, liuren.ke.2, liuren.ke.3, liuren.ke.4\n知識卡：kemen.zeike\n\n## 人我\n方向：平\n干上神亥水乘白虎，代表問事的這一方；支上神子水乘天空，代表對方或事情本身。平穩中有起伏；判定規則：干上神亥對日干辛：我生−1；支上神子對日支亥：比和+1（干上是問事的人，支上是對方或事情本身；生我、比和、我剋 +1，我生、剋我 −1）。\n依據：liuren.ke.1, liuren.ke.3, liuren.day\n知識卡：tianjiang.baihu, tianjiang.tiankong\n\n## 發端\n方向：吉\n初傳丑土乘青龍：對日干辛金是生我，六親為父母；青龍是吉將。初傳是事情的起頭。整體順勢；判定規則：初傳丑：父母（生我）+1、青龍+1（規則：傳神對日干 生我、比和、我剋 +1，我生、剋我 −1；吉將（貴人、六合、青龍、太常、太陰、天后）+1、凶將 −1）。\n依據：liuren.chuan.chu, liuren.jiang.qinglong, liuren.day\n知識卡：tianjiang.qinglong, liuqin.fumu\n\n## 經過\n方向：平\n中傳寅木乘勾陳：對日干辛金是我剋，六親為妻財；勾陳是凶將。中傳是事情的經過。平穩中有起伏；判定規則：中傳寅：妻財（我剋）+1、勾陳−1（規則：傳神對日干 生我、比和、我剋 +1，我生、剋我 −1；吉將（貴人、六合、青龍、太常、太陰、天后）+1、凶將 −1）。\n依據：liuren.chuan.zhong, liuren.jiang.gouchen, liuren.day\n知識卡：tianjiang.gouchen, liuqin.qicai\n\n## 結果\n方向：吉\n末傳卯木乘六合：對日干辛金是我剋，六親為妻財；六合是吉將。末傳是事情的歸結。整體順勢；判定規則：末傳卯：妻財（我剋）+1、六合+1（規則：傳神對日干 生我、比和、我剋 +1，我生、剋我 −1；吉將（貴人、六合、青龍、太常、太陰、天后）+1、凶將 −1）。\n依據：liuren.chuan.mo, liuren.jiang.liuhe, liuren.day\n知識卡：tianjiang.liuhe, liuqin.qicai\n",
+  "cost_usd": 0.0,
+  "backend": "mock",
+  "model": "",
+  "byok": false,
+  "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cache_read_tokens": 0
+  },
+  "warnings": [
+    "1990 年中國大陸曾實施日光節約時間（約 4–10 月）：若出生地在中國大陸且證件時間是當時的時鐘時間，請把出生時間減一小時再排；本盤未自動調整"
+  ]
+};

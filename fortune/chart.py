@@ -26,7 +26,7 @@ class Fact(BaseModel):
 
 
 class ChartData(BaseModel):
-    system: Literal["bazi", "ziwei", "xingming", "meihua", "astrology", "xiaoliuren"]
+    system: Literal["bazi", "ziwei", "xingming", "meihua", "astrology", "xiaoliuren", "liuren"]
     system_zh: str
     subject: str
     birth: dict[str, Any]
@@ -536,6 +536,15 @@ def meihua_chart(birth: BirthInput, *, today: date | None = None, years_ahead: i
                      cast_at=datetime.now(), facts=facts, payload=payload, warnings=c.warnings, missing=[], school=info)
 
 
+# ---------------------------------------------------------------- 大六壬 → ChartData（12-7）
+def liuren_chart(birth: BirthInput, *, today: date | None = None, years_ahead: int = 2, school=None, _no_alt: bool = False) -> ChartData:
+    """月將、占時、天地盤、四課、課體（九宗門）、三傳、貴人、十二天將，全是 liuren.* 事實；怎麼組的在 fortune/liuren/facts.py。
+    課只看起課那一刻，today／years_ahead 用不到（留著是為了跟其他系統同一個介面）。沒有時辰丟 NeedsHour。"""
+    from fortune.liuren.facts import build_chart
+    from fortune.school import resolve as _resolve_school
+    return build_chart(birth, school or _resolve_school())
+
+
 def _stars_text(p) -> str:
     parts = []
     if p.major:
@@ -565,6 +574,9 @@ _SWITCHES["meihua"] = [("meihua", k) for k in ("hour_source", "late_zi")]
 
 _CHART_FN = {"bazi": bazi_chart, "ziwei": ziwei_chart, "xingming": xingming_chart}
 _CHART_FN["meihua"] = meihua_chart
+# 大六壬（12-7）：月將、貴人兩個開關，加上會改日干支（晚子時）與占時（真太陽時）的八字開關
+_SWITCHES["liuren"] = [("liuren", "yuejiang"), ("liuren", "guiren"), ("bazi", "late_zi"), ("bazi", "true_solar_time")]
+_CHART_FN["liuren"] = liuren_chart
 
 
 def _attach_alternatives(chart: ChartData, birth: BirthInput, today: date, school, years_ahead: int) -> None:

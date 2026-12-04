@@ -711,6 +711,70 @@ function renderXiaoliuren(chart, { bare = false } = {}) {
     how);
 }
 
+// ------------------------------------------------------------------ 大六壬（12-7）
+/** 大六壬盤面：天地盤（地盤固定在外圈，格內是天盤上神與天將）→ 四課 → 三傳；起課每一步可展開。bare：報告用，不帶標題列 */
+function renderLiuren(chart, { bare = false } = {}) {
+  const p = chart.payload || {};
+  const fact = (id) => (chart.facts || []).find((f) => f.id === id) || {};
+  const yj = p.yuejiang || {};
+  const chuan = Array.isArray(p.chuan) ? p.chuan : [];
+  const chuanAt = {};
+  chuan.forEach((c, i) => { (chuanAt[c.branch] = chuanAt[c.branch] || []).push('初中末'[i]); });
+  const genTag = (g, good) => el('span', { class: `lr-gen ${good ? 'good' : 'bad'}`, text: g, title: good ? '吉將' : '凶將' });
+  const head = (text, ids) => el('h4', { class: 'lr-head' }, text, schoolMark(chart, ids));
+  const plate = el('div', { class: 'lr-plate' },
+    (p.plate || []).map((x) => {
+      const [row, col] = ZIWEI_POS[x.ground] || [1, 1];
+      return el('div', { class: `lr-cell${chuanAt[x.sky] ? ' in-chuan' : ''}${x.general === '貴人' ? ' gui' : ''}${x.ground === p.occupy ? ' occupy' : ''}`,
+        style: `grid-row:${row};grid-column:${col}`, title: `地盤${x.ground}上是${x.sky}，乘${x.general}` },
+        genTag(x.general, x.good),
+        el('span', { class: 'lr-sky', text: x.sky }),
+        el('span', { class: 'lr-ground', text: `地${x.ground}${x.ground === p.occupy ? '・占時' : ''}` }),
+        chuanAt[x.sky] && el('span', { class: 'lr-tag', text: `${chuanAt[x.sky].join('')}傳` }));
+    }),
+    el('div', { class: 'lr-center' },
+      el('div', { class: 'who', text: (chart.birth && chart.birth.name) || '起課' }),
+      el('div', {}, `${p.day_gz || ''}日・${yj.branch || ''}將（${yj.name || ''}）加${p.occupy || ''}時`),
+      el('div', { class: 'lr-kind' }, p.kind || '', schoolMark(chart, 'liuren.kind')),
+      el('div', { class: 'hint', text: p.men ? `九宗門第 ${p.men_no} 門「${p.men}」` : '' }),
+      el('div', { class: 'lr-chuan-line', text: chuan.map((c) => c.branch).join('　') })));
+  // 四課：傳統由右往左寫（第一課在最右）
+  const courses = el('div', { class: 'lr-courses' }, (p.courses || []).slice().reverse().map((c) => el('div', { class: 'lr-course', title: `${c.name}：上神${c.upper}${c.upper_elem}、下${c.lower}${c.lower_elem}，${c.relation}` },
+    genTag(c.general, c.good),
+    el('span', { class: 'lr-up', text: c.upper }),
+    el('span', { class: 'lr-lo', text: c.lower }),
+    el('small', { text: c.name }),
+    el('span', { class: `lr-rel${/剋|克|賊/.test(c.relation) ? ' ke' : ''}`, text: c.relation }))));
+  const chuanRows = el('div', { class: 'lr-chuan' }, chuan.map((c) => el('div', { class: 'lr-chuan-row', title: c.why },
+    el('b', { text: `${c.pos}（${c.role}）` }),
+    el('span', { class: 'lr-cb', text: c.branch }),
+    el('span', { class: 'lr-elem', text: c.elem }),
+    genTag(c.general, c.good_general),
+    el('span', { class: 'lr-lq', text: `${c.liuqin}（${c.relation}）` }),
+    el('small', { class: 'lr-why', text: c.why }))));
+  const kv = (label, value, id) => el('div', {}, el('b', { text: label }, id && schoolMark(chart, id)), el('span', { text: value ?? '—' }));
+  const how = el('details', { class: 'xm-how', open: bare },
+    el('summary', { text: '怎麼起課的（每一步）' }),
+    el('ol', {}, (p.steps || []).map((s) => el('li', { text: s }))),
+    el('p', { class: 'hint', text: fact('liuren.yuejiang').how || '' }),
+    el('p', { class: 'hint', text: fact('liuren.kind').how || '' }),
+    el('p', { class: 'hint', text: fact('liuren.guiren').how || '' }));
+  return el('div', { class: 'card liuren' },
+    !bare && el('h3', {}, '大六壬', schoolTitle(chart.school)),
+    !bare && el('p', { class: 'subject', text: chart.subject }),
+    warningsBlock(chart.warnings),
+    el('div', { class: 'kv' },
+      kv('起課時刻', fact('liuren.moment').value, 'liuren.moment'),
+      kv('月將', fact('liuren.yuejiang').value, 'liuren.yuejiang'),
+      kv('占時', fact('liuren.occupy').value, 'liuren.occupy'),
+      kv('貴人', fact('liuren.guiren').value, 'liuren.guiren')),
+    head('天地盤', 'liuren.plate'), plate,
+    head('四課', ['liuren.ke.1', 'liuren.ke.2', 'liuren.ke.3', 'liuren.ke.4']), courses,
+    head('三傳', ['liuren.chuan.chu', 'liuren.chuan.zhong', 'liuren.chuan.mo']), chuanRows,
+    el('p', { class: 'hint', text: fact('liuren.moment').note || '' }),
+    how);
+}
+
 // ------------------------------------------------------------------ 解讀查核（解讀、報告共用）
 function renderChecks(checks) {
   if (!checks) return null;

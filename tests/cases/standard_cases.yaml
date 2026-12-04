@@ -391,3 +391,116 @@
     xiaoliuren: {lunar: 五月廿三, hour: null, path: [小吉, 速喜], result: null,
                  candidates: [速喜, 赤口, 小吉, 空亡, 大安, 留連, 速喜, 赤口, 小吉, 空亡, 大安, 留連]}
   note: 教學推演。月上、日上照算；時上不猜，列十二時辰各落哪一宮（主專案以午時代入，課程改成列候選）。
+
+# ---------------------------------------------------------------- 大六壬（12-7）
+# 欄位：day 日干支、yuejiang 月將、occupy 占時、courses 四課上神（第一到第四課）、kind 課體、men 九宗門、chuan 三傳、
+# guiren 貴人乘的天盤支、generals 三傳乘的天將。日與占時跟八字同一套（真太陽時、晚子時依流派）；月將課程預設以中氣換將。
+# 期望值逐步手算（note 寫了怎麼算），每一例也跟 kinliuren（MIT）比過三傳與格局；九宗門九門都有一例。
+
+- id: liuren_standard_1990
+  title: 大六壬：小美的命課（1990-06-15 14:30 女 台北）— 元首課
+  birth: {name: 小美, birth_date: "1990-06-15", birth_time: "14:30", gender: female, longitude: 121.5}
+  expect:
+    liuren: {day: 辛亥, yuejiang: 申, occupy: 未, courses: [亥, 子, 子, 丑], kind: 元首課, men: 賊克, chuan: [丑, 寅, 卯], guiren: 午, generals: [青龍, 勾陳, 六合]}
+  note: 太陽在小滿（05-21）與夏至（06-21）之間 → 申將；真太陽時 14:35 未時；申加未，天盤順移 1。辛寄戌，戌上亥、亥上子；亥上子、子上丑。只有第四課丑土剋子水（上克下）→ 元首課，三傳丑寅卯。辛日晝貴在午，午臨巳逆布 → 丑青龍、寅勾陳、卯六合。
+
+- id: liuren_zhongshen
+  title: 大六壬：重審課，下賊上優先（2024-01-01 00:00）
+  birth: {birth_date: "2024-01-01", birth_time: "00:00", longitude: 121.5}
+  expect:
+    liuren: {day: 甲子, yuejiang: 丑, occupy: 子, courses: [卯, 辰, 丑, 寅], kind: 重審課, men: 賊克, chuan: [辰, 巳, 午]}
+  note: 丑將加子，天盤順移 1。四課：卯／甲 比和、辰／卯（卯木剋辰土，下賊上）、丑／子（上克下）、寅／丑（上克下）。有下賊上就不看兩個上克下 → 重審課，初傳辰、中傳巳、末傳午。
+
+- id: liuren_zhiyi
+  title: 大六壬：知一課（比用）（2024-01-01 04:00）
+  birth: {birth_date: "2024-01-01", birth_time: "04:00", longitude: 121.5}
+  expect:
+    liuren: {day: 甲子, occupy: 寅, courses: [丑, 子, 亥, 戌], kind: 知一課, men: 比用, chuan: [子, 亥, 戌]}
+  note: 丑將加寅，天盤逆移 1。下賊上有兩個：第一課甲木剋丑土、第二課丑土剋子水。甲是陽日，取陽支 → 子（丑是陰支）→ 知一課，三傳子亥戌。
+
+- id: liuren_shehai
+  title: 大六壬：涉害課（2024-01-11 06:00）
+  birth: {birth_date: "2024-01-11", birth_time: "06:00", longitude: 121.5}
+  expect:
+    liuren: {day: 甲戌, occupy: 卯, courses: [子, 戌, 申, 午], kind: 涉害課, men: 涉害, chuan: [戌, 申, 午]}
+  note: 丑將加卯，天盤逆移 2。上克下兩個：戌土剋子水、午火剋申金，都是陽支（比用分不出來）→ 涉害。戌臨子，逆數子、亥（含寄亥的壬）到戌，剋了三個水；午臨申，逆數申（含寄申的庚）、未到午，剋了兩個金 → 戌深，三傳戌申午。
+
+- id: liuren_yaoke
+  title: 大六壬：遙克課（蒿矢）（2024-01-04 08:00）
+  birth: {birth_date: "2024-01-04", birth_time: "08:00", longitude: 121.5}
+  expect:
+    liuren: {day: 丁卯, occupy: 辰, courses: [辰, 丑, 子, 酉], kind: 遙克課, men: 遙克, chuan: [子, 酉, 午]}
+  note: 丑將加辰，天盤逆移 3。四課上下都沒有剋 → 看遙克：第三課上神子水剋日干丁火（蒿矢）→ 初傳子，中傳酉、末傳午。
+
+- id: liuren_maoxing
+  title: 大六壬：昴星課（冬蛇掩目）（2024-01-06 00:00）
+  birth: {birth_date: "2024-01-06", birth_time: "00:00", longitude: 121.5}
+  expect:
+    liuren: {day: 己巳, occupy: 子, courses: [申, 酉, 午, 未], kind: 昴星課, men: 昴星, chuan: [申, 申, 午]}
+  note: 丑將加子。四課全備（申／己、酉／申、午／巳、未／午）、沒有剋也沒有遙剋 → 昴星。己是陰日，取天盤酉所臨的地盤支申為初傳（冬蛇掩目），中傳干上神申、末傳支上神午。
+
+- id: liuren_bieze
+  title: 大六壬：別責課（2024-01-05 00:00）
+  birth: {birth_date: "2024-01-05", birth_time: "00:00", longitude: 121.5}
+  expect:
+    liuren: {day: 戊辰, occupy: 子, courses: [午, 未, 巳, 午], kind: 別責課, men: 別責, chuan: [寅, 午, 午]}
+  note: 丑將加子。第一課午／戊（寄巳）與第四課午／巳相同，只有三課；無剋無遙剋 → 別責。陽日：戊合癸、癸寄丑，丑上神寅為初傳；中末傳都是干上神午。
+
+- id: liuren_bazhuan
+  title: 大六壬：八專課（2024-02-25 00:00）
+  birth: {birth_date: "2024-02-25", birth_time: "00:00", longitude: 121.5}
+  expect:
+    liuren: {day: 己未, yuejiang: 亥, occupy: 子, courses: [午, 巳, 午, 巳], kind: 八專課, men: 八專, chuan: [卯, 午, 午]}
+  note: 雨水（02-19）後是亥將，亥加子，天盤逆移 1。己寄未、日支也是未（干支同位），四課只有兩課；無剋無遙剋 → 八專。陰日從第四課上神巳逆數三位 → 卯；中末傳都是干上神午。
+
+- id: liuren_fuyin
+  title: 大六壬：伏吟課（自任）（2024-01-01 02:00）
+  birth: {birth_date: "2024-01-01", birth_time: "02:00", longitude: 121.5}
+  expect:
+    liuren: {day: 甲子, yuejiang: 丑, occupy: 丑, courses: [寅, 寅, 子, 子], kind: 伏吟課, men: 伏吟, chuan: [寅, 巳, 申]}
+  note: 丑將加丑時，天盤不動 → 伏吟。四課無剋，陽日取干上神寅（自任）；中傳取寅所刑的巳、末傳取巳所刑的申。
+
+- id: liuren_fanyin
+  title: 大六壬：返吟課（有剋、比用）（2024-01-03 14:00）
+  birth: {birth_date: "2024-01-03", birth_time: "14:00", longitude: 121.5}
+  expect:
+    liuren: {day: 丙寅, yuejiang: 丑, occupy: 未, courses: [亥, 巳, 申, 寅], kind: 返吟課, men: 返吟, chuan: [寅, 申, 寅]}
+  note: 丑將加未時相沖 → 返吟。下賊上兩個：巳／亥（亥水剋巳火）、寅／申（申金剋寅木）；丙是陽日取陽支寅（比用）→ 初傳寅、中傳申、末傳寅。
+
+- id: liuren_xiazhi_before
+  title: 大六壬：夏至前 14 分鐘，申將（2026-06-21 16:10 台北）
+  birth: {birth_date: "2026-06-21", birth_time: "16:10", longitude: 121.5}
+  expect:
+    liuren: {day: 丙寅, yuejiang: 申, occupy: 申, kind: 伏吟課, chuan: [巳, 申, 寅]}
+  note: 2026 夏至在 06-21 16:24（太陽視黃經 90°，課程曆法）。16:10 還在小滿之後 → 申將；真太陽時 16:14 申時 → 申加申，伏吟。陽日丙，無剋取干上神巳（自任），巳刑申、申刑寅。
+
+- id: liuren_xiazhi_after
+  title: 大六壬：夏至後 16 分鐘，換成未將（2026-06-21 16:40 台北）
+  birth: {birth_date: "2026-06-21", birth_time: "16:40", longitude: 121.5}
+  expect:
+    liuren: {day: 丙寅, yuejiang: 未, occupy: 申, courses: [辰, 卯, 丑, 子], kind: 知一課, chuan: [子, 亥, 戌]}
+  note: 同一天、同一個申時，過了 16:24 夏至就換未將，整課從伏吟變成知一。未加申，天盤逆移 1；下賊上兩個（丑／寅、子／丑），陽日取陽支子。把月將寫死在月份上或整天查表，這兩例會排成同一課。
+
+# ---- 大六壬流派開關
+- id: liuren_school_jie
+  title: 大六壬：月將以節換將（小美 1990-06-15 14:30）
+  birth: {name: 小美, birth_date: "1990-06-15", birth_time: "14:30", gender: female, longitude: 121.5}
+  overrides: {liuren: {yuejiang: jie}}
+  expect:
+    liuren: {yuejiang: 未, occupy: 未, courses: [戌, 戌, 亥, 亥], kind: 伏吟課, chuan: [亥, 戌, 未]}
+  note: 芒種（06-06）起是午月，午的六合是未 → 未將；未加未，伏吟。陰日取支上神亥（自信），亥自刑 → 中傳改取干上神戌，戌刑未。課程預設（中氣換將）是申將、元首課，同一個人兩派差一整課。
+
+- id: liuren_school_yangniu
+  title: 大六壬：貴人表「甲羊戊庚牛」（小美 1990-06-15 14:30）
+  birth: {name: 小美, birth_date: "1990-06-15", birth_time: "14:30", gender: female, longitude: 121.5}
+  overrides: {liuren: {guiren: yangniu}}
+  expect:
+    liuren: {chuan: [丑, 寅, 卯], guiren: 寅, generals: [天后, 貴人, 螣蛇]}
+  note: 三傳不變（三傳只看月將、占時、日干支），天將全換：這一表辛日晝貴在寅（預設表在午），寅臨丑順布 → 丑天后、寅貴人、卯螣蛇。
+
+- id: liuren_no_time
+  title: 大六壬：沒有時辰不起課（1990-06-15 女）
+  birth: {birth_date: "1990-06-15", gender: female}
+  expect:
+    liuren: needs_birth_time
+  note: 占時決定整個天地盤，不硬猜（主專案以午時代入；課程版跟紫微一樣要求補時間）。

@@ -130,6 +130,24 @@ def run_case(case: dict) -> dict:
             have = got["xiaoliuren"].get(k)
             if have != want:
                 diffs.append({"system": "xiaoliuren", "field": k, "want": want, "got": have})
+    if "liuren" in exp:                                        # 大六壬（12-7）
+        from fortune.liuren import engine as LR
+        try:
+            lc = LR.cast(birth, school=school)
+            k = lc.ke
+            got["liuren"] = {"day": lc.day_gz, "yuejiang": LR.BRANCHES[k.yj], "occupy": LR.BRANCHES[k.hb],
+                             "courses": [LR.BRANCHES[c.upper] for c in k.courses], "kind": k.family, "men": k.men,
+                             "chuan": k.transmissions, "guiren": LR.BRANCHES[k.guiren], "generals": [k.generals[x] for x in k.chuan]}
+        except LR.NeedsHour:
+            got["liuren"] = "needs_birth_time"
+        if exp["liuren"] == "needs_birth_time" or got["liuren"] == "needs_birth_time":
+            if exp["liuren"] != got["liuren"]:
+                diffs.append({"system": "liuren", "field": "cast", "want": exp["liuren"], "got": got["liuren"]})
+        else:
+            for k_, want in exp["liuren"].items():
+                have = got["liuren"].get(k_)
+                if have != want:
+                    diffs.append({"system": "liuren", "field": k_, "want": want, "got": have})
     return {"id": case["id"], "title": case.get("title", ""), "note": case.get("note", ""), "ok": not diffs, "diffs": diffs, "got": got}
 
 

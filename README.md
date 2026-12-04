@@ -83,6 +83,8 @@ python -m fortune meihua 1990-06-15 14:30 女          # 梅花易數：年月�
 python -m fortune astro 1990-06-15 14:30 女 台北 小美   # 西洋占星本命盤：十顆行星、上升、天頂、宮位、相位
 python -m fortune reading astrology 1990-06-15 14:30 女 台北   # 西洋占星六段解讀＋查核
 python -m fortune xiaoliuren 1990-06-15 14:30 女       # 小六壬：月上、日上、時上，每一步都是一條事實（12-2）
+python -m fortune liuren 1990-06-15 14:30 女           # 大六壬：月將、天地盤、四課、九宗門、三傳、天將
+python -m fortune.tools.liuren_fullspace               # 大六壬 8640 課全空間檢查（裝了 kinliuren 再逐課比對）
 python -m fortune.tools.chart_check                    # 標準命例逐格驗收（4-2）
 python -m fortune.tools.reading_check --demo ziwei 1990-06-15 14:30 女   # 解讀查核（第 6 章）
 python -m fortune.tools.consistency bazi 1990-06-15 14:30 女            # 同盤問三次（6-5）
@@ -125,6 +127,16 @@ pip install -e ".[oracles]" && python -m fortune.tools.oracle_check --n 200   # 
 - 流派開關：晚子時（23 時後）的農曆日換不換（`xiaoliuren.late_zi`，預設不換，同主專案）；時辰用真太陽時或手錶時間，跟八字同一個開關。閏月按本月數；時辰不明不猜，改列十二時辰各落哪一宮
 - 六宮表（五行、方位、六神、斷語、宜忌）在 [fortune/xiaoliuren/engine.py](fortune/xiaoliuren/engine.py) 頂端，知識卡 `liugong.*` 六張；標準命例在 [tests/cases/standard_cases.yaml](tests/cases/standard_cases.yaml) 尾段（閏月、晚子時兩派、真太陽時跨日、時辰不明）
 - 一頁式報告一定印小六壬的盤；小六壬的 AI 解讀要網址帶 `xiaoliuren=1`（在主頁的小六壬分頁按「一頁式報告」會自動帶），預設報告不多花一次 AI 費用
+
+## 大六壬（12-7）
+
+六壬是占事的術：用一個時刻起課，月將加占時排天地盤，日干支起四課，依九宗門取三傳，再布十二天將。填出生時刻就是「命課」；想占一件事，輸入問事當下的日期時間。排盤分頁多一個「六壬」（天地盤、四課、三傳），解讀六段改成占事的讀法：總論、課體、人我、發端（初傳）、經過（中傳）、結果（末傳）。
+
+- 查得到：月將、占時、天地盤、四課、課體（九宗門第幾門、為什麼）、三傳、貴人、十二天將都是 `liuren.*` 事實，`how` 寫規則；畫面可展開「怎麼起課的」看每一步
+- 日干支、占時、節氣與中氣跟八字同一套（[fortune/calendar/](fortune/calendar/)、真太陽時、晚子時流派），月將預設以中氣換將
+- 流派開關：月將以中氣或節換將、兩種貴人表；起課規則移植自主專案，在 [fortune/liuren/engine.py](fortune/liuren/engine.py)
+- 全空間比對：`python -m fortune.tools.liuren_fullspace` 把 60 日 × 12 占時 × 12 月將 = 8640 課跑一遍；本引擎自洽檢查不用任何套件，`pip install -e ".[liuren-oracle]"` 後逐課對 kinliuren（`python -m pytest -m fullspace`，預設跳過）。結果與差異的解讀見 [docs/CREDITS.md](docs/CREDITS.md)
+- 標準命例：九宗門九門各一例、夏至前後換月將、兩個流派開關，都在 standard_cases.yaml，`chart_check` 一起驗
 
 ## 這個專案怎麼對應課程
 
@@ -172,6 +184,7 @@ fortune/
   meihua/       梅花易數引擎（年月日時起卦、六十四卦表、互卦變卦、體用生剋）
   astrology/    西洋占星引擎（行星黃經、上升天頂、整宮制／Placidus、相位）
   xiaoliuren/   小六壬引擎（六宮表；月上 → 日上 → 時上，12-2 加映）
+  liuren/       大六壬引擎（月將加時、四課、九宗門三傳、十二天將）
   chart.py      統一命盤格式：facts（有 id 的事實）＋ payload（畫面用）
   knowledge/    知識卡（cards/*.md）與挑卡邏輯
   reading/      人設、六段方向規則、prompt、LLM 閘道、報告、四種查核

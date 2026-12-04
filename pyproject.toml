@@ -18,6 +18,7 @@ dependencies = [
 llm = ["anthropic>=0.40"]   # 真正的 AI 解讀；沒裝也能跑（離線模式）
 dev = ["pytest>=8.0"]
 oracles = ["lunar-python>=1.4", "x-iztro>=0.6"]   # 開源引擎互證（皆 MIT）：python -m fortune.tools.oracle_check；黃曆與廟旺也靠它們
+liuren-oracle = ["kinliuren>=0.1.2"]   # 大六壬全空間比對的參考答案（MIT，純 Python）：python -m fortune.tools.liuren_fullspace；不裝不影響起課
 
 [project.scripts]
 fortune = "fortune.cli:main"
@@ -34,6 +35,7 @@ fortune = ["knowledge/cards/*.md", "xingming/strokes.tsv"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = ["fullspace: 大六壬 8640 課逐課對 kinliuren（約一分鐘，要裝 kinliuren）；預設跳過，用 python -m pytest -m fullspace 跑"]
 
 [tool.vercel]
 entrypoint = "fortune.api.main:app"   # 部署到 Vercel 時的進入點（deploy/vercel.md）

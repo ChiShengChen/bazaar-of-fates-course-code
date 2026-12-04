@@ -229,6 +229,36 @@ def mock_reading(chart: ChartData, cards: list[Card], dirs: list[Direction], per
         parts.append(_mock_astrology(chart, dirs, sec, tone))
     elif chart.system == "xiaoliuren":
         parts += _mock_xiaoliuren(chart, cmap, dirs, sec, tone)
+    elif chart.system == "liuren":                     # 大六壬（12-7）：占事，照起課順序讀這件事
+        from fortune.liuren.engine import GENERAL_IDS, GENERALS, MEN_IDS
+        p = chart.payload
+        jiang = lambda g: f"tianjiang.{GENERAL_IDS[GENERALS.index(g)]}"   # noqa: E731
+        lq_id = {"父母": "fumu", "兄弟": "xiongdi", "妻財": "qicai", "子孫": "zisun", "官鬼": "guangui"}
+        men_card = f"kemen.{MEN_IDS[p['men']]}"
+        ch = p["chuan"]
+        d0 = next(x for x in dirs if x.key == "overview")
+        parts.append(sec("overview",
+            f"這一課在{f['liuren.moment'].value}起課：{p['day_gz']}日，{p['yuejiang']['branch']}將加{p['occupy']}時，"
+            f"課體{p['kind']}，三傳{''.join(x['branch'] for x in ch)}（{'、'.join(x['general'] for x in ch)}）。"
+            f"{tone[d0.direction]}。這一段的方向來自：{d0.reason}。",
+            ["liuren.moment", "liuren.day", "liuren.yuejiang", "liuren.occupy", "liuren.kind", "liuren.chuan.chu", "liuren.chuan.zhong", "liuren.chuan.mo"],
+            [men_card]))
+        parts.append(sec("personality",
+            f"課體是{p['kind']}，{f['liuren.kind'].note}。課體說的是這件事的型態，不判吉凶；{p['men']}一門的傳統說法見知識卡。",
+            ["liuren.kind", "liuren.plate", "liuren.ke.1", "liuren.ke.2", "liuren.ke.3", "liuren.ke.4"], [men_card]))
+        k1, k3 = p["courses"][0], p["courses"][2]
+        d = next(x for x in dirs if x.key == "career")
+        parts.append(sec("career",
+            f"干上神{k1['upper']}{k1['upper_elem']}乘{k1['general']}，代表問事的這一方；支上神{k3['upper']}{k3['upper_elem']}乘{k3['general']}，"
+            f"代表對方或事情本身。{tone[d.direction]}；判定規則：{d.reason}。",
+            ["liuren.ke.1", "liuren.ke.3", "liuren.day"], [jiang(k1["general"]), jiang(k3["general"])]))
+        roles = {"love": "初傳是事情的起頭", "wealth": "中傳是事情的經過", "year": "末傳是事情的歸結"}
+        for key, x in zip(("love", "wealth", "year"), ch):
+            d = next(y for y in dirs if y.key == key)
+            parts.append(sec(key,
+                f"{x['pos']}{x['branch']}{x['elem']}乘{x['general']}：對日干{p['day_stem']}{p['day_elem']}是{x['relation']}，六親為{x['liuqin']}；"
+                f"{x['general']}是{'吉' if x['good_general'] else '凶'}將。{roles[key]}。{tone[d.direction]}；判定規則：{d.reason}。",
+                [x["id"], d.evidence[-1], "liuren.day"], [jiang(x["general"]), f"liuqin.{lq_id[x['liuqin']]}"]))
     else:
         life, soul, five = f["ziwei.palace.命宮"], f["ziwei.soul_star"], f["ziwei.five_class"]
         d0 = next(x for x in dirs if x.key == "overview")

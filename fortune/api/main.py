@@ -24,6 +24,7 @@ from fortune.reading.checks import run_checks
 from fortune.reading.consistency import consistency_report
 from fortune.reading.persona import load_persona
 from fortune.reading.report import Reading, make_reading, stream_reading
+from fortune.liuren.engine import NeedsHour as LiurenNeedsHour
 from fortune.xingming.engine import NameInputError
 from fortune.xingming.engine import analyze as analyze_name
 from fortune.ziwei.engine import NeedsBirthTime
@@ -54,6 +55,13 @@ def _name_guard(system: str, birth: BirthInput) -> JSONResponse | None:
         analyze_name(birth.full_name or "")
     except NameInputError as e:
         return _name_error(e)
+    return None
+
+
+def _liuren_guard(system: str, birth: BirthInput) -> JSONResponse | None:
+    """大六壬（12-7）沒有時辰起不了課：扣用量之前先回 422。"""
+    if system == "liuren" and not birth.has_time:
+        return _err(422, LiurenNeedsHour.code, "大六壬要用時辰起課（占時），請補上時間；想占一件事，就填問事當下的日期與時間")
     return None
 
 
@@ -228,6 +236,8 @@ def api_cast(req: CastRequest):
         return _name_error(e)
     except NeedsBirthHour as e:
         return _meihua_error(e)
+    except LiurenNeedsHour as e:
+        return _err(422, e.code, str(e))
     except KeyError as e:
         return _err(400, "bad_request", str(e))
 
@@ -253,11 +263,17 @@ def api_cast_all(req: AllRequest):
         out["meihua_error"] = str(e)
     out["astrology"] = cast("astrology", req.birth, school=sch)   # 西洋占星（12-6）：只有日期也排得出行星；上升與宮位要時辰＋出生地
     out["xiaoliuren"] = cast("xiaoliuren", req.birth, school=sch)   # 小六壬（12-2 加映）：以輸入的日期時間起課；沒時辰也排（時上列十二時辰候選）
+    try:                                          # 大六壬（12-7）：有時辰才起課
+        out["liuren"], out["liuren_error"] = cast("liuren", req.birth, school=sch), None
+    except LiurenNeedsHour as e:
+        out["liuren"], out["liuren_error"] = None, str(e)
     return out
 
 
 @app.post("/api/reading")
 def api_reading(req: ReadingRequest, request: Request):
+    if (r := _liuren_guard(req.system, req.birth)):
+        return r
     if (r := _name_guard(req.system, req.birth) or _count(request)):
         return r
     try:
@@ -281,6 +297,8 @@ def _sse(event: str, data: Any) -> str:
 
 @app.post("/api/reading/stream")
 def api_reading_stream(req: ReadingRequest, request: Request):
+    if (r := _liuren_guard(req.system, req.birth)):
+        return r
     if (r := _name_guard(req.system, req.birth) or _count(request)):
         return r
 
@@ -352,6 +370,8 @@ def api_check(req: CheckRequest):
 
 @app.post("/api/consistency")
 def api_consistency(req: ConsistencyRequest, request: Request):
+    if (r := _liuren_guard(req.system, req.birth)):
+        return r
     if (r := _name_guard(req.system, req.birth) or _count(request, weight=req.runs)):
         return r
     try:

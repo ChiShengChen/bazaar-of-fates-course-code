@@ -223,6 +223,51 @@ def _xiaoliuren_issues(s, sent: str, chart: ChartData) -> list[dict[str, Any]]:
     return out
 
 
+# 大六壬（12-7）：月將、占時、三傳、課體、天將乘神、干支上神、日干支要跟盤上一致
+_LR_BR = "[子丑寅卯辰巳午未申酉戌亥]"
+_LR_GEN = "(貴人|螣蛇|朱雀|六合|勾陳|青龍|天空|白虎|太常|玄武|太陰|天后)"
+_LR_KIND = "(元首|重審|知一|涉害|遙克|遙剋|昴星|別責|八專|伏吟|返吟)"
+_LR_SEP = r"(?:是|為|：|:|\s)*"
+
+
+def _liuren_issues(s, sent: str, chart: ChartData) -> list[dict[str, Any]]:
+    p = chart.payload
+    gen = p["generals"]                                        # 天盤支 → 天將
+    ground = {x["sky"]: x["ground"] for x in p["plate"]}      # 天盤支 → 所臨地盤支
+    chuan = [x["branch"] for x in p["chuan"]]
+    out = []
+    bad = lambda rule: out.append({"section": s.key, "sentence": sent.strip(), "rule": rule})   # noqa: E731
+    for i, pos in enumerate(("初傳", "中傳", "末傳")):
+        for m in re.finditer(rf"{pos}{_LR_SEP}({_LR_BR})", sent):
+            if m.group(1) != chuan[i]:
+                bad(f"{pos}是{chuan[i]}，不是{m.group(1)}")
+    m = re.search(rf"三傳{_LR_SEP}({_LR_BR})[、・\s]*({_LR_BR})[、・\s]*({_LR_BR})", sent)
+    if m and list(m.groups()) != chuan:
+        bad(f"三傳是{''.join(chuan)}，不是{''.join(m.groups())}")
+    for pat, name, want in (("月將", "月將", p["yuejiang"]["branch"]), ("占時", "占時", p["occupy"]),
+                            ("干上神?", "干上神", p["courses"][0]["upper"]), ("支上神?", "支上神", p["courses"][2]["upper"])):
+        for m in re.finditer(rf"{pat}{_LR_SEP}({_LR_BR})", sent):
+            if m.group(1) != want:
+                bad(f"{name}是{want}，不是{m.group(1)}")
+    m = re.search(rf"(?:本課|此課|這一課|這課|課體){_LR_SEP}(?:屬|屬於)?{_LR_SEP}{_LR_KIND}", sent)
+    if m and m.group(1).replace("剋", "克") + "課" != p["family"]:
+        bad(f"課體是{p['family']}，不是{m.group(1)}課")
+    for m in re.finditer(rf"({_LR_BR})[土木火金水]?(?:上)?乘{_LR_GEN}", sent):
+        if gen.get(m.group(1)) != m.group(2):
+            bad(f"{m.group(1)}乘{gen.get(m.group(1))}，不是{m.group(2)}")
+    for m in re.finditer(rf"{_LR_GEN}乘({_LR_BR})", sent):
+        if gen.get(m.group(2)) != m.group(1):
+            bad(f"{m.group(1)}乘的是{next(b for b, g in gen.items() if g == m.group(1))}，不是{m.group(2)}")
+    for m in re.finditer(rf"{_LR_GEN}臨(?:地盤)?({_LR_BR})", sent):
+        sky = next(b for b, g in gen.items() if g == m.group(1))
+        if ground[sky] != m.group(2):
+            bad(f"{m.group(1)}臨地盤{ground[sky]}，不是{m.group(2)}")
+    for gz in set(_GZ.findall(sent)):
+        if sent.find(gz + "日") >= 0 and gz != p["day_gz"]:
+            bad(f"日干支是{p['day_gz']}，不是{gz}")
+    return out
+
+
 def chart_check(reading: "Reading", chart: ChartData) -> dict[str, Any]:
     v = _vocab_in_chart(chart)
     issues = []
@@ -238,6 +283,8 @@ def chart_check(reading: "Reading", chart: ChartData) -> dict[str, Any]:
                 issues += _astrology_issues(s, sent, chart)
             elif chart.system == "xiaoliuren":
                 issues += _xiaoliuren_issues(s, sent, chart)
+            elif chart.system == "liuren":
+                issues += _liuren_issues(s, sent, chart)
             elif chart.system == "bazi":
                 for g in TEN_GODS:
                     if g not in sent or g in v["gods"]:

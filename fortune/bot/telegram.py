@@ -8,6 +8,7 @@
   /reading meihua                梅花易數（年月日時起卦；需要出生時辰）
   /reading astrology             西洋占星六段解讀；/birth 可加出生地（例：/birth 1990-06-15 14:30 女 台北），沒給就當台北
   /reading xiaoliuren            小六壬六段解讀（以 /birth 的日期時間起課；12-2 加映）
+  /reading liuren                大六壬：以設定的時刻起課，六段解讀（要有時間）
   其他文字                        追問（走 /api/chat 同一套邏輯）
   /forget                        刪除自己的資料
 """
@@ -52,6 +53,7 @@ def _astro_birth(b: BirthInput) -> BirthInput:
     """沒給出生地就當台北（和 _parse_birth 的經度 121.5 一致），上升與宮位才排得出來；台灣日光節約時間由 with_geo 帶入。"""
     return b if b.place else b.model_copy(update={"place": "台北", "longitude": None}).with_geo()
 _SYSTEMS += ("xiaoliuren",)        # 小六壬（12-2 加映）
+_SYSTEMS += ("liuren",)                # 大六壬（12-7）
 
 
 def _parse_birth(text: str) -> BirthInput:
@@ -101,6 +103,8 @@ def handle(uid: int, text: str) -> str:
             return "紫微需要出生時辰，請用 /birth 補上時間。"
         if system == "meihua" and not b.has_time:
             return "梅花易數需要出生時辰（下卦與動爻都要加時辰數）。請用 /birth 補上時間，例如：/birth 1990-06-15 14:30 女"
+        if system == "liuren" and not b.has_time:
+            return "大六壬要用時辰起課。請用 /birth 補上時間，例如：/birth 1990-06-15 14:30 女；想占一件事，就填問事當下的日期時間"
     # 解讀與對話會花 AI 費用：跟網站一樣走每人每日次數、全站上限、預算（8-2）
     if text.startswith("/reading") or not text.startswith("/"):
         try:
@@ -133,6 +137,9 @@ def handle(uid: int, text: str) -> str:
         out += f"\n占星：太陽{sun['sign']}座、月亮{moon['sign']}座、{asc}"
         xl = cast("xiaoliuren", b)                 # 小六壬（12-2 加映）：三宮與本課
         out += f"\n小六壬：{xl.fact('xiaoliuren.path').value}，本課{xl.fact('xiaoliuren.result').value}"
+        if b.has_time:                             # 大六壬（12-7）
+            lr = cast("liuren", b, with_alternatives=False).payload
+            out += f"\n六壬：{lr['day_gz']}日 {lr['yuejiang']['branch']}將加{lr['occupy']}時，{lr['kind']}，三傳{''.join(x['branch'] for x in lr['chuan'])}"
         return out
     if text.startswith("/reading") and system == "astrology":
         b = _astro_birth(b)                            # 12-6：沒給出生地就當台北

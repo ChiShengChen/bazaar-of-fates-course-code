@@ -55,6 +55,9 @@ source: 示範知識庫・課程編寫（綜合《子平真詮》《滴天髓》
 | 月令格局（擴充包） | `geju.` | `geju.zhengguan` 正官格、`qisha` 七殺格、`zhengcai` 正財格、`piancai` 偏財格、`zhengyin` 正印格、`pianyin` 偏印格、`shishen` 食神格、`shangguan` 傷官格、`jianlu` 建祿格、`yangren` 羊刃格、`yuejie` 月劫格（對應事實 `bazi.pattern`） |
 | 紫微格局（擴充包） | `zwgeju.` | `zwgeju.` ＋ x-iztro 格局 key 去掉底線，例 `zwgeju.shapolang` 殺破狼、`lumajiaochi` 祿馬交馳；keywords 用 x-iztro 回傳的繁體格局名（對應事實 `ziwei.geju.<格局名>`，裝了 x-iztro 才有） |
 | 小六壬六宮（12-2 加映） | `liugong.` | `liugong.daan` 大安、`liulian` 留連、`suxi` 速喜、`chikou` 赤口、`xiaoji` 小吉、`kongwang` 空亡（`type: 六宮`、`system: xiaoliuren`；「常見組合」寫問事業／問感情／問財／宜忌的讀法，離線解讀會引用） |
+| 大六壬九宗門（system: liuren） | `kemen.` | `kemen.zeike` 賊克（元首、重審）、`biyong` 比用（知一）、`shehai` 涉害、`yaoke` 遙克、`maoxing` 昴星、`bieze` 別責、`bazhuan` 八專、`fuyin` 伏吟、`fanyin` 返吟 |
+| 大六壬十二天將 | `tianjiang.` | `tianjiang.guiren` 貴人、`tengshe` 螣蛇、`zhuque` 朱雀、`liuhe` 六合、`gouchen` 勾陳、`qinglong` 青龍、`tiankong` 天空、`baihu` 白虎、`taichang` 太常、`xuanwu` 玄武、`taiyin` 太陰、`tianhou` 天后 |
+| 大六壬六親 | `liuqin.` | `liuqin.fumu` 父母、`xiongdi` 兄弟、`qicai` 妻財、`zisun` 子孫、`guangui` 官鬼（傳神五行對日干） |
 
 ## 程式怎麼用
 
