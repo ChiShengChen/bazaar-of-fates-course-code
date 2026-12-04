@@ -353,8 +353,17 @@ def natal(birth: BirthInput, house_system: str = "whole_sign") -> Natal:
         missing.append("place")
         warnings.append("沒有出生地的經緯度（請填出生地或經緯度）：上升、天頂、宮位無法排")
 
+    aspects = find_aspects(planets)
+    if not birth.has_time:                         # 時辰不明：只留當天 00:00 和 24:00 都成立的相位，正午才成立的不當事實
+        def _at(i: int) -> set[tuple[str, str, str]]:
+            return {(a.a, a.b, a.type) for a in find_aspects([Planet(p.key, p.zh, p.day_range[i], p.speed) for p in planets])}
+        whole_day = _at(0) & _at(1)
+        dropped = [a for a in aspects if (a.a, a.b, a.type) not in whole_day]
+        aspects = [a for a in aspects if (a.a, a.b, a.type) in whole_day]
+        if dropped:
+            warnings.append(f"時辰不明：{len(dropped)} 組相位只在這一天的部分時段成立（多半是月亮），不列入相位")
     n = Natal(utc=t, clock=clock, has_time=birth.has_time, latitude=lat, longitude=lon, geo_note=geo_note,
-              planets=planets, aspects=find_aspects(planets), house_system=house_system, warnings=warnings, missing=missing)
+              planets=planets, aspects=aspects, house_system=house_system, warnings=warnings, missing=missing)
     if not missing:
         n.ramc, n.eps = ramc(t, lat, lon), obliquity(t)
         n.asc, n.mc = ascendant(n.ramc, n.eps, lat), midheaven(n.ramc, n.eps)

@@ -324,3 +324,14 @@ def test_oracle_swisseph_planets_and_houses():
         assert abs(E._arc(n.asc - ascmc[0])) < 0.02 and abs(E._arc(n.mc - ascmc[1])) < 0.02, b.label()
         if n.house_system == "placidus":
             assert all(abs(E._arc(h.cusp - c)) < 0.02 for h, c in zip(n.houses, cusps)), b.label()
+
+
+def test_no_birth_time_keeps_only_whole_day_aspects():
+    """時辰不明以正午排，但月亮一天走 13°：只有當天 00:00 到 24:00 都成立的相位才算事實。"""
+    from fortune.birth import BirthInput
+    from fortune.astrology import engine as E
+    n = E.natal(BirthInput(birth_date="1990-06-15", place="台北").with_geo())
+    assert n.aspects and not any("moon" in (a.a, a.b) for a in n.aspects)
+    assert any("部分時段成立" in w for w in n.warnings)
+    with_time = E.natal(BirthInput(birth_date="1990-06-15", birth_time="14:30", place="台北").with_geo())
+    assert any("moon" in (a.a, a.b) for a in with_time.aspects)        # 有時辰就照算
