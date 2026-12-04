@@ -247,6 +247,22 @@ def mock_reading(chart: ChartData, cards: list[Card], dirs: list[Direction], per
         if ln:
             parts.append(sec("year", f"{ln.label}{ln.value}；{ln.note.replace('・今年', '')}。{tone[d.direction]}。",
                              [ln.id] + d.evidence[1:], card_for("化忌", "化祿")))
+    # 擴充包・知識卡（調候、月令格局、紫微格局）：盤上有格局／調候事實，就在總論補一句、引用這些事實與挑到的卡；上面各段不動。
+    gj = [x for x in chart.facts if x.group == "格局" or x.id == "bazi.tiaohou"] if chart.system in ("bazi", "ziwei") else []
+    gi = next((n for n, s in enumerate(parts) if s.startswith(f"## {titles['overview']}\n")), None)
+    if gj and gi is not None:
+        gc = [c.id for c in cards if c.id.startswith(("tiaohou.", "geju.", "zwgeju."))
+              and any(k and k in x.value + " " + x.note for x in gj for k in c.keywords)]
+        if chart.system == "bazi":
+            add = ("；".join([f"月令格局為{x.value}（{x.note.split(' → ')[0]}）" for x in gj if x.id == "bazi.pattern"]
+                            + [f"調候：{x.note}" for x in gj if x.id == "bazi.tiaohou"])
+                   + "。格局與調候的看法見知識卡；調候講寒暖，和扶抑的喜用是兩回事，分開讀。")
+        else:
+            add = ("x-iztro 判定本盤成格：" + "、".join(x.id.split(".", 2)[2] + ("（破格）" if "破格" in x.value else "") for x in gj)
+                   + "。成格條件與宜忌見知識卡；破格表示格照報、力量打折。")
+        merge = lambda line, more: ", ".join(dict.fromkeys([y.strip() for y in line.split(",") if y.strip() not in ("", "無")] + more)) or "無"  # noqa: E731
+        parts[gi] = re.sub(r"\n依據：(.*)\n知識卡：(.*)\n$",
+                           lambda m: f"\n{add}\n依據：{merge(m.group(1), [x.id for x in gj])}\n知識卡：{merge(m.group(2), gc)}\n", parts[gi])
     return "\n".join(parts)
 
 

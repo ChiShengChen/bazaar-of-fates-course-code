@@ -96,5 +96,14 @@ def select_cards(chart: ChartData, limit: int = 30) -> list[Card]:
         n = sum(text.count(k) for k in c.keywords if k)
         if n:
             hits.append((n, c))
+    # 擴充包・知識卡（調候、月令格局、紫微格局）：另看「格局」組與 bazi.tiaohou 事實，命中的 tiaohou.／geju.／zwgeju. 卡
+    # 排在最前面、另外加名額（不佔 limit，不擠掉原本的卡）；上面十神、主星等卡的計分不變。
+    addon = (("tiaohou.", "geju.", "zwgeju."),
+             " ".join(f.value + " " + f.note for f in chart.facts if f.group == "格局" or f.id == "bazi.tiaohou"))
+    for c in cards:
+        if c.id.startswith(addon[0]) and all(c is not h for _, h in hits) and any(k and k in addon[1] for k in c.keywords):
+            hits.append((1, c))
+    hits = [(n + 1000 if c.id.startswith(addon[0]) else n, c) for n, c in hits]
+    limit += sum(1 for _, c in hits if c.id.startswith(addon[0]))
     hits.sort(key=lambda x: -x[0])
     return [c for _, c in hits[:limit]]

@@ -334,6 +334,21 @@ def ziwei_chart(birth: BirthInput, *, today: date | None = None, years_ahead: in
                           how="流年命宮＝該年地支所在的本命宮；流年四化以該年天干起；流祿羊陀魁鉞昌依年干、流馬依年支三合。"))
 
     enrich = L.iztro_enrich(birth.birth_date, Z.BRANCHES.index(c.hour_branch), bool(male), school.ziwei.late_zi == "next_day") if male is not None else None
+    # 擴充包・知識卡（紫微格局）：x-iztro 判定的格局變成事實 ziwei.geju.<格局名>，才挑得到 zwgeju.* 卡、能被引用與查核。
+    # 可選：沒裝 x-iztro 就沒有這幾條；紫微的閏月、四化表、天馬開關跟 x-iztro 預設不同時也不列，免得格局和畫面星位對不上。
+    if enrich and (school.ziwei.leap_month, school.ziwei.sihua_variant, school.ziwei.tianma_basis) == ("split", "standard", "year_branch"):
+        geju_how = ("x-iztro（MIT，iztro 的 Rust 移植）的格局判定：本命盤、預設口徑（日月明暗依亮度表、空宮借對宮主星）。宮位是成格所在的宮，"
+                    "多半是命宮；「破格」是 x-iztro 標記的破格／加殺平常條件成立，格照報、只作標記。可選加值層：沒裝 x-iztro 就沒有這幾條事實；"
+                    "x-iztro 用它自己的預設排盤（只有時辰與晚子時跟著本盤），所以本盤改了紫微的閏月、四化或天馬開關時不列格局。")
+        geju_pal = lambda n: "交友宮" if n in ("僕役", "交友") else (n if not n or n.endswith("宮") else n + "宮")  # noqa: E731 — x-iztro 的宮名除命宮外不帶「宮」
+        for gname in dict.fromkeys(pt["name"] for pt in enrich.get("patterns") or [] if pt.get("name")):
+            hits = [pt for pt in enrich["patterns"] if pt.get("name") == gname]
+            where = "；".join(dict.fromkeys((geju_pal(pt.get("palace") or "") or "宮位未標") + ("，破格" if pt.get("broken") else "") for pt in hits))
+            stars = "、".join(dict.fromkeys(s for pt in hits for s in pt.get("stars") or []))
+            facts.append(Fact(id=f"ziwei.geju.{gname}", group="格局", label="格局（x-iztro）", value=f"{gname}（{where}）",
+                              note=f"成格星 {stars or '未列'}；x-iztro 判定（可選加值層）"
+                                   + ("；破格：x-iztro 標記的破格／加殺平常條件成立，格照報、力量打折" if any(pt.get("broken") for pt in hits) else ""),
+                              how=geju_how))
     pal_payload = []
     for p in c.palaces:
         d = p.as_dict()

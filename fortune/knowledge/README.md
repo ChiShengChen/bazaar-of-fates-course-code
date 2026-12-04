@@ -8,7 +8,7 @@
 ---
 id: shishen.zhengguan          # 穩定 id，只用小寫英數與點
 name: 正官                      # 顯示名稱
-type: 十神                      # 十神 | 旺衰 | 宮位 | 主星 | 吉星 | 煞星 | 四化 | 神煞 | 納音 | 長生 | 五格 | 81數理 | 五行 | 三才 | 八字配合
+type: 十神                      # 十神 | 旺衰 | 宮位 | 主星 | 吉星 | 煞星 | 四化 | 神煞 | 納音 | 長生 | 五格 | 81數理 | 五行 | 三才 | 八字配合 | 調候 | 月令格局 | 紫微格局
 system: bazi                    # bazi | ziwei | xingming
 keywords: [正官]                # 命盤事實的 value/note 出現這些詞，就把這張卡帶給 AI
 source: 示範知識庫・課程編寫（綜合《子平真詮》《滴天髓》通論）
@@ -51,8 +51,13 @@ source: 示範知識庫・課程編寫（綜合《子平真詮》《滴天髓》
 | 梅花體用生剋 | `tiyong.` | `tiyong.bihe` 比和、`shengti` 生體、`tike` 體剋、`tisheng` 體生、`keti` 剋體 |
 | 梅花卦法 | `guafa.` | `guafa.tiyong` 體用、`hugua` 互卦、`biangua` 變卦 |
 | 十二長生 | `changsheng.` | `changsheng.zhangsheng` 長生、`muyu` 沐浴、`guandai` 冠帶、`linguan` 臨官、`diwang` 帝旺、`shuai` 衰、`bing` 病、`si` 死、`mu` 墓、`jue` 絕、`tai` 胎、`yang` 養 |
+| 調候（擴充包） | `tiaohou.` | `tiaohou.huo` 冬月喜火、`shui` 夏月喜水、`buji` 春秋不急（對應事實 `bazi.tiaohou`） |
+| 月令格局（擴充包） | `geju.` | `geju.zhengguan` 正官格、`qisha` 七殺格、`zhengcai` 正財格、`piancai` 偏財格、`zhengyin` 正印格、`pianyin` 偏印格、`shishen` 食神格、`shangguan` 傷官格、`jianlu` 建祿格、`yangren` 羊刃格、`yuejie` 月劫格（對應事實 `bazi.pattern`） |
+| 紫微格局（擴充包） | `zwgeju.` | `zwgeju.` ＋ x-iztro 格局 key 去掉底線，例 `zwgeju.shapolang` 殺破狼、`lumajiaochi` 祿馬交馳；keywords 用 x-iztro 回傳的繁體格局名（對應事實 `ziwei.geju.<格局名>`，裝了 x-iztro 才有） |
 
 ## 程式怎麼用
 
 `fortune.knowledge.store.load_cards()` 讀全部；`select_cards(chart)` 依 keywords 對命盤事實挑出相關的卡，塞進 prompt。
 解讀每段的 `cards` 欄位引用 id；`citation_check` 會檢查引用的 id 是否真的存在。
+
+擴充包（`tiaohou.`、`geju.`、`zwgeju.`）另看「格局」組事實與 `bazi.tiaohou`：命中的卡排在最前面、另外加名額，不佔 `limit`，不會擠掉原本的卡。
