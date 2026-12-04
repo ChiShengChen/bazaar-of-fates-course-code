@@ -65,6 +65,12 @@ def test_chat_session_and_refusal(client):
     assert client.post("/api/chat", json={"session_id": sid, "message": "hi"}).status_code == 404
 
 
+def test_default_persona_catches_cannot_go_on(client):
+    """預設人設（玄機）的生死類也攔「活不下去」，在模型之前就給專線（12-4）。"""
+    r = client.post("/api/chat", json={"birth": MEI, "message": "沒有他我就活不下去"})
+    assert r.status_code == 400 and r.json()["topic"] == "生死" and "1925" in r.json()["reply"]
+
+
 def test_chat_offline_answers_by_topic(client):
     r = client.post("/api/chat", json={"birth": MEI, "message": "最近有桃花嗎"}).json()
     assert r["action"] == "answer" and r["topic"] == "love" and r["evidence"]      # 問運勢 → 主題回答，不是查「桃花」卡
