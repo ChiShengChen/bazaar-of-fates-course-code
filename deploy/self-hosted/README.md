@@ -88,7 +88,13 @@ curl -fsS http://127.0.0.1:8000/api/health
 ```bash
 curl -fsSL https://ollama.com/install.sh | sh
 ollama pull qwen2.5:14b          # 24GB 顯存可跑 14b；32b 用 q4 量化也可
+sudo systemctl edit ollama       # 加兩行，存檔：
+#   [Service]
+#   Environment="OLLAMA_CONTEXT_LENGTH=16384"
+sudo systemctl restart ollama
+ollama ps                        # 跑過一次解讀後，CONTEXT 欄要是 16384
 ```
+**一定要把上下文開大。** Ollama 預設只讀 4096 個 token，解讀的提示詞約 9,000 個，超過的部分從前面截掉，剛好截掉格式規則：模型只看到知識卡，照抄一遍，六段全缺（查核反而顯示 3/3，因為沒有句子可查）。Windows 版 Ollama：`setx OLLAMA_CONTEXT_LENGTH 16384`，再從系統匣結束 Ollama 重開。
 `.env` 改：
 ```
 LLM_BACKEND=openai_compatible
@@ -96,7 +102,7 @@ LLM_BASE_URL=http://127.0.0.1:11434/v1
 LLM_MODEL=qwen2.5:14b
 LLM_API_KEY=
 ```
-重啟後頁首顯示「OpenAI 相容端點・qwen2.5:14b」。品質未實測：跑 `python -m fortune.tools.compare_models bazi 1990-06-15 14:30 女 --models qwen2.5:14b` 看查核通過率，結果貼到 `docs/validation-models.md`。
+重啟後頁首顯示「OpenAI 相容端點・qwen2.5:14b」。品質要自己量：跑 `python -m fortune.tools.compare_models bazi 1990-06-15 14:30 女 --backend openai_compatible --models qwen2.5:14b`，先看「缺段」再看查核。8GB 顯卡筆電的實測（7b 七份只有一份查核全過、14b 一份要 5 分鐘）見 [docs/validation-models.md](../../docs/validation-models.md)，課程 12-3 逐項講。
 使用者也可以在網頁「AI 設定」自帶金鑰指到別家，站台用本機模型當預設。
 
 ## 常見問題
