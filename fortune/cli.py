@@ -8,6 +8,8 @@
   python -m fortune reading meihua 1990-06-15 14:30 女
   python -m fortune astro 1990-06-15 14:30 女 台北 小美   西洋占星本命盤（行星、上升、天頂、宮位、相位）
   python -m fortune reading astrology 1990-06-15 14:30 女 台北
+  python -m fortune xiaoliuren 1990-06-15 14:30 女    小六壬（以輸入的日期時間起課：月上、日上、時上；--school／--late-zi next_day 換流派）
+  python -m fortune reading xiaoliuren 1990-06-15 14:30 女
   python -m fortune bot             啟動 Telegram 機器人（需 TELEGRAM_BOT_TOKEN）
 """
 
@@ -87,6 +89,15 @@ def main(argv: list[str] | None = None) -> None:
         for s in r.sections:
             print(f"\n## {s.title}（{s.direction}）\n{s.text}\n依據：{', '.join(s.evidence)}\n知識卡：{', '.join(s.cards) or '無'}")
         print("\n查核：", r.checks["summary"])
+    elif cmd in ("xiaoliuren", "xlr"):
+        # 小六壬（12-2 加映）：事實列表；--school 名稱、--late-zi next_day 可以單次換流派，看「另一派」怎麼落
+        from fortune.chart import cast
+        from fortune.school import resolve
+        rest = argv[1:]
+        opt = lambda k: rest[rest.index(k) + 1] if k in rest and rest.index(k) + 1 < len(rest) else None  # noqa: E731
+        ov = {"xiaoliuren": {"late_zi": opt("--late-zi")}} if opt("--late-zi") else None
+        args = [a for i, a in enumerate(rest) if not a.startswith("--") and (i == 0 or rest[i - 1] not in ("--school", "--late-zi"))]
+        print(cast("xiaoliuren", _birth(args), school=resolve(opt("--school"), ov)).facts_text())
     elif cmd == "reading":
         from fortune.reading.report import make_reading
         system = argv[1]

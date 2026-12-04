@@ -179,6 +179,50 @@ def _astrology_issues(s, sent: str, chart: ChartData) -> list[dict[str, Any]]:
     return out
 
 
+_LIUGONG = "大安|留連|速喜|赤口|小吉|空亡"
+_LUNAR_MD = re.compile(r"農曆\s*(閏?)(正|十一|十二|[二三四五六七八九十])月\s*(初[一二三四五六七八九十]|十[一二三四五六七八九]|二十|廿[一二三四五六七八九]|三十|十)")
+
+
+def _xiaoliuren_issues(s, sent: str, chart: ChartData) -> list[dict[str, Any]]:
+    """小六壬：月上／日上／時上落哪一宮、本課落哪一宮、六宮的吉凶、農曆月日、時辰，都要跟盤上一致。"""
+    p = chart.payload
+    steps = {x["label"]: x["palace"] for x in p.get("steps") or []}
+    table = {x["name"]: x for x in p.get("palaces") or []}
+    res = p.get("result")
+    out = []
+
+    def bad(rule: str) -> None:
+        out.append({"section": s.key, "sentence": sent.strip(), "rule": rule})
+
+    for m in re.finditer(rf"(月上|日上|時上)[^，。；、：:]{{0,4}}?({_LIUGONG})", sent):
+        want = steps.get(m.group(1))
+        if not want:
+            bad(f"時辰不明，{m.group(1)}沒有落宮")
+        elif m.group(2) != want:
+            bad(f"{m.group(1)}落{want}，不是{m.group(2)}")
+    for m in re.finditer(rf"(?:本課|這一課|結果)[^，。；、：:]{{0,4}}?(?:落在|落|是|為)「?({_LIUGONG})", sent):
+        if not res:
+            bad("時辰不明，這一課沒有落宮")
+        elif m.group(1) != res:
+            bad(f"這一課落{res}，不是{m.group(1)}")
+    for m in re.finditer(rf"({_LIUGONG})」?[^，。；、]{{0,6}}?(?:屬|為|是)(吉|凶)(?![吉凶])", sent):
+        luck = table.get(m.group(1), {}).get("luck")
+        if luck and m.group(2) != luck:
+            bad(f"{m.group(1)}在六宮表屬{luck}，不是{m.group(2)}")
+    if "落" in sent and not re.search(r"候選|經過|數過|依序|順數|六宮", sent):
+        landed = set(steps.values())
+        for name in dict.fromkeys(re.findall(_LIUGONG, sent)):
+            if name not in landed:
+                bad(f"這一課的三宮是{'、'.join(steps.values())}，沒有落到{name}")
+    m = _LUNAR_MD.search(sent)
+    if m and p.get("lunar") and f"{m.group(1)}{m.group(2)}月{m.group(3)}" != p["lunar"]["text"]:
+        bad(f"農曆月日是{p['lunar']['text']}，不是{m.group(0)[2:].strip()}")
+    m = re.search(r"時辰(?:是|為|：|:)?\s*([子丑寅卯辰巳午未申酉戌亥])時", sent)
+    if m and p.get("hour") and m.group(1) != p["hour"]["branch"]:
+        bad(f"時辰是{p['hour']['branch']}時，不是{m.group(1)}時")
+    return out
+
+
 def chart_check(reading: "Reading", chart: ChartData) -> dict[str, Any]:
     v = _vocab_in_chart(chart)
     issues = []
@@ -192,6 +236,8 @@ def chart_check(reading: "Reading", chart: ChartData) -> dict[str, Any]:
                 issues += _meihua_issues(s, sent, chart)
             elif chart.system == "astrology":
                 issues += _astrology_issues(s, sent, chart)
+            elif chart.system == "xiaoliuren":
+                issues += _xiaoliuren_issues(s, sent, chart)
             elif chart.system == "bazi":
                 for g in TEN_GODS:
                     if g not in sent or g in v["gods"]:

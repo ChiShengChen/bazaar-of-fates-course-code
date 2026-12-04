@@ -227,6 +227,8 @@ def mock_reading(chart: ChartData, cards: list[Card], dirs: list[Direction], per
             ["meihua.liunian", "meihua.ti"], [ty(rel["liunian"]), bagua(ti)]))
     elif chart.system == "astrology":
         parts.append(_mock_astrology(chart, dirs, sec, tone))
+    elif chart.system == "xiaoliuren":
+        parts += _mock_xiaoliuren(chart, cmap, dirs, sec, tone)
     else:
         life, soul, five = f["ziwei.palace.命宮"], f["ziwei.soul_star"], f["ziwei.five_class"]
         d0 = next(x for x in dirs if x.key == "overview")
@@ -361,6 +363,60 @@ def _mock_astrology(chart: ChartData, dirs: list[Direction], sec, tone: dict[str
         + f"{tone[d['year'].direction]}。這一段看的是本命盤的整體結構，不是流年；行運不在本單元。",
         d["year"].evidence or ["astro.planet.sun", "astro.planet.moon"], acards(asp)))
     return "\n".join(out)
+
+
+def _mock_xiaoliuren(chart: ChartData, cmap: dict[str, Card], dirs: list[Direction], sec, tone: dict[str, str]) -> list[str]:
+    """小六壬的離線解讀（12-2 加映）：三步落宮、本課吉凶、三宮走勢、問事讀法（知識卡「常見組合」）、宜忌。"""
+    f = {x.id: x for x in chart.facts}
+    p = chart.payload
+    pid = {x["name"]: x["id"] for x in p["palaces"]}
+    steps = p["steps"]
+    d = {x.key: x for x in dirs}
+    month, day = steps[0], steps[1]
+    cards = [f"liugong.{pid[s['palace']]}" for s in steps]
+    head = f"這一課以{f['xiaoliuren.moment'].value}起課，農曆{f['xiaoliuren.lunar'].value}"
+    if not p.get("result"):
+        why = "時辰不明，時上不猜，所以這一段不判吉凶"
+        out = [sec("overview",
+                   f"{head}，時辰不明。月上{month['palace']}、日上{day['palace']}照算，時上沒有落宮。"
+                   f"十二時辰候選是{f['xiaoliuren.candidates'].value}，請對照實際時辰再起課。",
+                   ["xiaoliuren.moment", "xiaoliuren.lunar", "xiaoliuren.step.month", "xiaoliuren.step.day", "xiaoliuren.candidates"], cards),
+               sec("personality",
+                   f"目前看得到的是月上{month['palace']}（{month['luck']}）、日上{day['palace']}（{day['luck']}），時上待定。"
+                   "課程的讀法是月上看起頭、日上看經過、時上看結果，結果要等時辰確定才知道。",
+                   ["xiaoliuren.path", "xiaoliuren.step.month", "xiaoliuren.step.day"], cards)]
+        for key in ("career", "love", "wealth", "year"):
+            out.append(sec(key, f"{why}；各類事情都要等時上落宮才能查六宮表。", ["xiaoliuren.result", "xiaoliuren.candidates"], []))
+        return out
+
+    hour, res, luck = steps[2], p["result"], p["luck"]
+    rcard = f"liugong.{pid[res]}"
+    combos = {}
+    for line in (cmap[rcard].sections.get("常見組合", "") if rcard in cmap else "").splitlines():
+        m = re.match(r"-\s*「(.+?)」[：:]\s*(.+)", line.strip())
+        if m:
+            combos[m.group(1)] = m.group(2).rstrip("。")
+    result = f["xiaoliuren.result"]
+    out = [sec("overview",
+               f"{head}，時辰{f['xiaoliuren.hour'].value.split('（')[0]}。月上{month['palace']}、日上{day['palace']}，時上落在{res}，"
+               f"{res}在六宮表屬{luck}（{result.note}）。{tone[d['overview'].direction]}。這一段的方向來自：{d['overview'].reason}。",
+               ["xiaoliuren.moment", "xiaoliuren.lunar", "xiaoliuren.hour", "xiaoliuren.step.hour", "xiaoliuren.result"], [rcard]),
+           sec("personality",
+               f"三宮走勢是{f['xiaoliuren.path'].value}。課程的讀法是月上看起頭、日上看經過、時上看結果："
+               f"起頭{month['palace']}（{month['luck']}），經過{day['palace']}（{day['luck']}），結果{hour['palace']}（{hour['luck']}）。"
+               f"{tone[d['personality'].direction]}；判定規則：三宮皆吉為吉、三宮皆凶為凶、吉凶互見為平。各宮的意思見知識卡。",
+               ["xiaoliuren.path", "xiaoliuren.step.month", "xiaoliuren.step.day", "xiaoliuren.step.hour"], cards)]
+    for key, ask in (("career", "問事業"), ("love", "問感情"), ("wealth", "問財")):
+        out.append(sec(key,
+                       f"{ask}一樣看時上落宮：{res}（{luck}）。{res}的問事讀法：{combos.get(ask, result.note.split('：')[-1])}。"
+                       f"{tone[d[key].direction]}。小六壬一課只落一宮，事業、感情、財運同一個吉凶，差別在讀法。",
+                       ["xiaoliuren.result", "xiaoliuren.step.hour"], [rcard]))
+    adv = f["xiaoliuren.advice"]
+    out.append(sec("year",
+                   f"時機與宜忌看時上{res}：{adv.value}（{adv.note}）。{tone[d['year'].direction]}。"
+                   "小六壬一課只管眼前這件事，不隨年份推算，所以這一段看的是宜忌，不是流年。",
+                   ["xiaoliuren.advice", "xiaoliuren.result"], [rcard]))
+    return out
 
 
 # ---------------------------------------------------------------- 主流程

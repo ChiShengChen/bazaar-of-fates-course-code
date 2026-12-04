@@ -19,6 +19,8 @@ SECTION_TITLES = dict(SECTIONS)
 SECTIONS_BY_SYSTEM = {"xingming": [(k, "八字配合" if k == "year" else t) for k, t in SECTIONS]}
 # 西洋占星只排本命盤（行運不在 12-6），第六段改看全盤相位的結構；段落 key 不變
 SECTIONS_BY_SYSTEM["astrology"] = [(k, "相位總覽" if k == "year" else t) for k, t in SECTIONS]
+# 小六壬是占事、不是本命：第二段不論性格，改看月上→日上→時上的三宮走勢；第六段不推流年（一課只管眼前這件事），改看時機宜忌
+SECTIONS_BY_SYSTEM["xiaoliuren"] = [(k, {"personality": "三宮走勢", "year": "時機宜忌"}.get(k, t)) for k, t in SECTIONS]
 
 
 def sections_for(system: str) -> list[tuple[str, str]]:
@@ -298,9 +300,40 @@ def _astrology_directions(c: ChartData) -> list[Direction]:
     return out
 
 
+# ---------------------------------------------------------------- 小六壬（12-2 加映）
+_XLR_RULE = "規則：大安、速喜、小吉為吉；留連、赤口、空亡為凶"
+
+
+def _xiaoliuren_directions(c: ChartData) -> list[Direction]:
+    """小六壬一課只落一宮：總論與事業、感情、財運、時機都看時上落宮的吉凶（主專案問事也是不分主題、只看落宮）；
+    只有三宮走勢看月上、日上、時上三宮的組合。時辰不明時上不猜，六段都是平。"""
+    p = c.payload
+    res, luck = p.get("result"), p.get("luck")
+    if not res:
+        why = "時辰不明，時上沒有落宮，不判吉凶（十二時辰各落哪一宮見十二時辰候選）"
+        out = [Direction("overview", "平", why, ["xiaoliuren.result", "xiaoliuren.candidates"]),
+               Direction("personality", "平", "時辰不明，三宮走勢只看得到月上、日上，時上待定",
+                         ["xiaoliuren.path", "xiaoliuren.step.month", "xiaoliuren.step.day"])]
+        return out + [Direction(k, "平", why, ["xiaoliuren.result", "xiaoliuren.candidates"]) for k in ("career", "love", "wealth", "year")]
+    d = "吉" if luck == "吉" else "凶"
+    seq = "、".join(f"{s['label']}{s['palace']}（{s['luck']}）" for s in p["steps"])
+    out = [Direction("overview", d, f"時上落{res}，六宮表中{res}為{luck}（{_XLR_RULE}）", ["xiaoliuren.result", "xiaoliuren.step.hour"]),
+           Direction("personality", {"三宮皆吉": "吉", "三宮皆凶": "凶"}.get(p["pattern"], "平"),
+                     f"{seq}：{p['pattern']}（規則：三宮皆吉為吉、三宮皆凶為凶、吉凶互見為平）",
+                     ["xiaoliuren.path", "xiaoliuren.step.month", "xiaoliuren.step.day", "xiaoliuren.step.hour"])]
+    for key, topic in (("career", "事業"), ("love", "感情"), ("wealth", "財運")):
+        out.append(Direction(key, d, f"問{topic}一樣看時上落宮：{res}（{luck}）；一課只落一宮，各類事情同一個吉凶，差別在知識卡的問事讀法",
+                             ["xiaoliuren.result"]))
+    out.append(Direction("year", d, f"時上{res}（{luck}），宜忌：{c.fact('xiaoliuren.advice').value}；一課只管眼前這件事，不推流年",
+                         ["xiaoliuren.advice", "xiaoliuren.result"]))
+    return out
+
+
 def directions(chart: ChartData) -> list[Direction]:
     if chart.system == "meihua":
         return _meihua_directions(chart)
     if chart.system == "astrology":
         return _astrology_directions(chart)
+    if chart.system == "xiaoliuren":
+        return _xiaoliuren_directions(chart)
     return {"bazi": _bazi_directions, "ziwei": _ziwei_directions, "xingming": _xingming_directions}[chart.system](chart)

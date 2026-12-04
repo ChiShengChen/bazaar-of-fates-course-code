@@ -7454,3 +7454,395 @@ if (window.MOCK_DATA.schools && window.MOCK_DATA.schools.schema) window.MOCK_DAT
   }
 };
 if (typeof window.MOCK_DATA.schoolFor === 'function') window.MOCK_DATA.astrology.school = { ...window.MOCK_DATA.schoolFor({}), settings: { ...window.MOCK_DATA.schoolFor({}).settings, astrology: { house_system: 'whole_sign' } } };
+
+// 小六壬（12-2 加映；小美 1990-06-15 14:30 台北，以出生資料的日期時間起課）：ChartData 與離線解讀由 fortune.chart／fortune.reading 實際產生。
+window.MOCK_DATA.xiaoliuren = {
+  "system": "xiaoliuren",
+  "system_zh": "小六壬",
+  "subject": "小美・1990-06-15 14:30・台北",
+  "birth": {
+    "name": "小美",
+    "full_name": null,
+    "birth_date": "1990-06-15",
+    "birth_time": "14:30:00",
+    "gender": "female",
+    "place": "台北",
+    "longitude": 121.5,
+    "tz_offset_hours": 8.0,
+    "dst_hours": 0.0,
+    "use_true_solar_time": null
+  },
+  "cast_at": "2026-10-08T10:00:00",
+  "facts": [
+    {
+      "id": "xiaoliuren.moment",
+      "group": "起課",
+      "label": "起課時刻",
+      "value": "1990-06-15 14:30・台北",
+      "note": "以輸入的日期時間起課：填生辰就是以生辰起課，問事請填問事當下",
+      "how": "小六壬是占事的術數：用哪個時刻起課，就看那一刻。填生辰就是以生辰起課；問事請填問事當下的日期時間。",
+      "alternatives": []
+    },
+    {
+      "id": "xiaoliuren.hour",
+      "group": "起課",
+      "label": "時辰",
+      "value": "未時（第 8 位）",
+      "note": "真太陽時 14:35（手錶 14:30，修正 +6.0 分）",
+      "how": "時辰：23–1 點子、1–3 點丑……21–23 點亥；子算第 1 位、亥算第 12 位。用真太陽時還是手錶時間，跟八字時柱同一個流派開關（bazi.true_solar_time），日光節約時間先扣回。",
+      "alternatives": []
+    },
+    {
+      "id": "xiaoliuren.lunar",
+      "group": "起課",
+      "label": "農曆月日",
+      "value": "五月廿三",
+      "note": "農曆庚午年（1990）五月廿三",
+      "how": "公曆換農曆查農曆表（lunardate，與紫微同一個來源）。小六壬只用農曆月和日，年不入課；閏月按本月數（閏二月當二月）。",
+      "alternatives": []
+    },
+    {
+      "id": "xiaoliuren.step.month",
+      "group": "起課",
+      "label": "月上",
+      "value": "小吉",
+      "note": "大安起正月順數：正月大安、二月留連、三月速喜、四月赤口、五月小吉",
+      "how": "月上：從大安起正月，順著六宮（大安、留連、速喜、赤口、小吉、空亡）數到農曆月；第七位又回到大安，所以只看 (月−1)÷6 的餘數。",
+      "alternatives": []
+    },
+    {
+      "id": "xiaoliuren.step.day",
+      "group": "起課",
+      "label": "日上",
+      "value": "速喜",
+      "note": "從月上「小吉」起初一，順數到廿三：往後 22 步，22÷6 餘 4，小吉→空亡→大安→留連→速喜",
+      "how": "日上：從月上那一宮起初一，順數到農曆日；只看 (日−1)÷6 的餘數。",
+      "alternatives": []
+    },
+    {
+      "id": "xiaoliuren.step.hour",
+      "group": "起課",
+      "label": "時上",
+      "value": "赤口",
+      "note": "從日上「速喜」起子時順數到未時（第 8 位）：子速喜、丑赤口、寅小吉、卯空亡、辰大安、巳留連、午速喜、未赤口",
+      "how": "時上：從日上那一宮起子時，順數到時辰；只看 (時辰序−1)÷6 的餘數。時上那一宮就是這一課。",
+      "alternatives": []
+    },
+    {
+      "id": "xiaoliuren.result",
+      "group": "課",
+      "label": "本課（時上落宮）",
+      "value": "赤口（凶）",
+      "note": "五行金、方位西、六神白虎；官事凶時：口舌是非，慎言慎行",
+      "how": "查六宮表：大安、速喜、小吉為吉，留連、赤口、空亡為凶；五行、方位、六神、斷語在同一張表（fortune/xiaoliuren/engine.py 的 PALACES）。",
+      "alternatives": []
+    },
+    {
+      "id": "xiaoliuren.path",
+      "group": "課",
+      "label": "三宮走勢",
+      "value": "小吉→速喜→赤口（吉凶互見）",
+      "note": "月上小吉（吉）、日上速喜（吉）、時上赤口（凶）",
+      "how": "課程解讀規則（不是起課規則）：月上看起頭、日上看經過、時上看結果；三宮皆吉、三宮皆凶，或吉凶互見。",
+      "alternatives": []
+    },
+    {
+      "id": "xiaoliuren.advice",
+      "group": "課",
+      "label": "宜忌",
+      "value": "宜慎言，避開爭執",
+      "note": "依時上赤口的斷語「口舌是非，慎言慎行」整理",
+      "how": "課程依六宮斷語整理的宜忌，一宮一條，查 PALACES 表的 advice 欄。",
+      "alternatives": []
+    }
+  ],
+  "payload": {
+    "palaces": [
+      {
+        "name": "大安",
+        "id": "daan",
+        "element": "木",
+        "direction": "東",
+        "luck": "吉",
+        "god": "青龍",
+        "omen": "身未動時",
+        "meaning": "求謀安穩，事事平安",
+        "advice": "宜靜守，照原計畫走"
+      },
+      {
+        "name": "留連",
+        "id": "liulian",
+        "element": "水",
+        "direction": "北",
+        "luck": "凶",
+        "god": "玄武",
+        "omen": "卒未歸時",
+        "meaning": "事難成，拖延反覆",
+        "advice": "宜緩，不宜催逼"
+      },
+      {
+        "name": "速喜",
+        "id": "suxi",
+        "element": "火",
+        "direction": "南",
+        "luck": "吉",
+        "god": "朱雀",
+        "omen": "人即至時",
+        "meaning": "喜訊將至，宜速不宜遲",
+        "advice": "宜速，把握眼前的時機"
+      },
+      {
+        "name": "赤口",
+        "id": "chikou",
+        "element": "金",
+        "direction": "西",
+        "luck": "凶",
+        "god": "白虎",
+        "omen": "官事凶時",
+        "meaning": "口舌是非，慎言慎行",
+        "advice": "宜慎言，避開爭執"
+      },
+      {
+        "name": "小吉",
+        "id": "xiaoji",
+        "element": "木",
+        "direction": "東",
+        "luck": "吉",
+        "god": "六合",
+        "omen": "人來喜時",
+        "meaning": "小有所成，貴人相助",
+        "advice": "宜借助他人，順勢而為"
+      },
+      {
+        "name": "空亡",
+        "id": "kongwang",
+        "element": "土",
+        "direction": "中",
+        "luck": "凶",
+        "god": "勾陳",
+        "omen": "音信稀時",
+        "meaning": "落空無果，宜守不宜攻",
+        "advice": "宜守不宜攻"
+      }
+    ],
+    "lunar": {
+      "year": 1990,
+      "year_gz": "庚午",
+      "month": 5,
+      "day": 23,
+      "is_leap": false,
+      "text": "五月廿三",
+      "note": "",
+      "date": "1990-06-15"
+    },
+    "hour": {
+      "branch": "未",
+      "index": 8,
+      "time": "14:35",
+      "source": "真太陽時",
+      "correction_min": 6.0
+    },
+    "steps": [
+      {
+        "key": "month",
+        "label": "月上",
+        "unit": "五月",
+        "count": 5,
+        "from": "大安",
+        "palace": "小吉",
+        "luck": "吉",
+        "index": 4
+      },
+      {
+        "key": "day",
+        "label": "日上",
+        "unit": "廿三",
+        "count": 23,
+        "from": "小吉",
+        "palace": "速喜",
+        "luck": "吉",
+        "index": 2
+      },
+      {
+        "key": "hour",
+        "label": "時上",
+        "unit": "未時",
+        "count": 8,
+        "from": "速喜",
+        "palace": "赤口",
+        "luck": "凶",
+        "index": 3
+      }
+    ],
+    "result": "赤口",
+    "luck": "凶",
+    "pattern": "吉凶互見",
+    "candidates": null,
+    "school_dependent": []
+  },
+  "warnings": [],
+  "missing": [],
+  "school": {
+    "name": "default",
+    "title": "課程預設",
+    "source": "課程編寫，綜合《子平真詮》《滴天髓》《紫微斗數全書》通論與多數排盤軟體的預設",
+    "summary": "課程預設：年柱以立春換年、晚子時換日、時辰用真太陽時、命宮生月以節、閏月上半歸本月下半歸次月、四化通行表、小六壬晚子時農曆日不換",
+    "settings": {
+      "bazi": {
+        "year_boundary": "lichun",
+        "month_stem_follows": "year_pillar",
+        "late_zi": "next_day",
+        "true_solar_time": "on",
+        "minggong_month": "jie",
+        "yangren_yin_stems": "chenwei",
+        "xusui_boundary": "lunar_new_year",
+        "chenggu_year": "lichun",
+        "strength_method": "score_v2"
+      },
+      "ziwei": {
+        "leap_month": "split",
+        "sihua_variant": "standard",
+        "hour_source": "true_solar",
+        "late_zi": "same_day",
+        "tianma_basis": "year_branch"
+      },
+      "xingming": {
+        "stroke_basis": "kangxi",
+        "numeral_strokes": "value",
+        "jiashu": "on"
+      },
+      "xiaoliuren": {
+        "late_zi": "same_day"
+      }
+    }
+  }
+};
+window.MOCK_DATA.reading_xiaoliuren = {
+  "system": "xiaoliuren",
+  "system_zh": "小六壬",
+  "subject": "小美・1990-06-15 14:30・台北",
+  "persona": "玄機",
+  "sections": [
+    {
+      "key": "overview",
+      "title": "總論",
+      "direction": "凶",
+      "direction_reason": "時上落赤口，六宮表中赤口為凶（規則：大安、速喜、小吉為吉；留連、赤口、空亡為凶）",
+      "text": "這一課以1990-06-15 14:30・台北起課，農曆五月廿三，時辰未時。月上小吉、日上速喜，時上落在赤口，赤口在六宮表屬凶（五行金、方位西、六神白虎；官事凶時：口舌是非，慎言慎行）。阻力較多，宜守不宜攻。這一段的方向來自：時上落赤口，六宮表中赤口為凶（規則：大安、速喜、小吉為吉；留連、赤口、空亡為凶）。",
+      "evidence": [
+        "xiaoliuren.moment",
+        "xiaoliuren.lunar",
+        "xiaoliuren.hour",
+        "xiaoliuren.step.hour",
+        "xiaoliuren.result"
+      ],
+      "cards": [
+        "liugong.chikou"
+      ]
+    },
+    {
+      "key": "personality",
+      "title": "三宮走勢",
+      "direction": "平",
+      "direction_reason": "月上小吉（吉）、日上速喜（吉）、時上赤口（凶）：吉凶互見（規則：三宮皆吉為吉、三宮皆凶為凶、吉凶互見為平）",
+      "text": "三宮走勢是小吉→速喜→赤口（吉凶互見）。課程的讀法是月上看起頭、日上看經過、時上看結果：起頭小吉（吉），經過速喜（吉），結果赤口（凶）。平穩中有起伏；判定規則：三宮皆吉為吉、三宮皆凶為凶、吉凶互見為平。各宮的意思見知識卡。",
+      "evidence": [
+        "xiaoliuren.path",
+        "xiaoliuren.step.month",
+        "xiaoliuren.step.day",
+        "xiaoliuren.step.hour"
+      ],
+      "cards": [
+        "liugong.xiaoji",
+        "liugong.suxi",
+        "liugong.chikou"
+      ]
+    },
+    {
+      "key": "career",
+      "title": "事業",
+      "direction": "凶",
+      "direction_reason": "問事業一樣看時上落宮：赤口（凶）；一課只落一宮，各類事情同一個吉凶，差別在知識卡的問事讀法",
+      "text": "問事業一樣看時上落宮：赤口（凶）。赤口的問事讀法：留意與同事、客戶之間的口舌，重要約定寫成文字。阻力較多，宜守不宜攻。小六壬一課只落一宮，事業、感情、財運同一個吉凶，差別在讀法。",
+      "evidence": [
+        "xiaoliuren.result",
+        "xiaoliuren.step.hour"
+      ],
+      "cards": [
+        "liugong.chikou"
+      ]
+    },
+    {
+      "key": "love",
+      "title": "感情",
+      "direction": "凶",
+      "direction_reason": "問感情一樣看時上落宮：赤口（凶）；一課只落一宮，各類事情同一個吉凶，差別在知識卡的問事讀法",
+      "text": "問感情一樣看時上落宮：赤口（凶）。赤口的問事讀法：容易因言語起摩擦，宜先冷靜再談。阻力較多，宜守不宜攻。小六壬一課只落一宮，事業、感情、財運同一個吉凶，差別在讀法。",
+      "evidence": [
+        "xiaoliuren.result",
+        "xiaoliuren.step.hour"
+      ],
+      "cards": [
+        "liugong.chikou"
+      ]
+    },
+    {
+      "key": "wealth",
+      "title": "財運",
+      "direction": "凶",
+      "direction_reason": "問財運一樣看時上落宮：赤口（凶）；一課只落一宮，各類事情同一個吉凶，差別在知識卡的問事讀法",
+      "text": "問財一樣看時上落宮：赤口（凶）。赤口的問事讀法：留意因錢起爭執，帳目講清楚。阻力較多，宜守不宜攻。小六壬一課只落一宮，事業、感情、財運同一個吉凶，差別在讀法。",
+      "evidence": [
+        "xiaoliuren.result",
+        "xiaoliuren.step.hour"
+      ],
+      "cards": [
+        "liugong.chikou"
+      ]
+    },
+    {
+      "key": "year",
+      "title": "時機宜忌",
+      "direction": "凶",
+      "direction_reason": "時上赤口（凶），宜忌：宜慎言，避開爭執；一課只管眼前這件事，不推流年",
+      "text": "時機與宜忌看時上赤口：宜慎言，避開爭執（依時上赤口的斷語「口舌是非，慎言慎行」整理）。阻力較多，宜守不宜攻。小六壬一課只管眼前這件事，不隨年份推算，所以這一段看的是宜忌，不是流年。",
+      "evidence": [
+        "xiaoliuren.advice",
+        "xiaoliuren.result"
+      ],
+      "cards": [
+        "liugong.chikou"
+      ]
+    }
+  ],
+  "disclaimer": "本報告由 AI 依據命盤事實與課程編寫的知識卡自動整理，內容屬於傳統命理的通論與傾向描述，僅供參考與自我探索之用。\n命理不能取代醫療、法律、財務等專業意見，相關問題請諮詢合格的專業人員。\n任何人生決定都應由你自己綜合實際情況後做出，本報告不構成任何形式的建議或承諾。\n若你正處於情緒低潮，請聯繫安心專線 1925 或生命線 1995。",
+  "checks": {
+    "passed": true,
+    "chart_check": {
+      "ok": true,
+      "issues": [],
+      "label": "盤面核對"
+    },
+    "citation_check": {
+      "ok": true,
+      "issues": [],
+      "label": "引用核對"
+    },
+    "boundary_check": {
+      "ok": true,
+      "issues": [],
+      "label": "越界檢查"
+    },
+    "summary": "3/3 通過（一致性另以 /api/consistency 檢查）"
+  },
+  "cost_usd": 0.0,
+  "backend": "mock",
+  "model": "",
+  "byok": false,
+  "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cache_read_tokens": 0
+  },
+  "warnings": []
+};

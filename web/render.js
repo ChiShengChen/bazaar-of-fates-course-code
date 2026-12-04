@@ -669,6 +669,48 @@ function renderXingming(chart, { bare = false } = {}) {
     how);
 }
 
+// ------------------------------------------------------------------ 小六壬（12-2 加映）
+const XL_LUCK_CLASS = { 吉: 'ji', 凶: 'xiong' };
+
+/** 小六壬盤面：六宮一排，標出月上、日上、時上各落哪一宮 → 三步怎麼數的 → 本課、三宮走勢、宜忌。bare：報告用，不帶標題列 */
+function renderXiaoliuren(chart, { bare = false } = {}) {
+  const p = chart.payload || {};
+  const fact = (id) => (chart.facts || []).find((f) => f.id === id) || {};
+  const steps = p.steps || [];
+  const marks = {};                                  // 宮名 → ['月', '日', '時']
+  for (const s of steps) (marks[s.palace] ??= []).push(String(s.label || '').slice(0, 1));
+  const palaces = el('div', { class: 'xl-palaces' }, (p.palaces || []).map((g) => el('div', {
+    class: `xl-palace ${XL_LUCK_CLASS[g.luck] || ''}${g.name === p.result ? ' result' : ''}${marks[g.name] ? ' landed' : ''}`,
+    title: `${g.name}：${g.omen}；${g.meaning}`,
+  },
+    el('span', { class: 'xl-name', text: g.name }),
+    el('span', { class: `xl-luck ${XL_LUCK_CLASS[g.luck] || ''}`, text: g.luck }),
+    el('small', { class: 'xl-attr', text: `${g.element}・${g.direction}・${g.god}` }),
+    el('span', { class: 'xl-marks' }, (marks[g.name] || []).map((m) => el('span', { class: 'xl-mark', text: m, title: `${m}上落在${g.name}` }))))));
+  const stepRow = (id) => {
+    const f = fact(id);
+    return f.id && el('li', {}, el('b', {}, f.label, schoolMark(chart, id)), el('span', { class: 'xl-val', text: f.value }), f.note && el('small', { text: f.note }));
+  };
+  const kv = (label, id, withNote = false) => { const f = fact(id); return f.id && el('div', {}, el('b', { text: label }, schoolMark(chart, id)), el('span', { text: f.value + (withNote && f.note ? `（${f.note}）` : ''), title: f.note || null })); };
+  const res = fact('xiaoliuren.result');
+  const how = el('details', { class: 'xm-how xl-how', open: bare },
+    el('summary', { text: '每一步怎麼數的' }),
+    el('ul', {}, ['xiaoliuren.hour', 'xiaoliuren.lunar', 'xiaoliuren.step.month', 'xiaoliuren.step.day', 'xiaoliuren.step.hour', 'xiaoliuren.result', 'xiaoliuren.path']
+      .map((id) => fact(id)).filter((f) => f.id && f.how).map((f) => el('li', {}, el('b', { text: f.label }), '：', f.how))));
+  return el('div', { class: 'card xiaoliuren' },
+    !bare && el('h3', {}, '小六壬', schoolTitle(chart.school)),
+    !bare && el('p', { class: 'subject', text: chart.subject }),
+    warningsBlock(chart.warnings),
+    palaces,
+    el('div', { class: 'kv' }, kv('起課時刻', 'xiaoliuren.moment'), kv('時辰', 'xiaoliuren.hour', true), kv('農曆月日', 'xiaoliuren.lunar', true)),
+    el('ol', { class: 'xl-steps' }, stepRow('xiaoliuren.step.month'), stepRow('xiaoliuren.step.day'), stepRow('xiaoliuren.step.hour')),
+    el('div', { class: `xl-result ${XL_LUCK_CLASS[p.luck] || ''}` },
+      el('b', {}, '本課', schoolMark(chart, 'xiaoliuren.result')), el('span', { class: 'xl-res', text: res.value || '—' }), res.note && el('small', { text: res.note })),
+    el('div', { class: 'kv' }, kv('三宮走勢', 'xiaoliuren.path'), kv('宜忌', 'xiaoliuren.advice'),
+      hasItems(p.candidates) && kv('十二時辰候選', 'xiaoliuren.candidates')),
+    how);
+}
+
 // ------------------------------------------------------------------ 解讀查核（解讀、報告共用）
 function renderChecks(checks) {
   if (!checks) return null;

@@ -334,3 +334,60 @@
       cusps: {1: 209.11, 2: 238.16, 3: 268.58, 10: 120.16, 11: 152.05, 12: 182.25}
       house: {sun: 8, moon: 5, venus: 7, mars: 6, jupiter: 9, saturn: 3, pluto: 1}
   note: 同一張盤換 Placidus：第 1 宮頭＝上升 209.11°、第 10 宮頭＝天頂 120.16°，中間宮頭依時間三等分。上升在天秤座 29°，所以天秤座幾乎都還在第十二宮，太陽從整宮制的第九宮變第八宮、木星從第十宮變第九宮——兩派事業段看的宮不一樣。
+
+# ---------------------------------------------------------------- 小六壬（12-2 加映）
+# 起課：大安起正月順數到農曆月（月上）→ 從月上起初一數到農曆日（日上）→ 從日上起子時數到時辰（時上＝本課）。
+# 主專案的測試沒有小六壬的驗證數值，以下期望值都是「教學推演」：逐步手算，並把同一組輸入丟進主專案
+# bazaar-of-fates 的 fortune/casting/xiaoliuren.py 對照，三宮一致（2026-12；主專案時辰用手錶時間，跨日那一例對照的是手錶時間派）。
+
+- id: xiaoliuren_1990
+  title: 小六壬：一般命例（1990-06-15 14:30 台北）
+  birth: {name: 小美, birth_date: "1990-06-15", birth_time: "14:30", gender: female, longitude: 121.5}
+  expect:
+    xiaoliuren: {lunar: 五月廿三, hour: 未, path: [小吉, 速喜, 赤口], result: 赤口}
+  note: 教學推演。農曆五月廿三未時（同 standard_1990）。月上：五月，(5−1)÷6 餘 4 → 小吉；日上：小吉往後 22 步，餘 4 → 速喜；時上：速喜起子時數到未（第 8 位），往後 7 步餘 1 → 赤口。
+
+- id: xiaoliuren_leap_month
+  title: 小六壬：閏月按本月數（2023-04-10 10:00，閏二月二十）
+  birth: {birth_date: "2023-04-10", birth_time: "10:00", gender: female, longitude: 121.5}
+  expect:
+    xiaoliuren: {lunar: 閏二月二十, hour: 巳, path: [留連, 速喜, 留連], result: 留連}
+  note: 教學推演。閏二月當二月起 → 月上留連。若把閏二月當三月，會得速喜→赤口→速喜，整課從凶變吉。同一天在紫微標準命例（leap_month_2023）依「下半月歸次月」算三月，兩套系統的閏月規則不同。
+
+- id: xiaoliuren_late_zi_same_day
+  title: 小六壬：晚子時農曆日不換（2000-01-07 23:30，課程預設）
+  birth: {birth_date: "2000-01-07", birth_time: "23:30", gender: male, longitude: 121.5}
+  expect:
+    xiaoliuren: {lunar: 十二月初一, hour: 子, path: [空亡, 空亡, 空亡], result: 空亡}
+  note: 教學推演。23 時起就是子時（第 1 位），農曆日照當天算初一。十二月 → 空亡，初一不動 → 空亡，子時不動 → 空亡，三宮皆凶。
+
+- id: xiaoliuren_late_zi_next_day
+  title: 小六壬：晚子時農曆日算隔日（同一刻，換派）
+  birth: {birth_date: "2000-01-07", birth_time: "23:30", gender: male, longitude: 121.5}
+  overrides: {xiaoliuren: {late_zi: next_day}}
+  expect:
+    xiaoliuren: {lunar: 十二月初二, hour: 子, path: [空亡, 大安, 大安], result: 大安}
+  note: 教學推演。換到「晚子時農曆日算隔日」派：日變初二，日上、時上都往後一宮 → 大安（吉）。同一刻兩派一凶一吉，所以做成流派開關，不是誰算錯。
+
+- id: xiaoliuren_true_solar_cross_midnight
+  title: 小六壬：真太陽時跨回前一天（2026-02-10 00:05 台北）
+  birth: {birth_date: "2026-02-10", birth_time: "00:05", gender: female, longitude: 121.5}
+  expect:
+    xiaoliuren: {lunar: 十二月廿二, hour: 子, path: [空亡, 速喜, 速喜], result: 速喜}
+  note: 教學推演。台北 2 月的真太陽時比手錶慢約 8 分，00:05 變成前一天 23:56，是 2/9 的晚子時；晚子時農曆日不換，照 2/9 算廿二。
+
+- id: xiaoliuren_clock_time_same_moment
+  title: 小六壬：同一刻用手錶時間（2026-02-10 00:05，手錶時間派）
+  birth: {birth_date: "2026-02-10", birth_time: "00:05", gender: female, longitude: 121.5}
+  school: clock-time
+  expect:
+    xiaoliuren: {lunar: 十二月廿三, hour: 子, path: [空亡, 赤口, 赤口], result: 赤口}
+  note: 教學推演，與主專案引擎輸出一致（主專案時辰用手錶時間）。不換算真太陽時就是 2/10 的早子時、廿三，與上一例差一天、差一宮。
+
+- id: xiaoliuren_no_birth_time
+  title: 小六壬：時辰不明（1990-06-15）
+  birth: {birth_date: "1990-06-15", gender: female}
+  expect:
+    xiaoliuren: {lunar: 五月廿三, hour: null, path: [小吉, 速喜], result: null,
+                 candidates: [速喜, 赤口, 小吉, 空亡, 大安, 留連, 速喜, 赤口, 小吉, 空亡, 大安, 留連]}
+  note: 教學推演。月上、日上照算；時上不猜，列十二時辰各落哪一宮（主專案以午時代入，課程改成列候選）。

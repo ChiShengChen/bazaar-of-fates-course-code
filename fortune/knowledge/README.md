@@ -54,6 +54,7 @@ source: 示範知識庫・課程編寫（綜合《子平真詮》《滴天髓》
 | 調候（擴充包） | `tiaohou.` | `tiaohou.huo` 冬月喜火、`shui` 夏月喜水、`buji` 春秋不急（對應事實 `bazi.tiaohou`） |
 | 月令格局（擴充包） | `geju.` | `geju.zhengguan` 正官格、`qisha` 七殺格、`zhengcai` 正財格、`piancai` 偏財格、`zhengyin` 正印格、`pianyin` 偏印格、`shishen` 食神格、`shangguan` 傷官格、`jianlu` 建祿格、`yangren` 羊刃格、`yuejie` 月劫格（對應事實 `bazi.pattern`） |
 | 紫微格局（擴充包） | `zwgeju.` | `zwgeju.` ＋ x-iztro 格局 key 去掉底線，例 `zwgeju.shapolang` 殺破狼、`lumajiaochi` 祿馬交馳；keywords 用 x-iztro 回傳的繁體格局名（對應事實 `ziwei.geju.<格局名>`，裝了 x-iztro 才有） |
+| 小六壬六宮（12-2 加映） | `liugong.` | `liugong.daan` 大安、`liulian` 留連、`suxi` 速喜、`chikou` 赤口、`xiaoji` 小吉、`kongwang` 空亡（`type: 六宮`、`system: xiaoliuren`；「常見組合」寫問事業／問感情／問財／宜忌的讀法，離線解讀會引用） |
 
 ## 程式怎麼用
 

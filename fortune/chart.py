@@ -26,7 +26,7 @@ class Fact(BaseModel):
 
 
 class ChartData(BaseModel):
-    system: Literal["bazi", "ziwei", "xingming", "meihua", "astrology"]
+    system: Literal["bazi", "ziwei", "xingming", "meihua", "astrology", "xiaoliuren"]
     system_zh: str
     subject: str
     birth: dict[str, Any]
@@ -614,3 +614,97 @@ def astrology_chart(birth: BirthInput, *, today: date | None = None, years_ahead
 
 _CHART_FN["astrology"] = astrology_chart
 _SWITCHES["astrology"] = [("astrology", "house_system")]
+
+
+# ---------------------------------------------------------------- 小六壬 → ChartData（12-2 加映）
+# 查表型：每一步（起課時刻、時辰、農曆月日、月上、日上、時上）都是一條有 id 的事實，note 寫出這一步怎麼數的。
+_HOW_XLR = {
+    "moment": "小六壬是占事的術數：用哪個時刻起課，就看那一刻。填生辰就是以生辰起課；問事請填問事當下的日期時間。",
+    "hour": "時辰：23–1 點子、1–3 點丑……21–23 點亥；子算第 1 位、亥算第 12 位。用真太陽時還是手錶時間，跟八字時柱同一個流派開關（bazi.true_solar_time），日光節約時間先扣回。",
+    "lunar": "公曆換農曆查農曆表（lunardate，與紫微同一個來源）。小六壬只用農曆月和日，年不入課；閏月按本月數（閏二月當二月）。",
+    "month": "月上：從大安起正月，順著六宮（大安、留連、速喜、赤口、小吉、空亡）數到農曆月；第七位又回到大安，所以只看 (月−1)÷6 的餘數。",
+    "day": "日上：從月上那一宮起初一，順數到農曆日；只看 (日−1)÷6 的餘數。",
+    "hour_step": "時上：從日上那一宮起子時，順數到時辰；只看 (時辰序−1)÷6 的餘數。時上那一宮就是這一課。",
+    "result": "查六宮表：大安、速喜、小吉為吉，留連、赤口、空亡為凶；五行、方位、六神、斷語在同一張表（fortune/xiaoliuren/engine.py 的 PALACES）。",
+    "path": "課程解讀規則（不是起課規則）：月上看起頭、日上看經過、時上看結果；三宮皆吉、三宮皆凶，或吉凶互見。",
+    "advice": "課程依六宮斷語整理的宜忌，一宮一條，查 PALACES 表的 advice 欄。",
+}
+
+
+def xiaoliuren_chart(birth: BirthInput, *, today: date | None = None, years_ahead: int = 2, school=None, _no_alt: bool = False) -> ChartData:
+    from fortune.school import resolve as _resolve_school
+    from fortune.xiaoliuren import engine as XL
+
+    school = school or _resolve_school()
+    c = XL.cast(birth, school=school)
+    lunar = c.lunar
+    facts: list[Fact] = []
+    when = birth.birth_date.isoformat() + (f" {birth.birth_time.strftime('%H:%M')}" if birth.birth_time else "（時辰不明）")
+    facts.append(Fact(id="xiaoliuren.moment", group="起課", label="起課時刻", value=when + (f"・{birth.place}" if birth.place else ""),
+                      note="以輸入的日期時間起課：填生辰就是以生辰起課，問事請填問事當下", how=_HOW_XLR["moment"]))
+    if c.hour_branch:
+        t = c.hour_time.strftime("%H:%M")
+        src = (f"真太陽時 {t}（手錶 {birth.birth_time.strftime('%H:%M')}，修正 {c.correction_min:+.1f} 分）" if c.hour_source == "真太陽時"
+               else f"手錶時間 {t}")
+        facts.append(Fact(id="xiaoliuren.hour", group="起課", label="時辰", value=f"{c.hour_branch}時（第 {c.hour_index} 位）",
+                          note=src + (f"；{c.late_zi}" if c.late_zi else ""), how=_HOW_XLR["hour"]))
+    else:
+        facts.append(Fact(id="xiaoliuren.hour", group="起課", label="時辰", value="資料不足（時辰不明）", how=_HOW_XLR["hour"]))
+    lnote = f"農曆{lunar['year_gz']}年（{lunar['year']}）{lunar['text']}"
+    if lunar["date"] != birth.birth_date.isoformat():
+        lnote += f"；依 {lunar['date']} 換算（{'晚子時算隔日' if c.late_zi and 'next_day' == school.xiaoliuren.late_zi else '真太陽時跨日'}）"
+    facts.append(Fact(id="xiaoliuren.lunar", group="起課", label="農曆月日", value=lunar["text"],
+                      note=lnote + (f"；{lunar['note']}" if lunar["note"] else ""), how=_HOW_XLR["lunar"]))
+    for s in c.steps:
+        start = XL.PALACES[s.start].name
+        if s.key == "month":
+            note = "大安起正月順數：" + "、".join(f"{XL.LUNAR_MONTHS[i]}月{XL.PALACES[i % 6].name}" for i in range(s.count))
+        elif s.key == "day":
+            k, r = divmod(s.count - 1, 6)
+            note = (f"從月上「{start}」起初一，初一就落在「{start}」" if s.count == 1 else
+                    f"從月上「{start}」起初一，順數到{s.unit}：往後 {s.count - 1} 步，{s.count - 1}÷6 餘 {r}，"
+                    + ("→".join(s.walk()) if r else f"繞{'一二三四五'[k - 1]}圈回到「{start}」"))
+        else:
+            note = f"從日上「{start}」起子時順數到{s.unit}（第 {s.count} 位）：" + "、".join(
+                f"{b}{XL.PALACES[(s.start + i) % 6].name}" for i, b in enumerate(XL.BRANCHES[:s.count]))
+        facts.append(Fact(id=f"xiaoliuren.step.{s.key}", group="起課", label=s.label, value=s.palace.name, note=note,
+                          how=_HOW_XLR["hour_step" if s.key == "hour" else s.key]))
+    if not c.hour_branch:
+        facts.append(Fact(id="xiaoliuren.step.hour", group="起課", label="時上", value="資料不足（時辰不明）",
+                          note="時辰不明不猜；十二個時辰各落哪一宮見「十二時辰候選」", how=_HOW_XLR["hour_step"]))
+    r = c.result
+    if r:
+        facts.append(Fact(id="xiaoliuren.result", group="課", label="本課（時上落宮）", value=f"{r.name}（{r.luck}）",
+                          note=f"五行{r.element}、方位{r.direction}、六神{r.god}；{r.omen}：{r.meaning}", how=_HOW_XLR["result"]))
+    else:
+        facts.append(Fact(id="xiaoliuren.result", group="課", label="本課（時上落宮）", value="資料不足（時辰不明）",
+                          note="時上不猜，沒有落宮就不判吉凶", how=_HOW_XLR["result"]))
+    pattern = XL.path_pattern(c.path) if r else "時上待定"
+    facts.append(Fact(id="xiaoliuren.path", group="課", label="三宮走勢", value="→".join(p.name for p in c.path) + ("" if r else "→？") + f"（{pattern}）",
+                      note="、".join(f"{s.label}{s.palace.name}（{s.palace.luck}）" for s in c.steps) + ("" if r else "、時上資料不足"),
+                      how=_HOW_XLR["path"]))
+    facts.append(Fact(id="xiaoliuren.advice", group="課", label="宜忌", value=r.advice if r else "資料不足（時辰不明）",
+                      note=f"依時上{r.name}的斷語「{r.meaning}」整理" if r else "", how=_HOW_XLR["advice"]))
+    if c.candidates:
+        facts.append(Fact(id="xiaoliuren.candidates", group="課", label="十二時辰候選", value="、".join(f"{x['branch']}{x['palace']}" for x in c.candidates),
+                          note=f"從日上「{c.steps[1].palace.name}」起子時，每六個時辰繞一圈；請對照實際時辰，不硬猜", how=_HOW_XLR["hour_step"]))
+
+    payload = {
+        "palaces": [{"name": p.name, "id": p.id, "element": p.element, "direction": p.direction, "luck": p.luck, "god": p.god,
+                     "omen": p.omen, "meaning": p.meaning, "advice": p.advice} for p in XL.PALACES],
+        "lunar": lunar,
+        "hour": ({"branch": c.hour_branch, "index": c.hour_index, "time": c.hour_time.strftime("%H:%M"), "source": c.hour_source,
+                  "correction_min": c.correction_min} if c.hour_branch else None),
+        "steps": [{"key": s.key, "label": s.label, "unit": s.unit, "count": s.count, "from": XL.PALACES[s.start].name,
+                   "palace": s.palace.name, "luck": s.palace.luck, "index": s.land} for s in c.steps],
+        "result": r.name if r else None, "luck": r.luck if r else None, "pattern": pattern if r else None,
+        "candidates": c.candidates or None,
+    }
+    info = _school_info(school, "xiaoliuren")
+    info["settings"]["xiaoliuren"] = school.xiaoliuren.model_dump()
+    return ChartData(system="xiaoliuren", system_zh="小六壬", subject=birth.label(), birth=birth.model_dump(mode="json"),
+                     cast_at=datetime.now(), facts=facts, payload=payload, warnings=c.warnings, missing=c.missing, school=info)
+
+
+_SWITCHES["xiaoliuren"] = [("xiaoliuren", "late_zi"), ("bazi", "true_solar_time")]
+_CHART_FN["xiaoliuren"] = xiaoliuren_chart

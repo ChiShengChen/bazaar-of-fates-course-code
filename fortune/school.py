@@ -64,6 +64,10 @@ class AstrologyRules(BaseModel):
     house_system: Literal["whole_sign", "placidus"] = "whole_sign"         # 宮制：整宮制（主專案預設、最古老）｜Placidus（現代西洋最常見）
 
 
+class XiaoliurenRules(BaseModel):
+    late_zi: Literal["same_day", "next_day"] = "same_day"                  # 晚子時（23 時後）的農曆日：不換｜換隔日（時辰都算子）；時辰真太陽時跟 bazi.true_solar_time
+
+
 class School(BaseModel):
     name: str = "default"
     title: str = "課程預設"
@@ -74,6 +78,7 @@ class School(BaseModel):
     xingming: XingmingRules = Field(default_factory=XingmingRules)
     meihua: MeihuaRules = Field(default_factory=MeihuaRules)
     astrology: AstrologyRules = Field(default_factory=AstrologyRules)
+    xiaoliuren: XiaoliurenRules = Field(default_factory=XiaoliurenRules)
 
     def summary(self, system: str | None = None) -> str:
         """給 AI 與畫面看的一行說明。姓名學的開關只在姓名學的盤上列出。"""
@@ -93,6 +98,8 @@ class School(BaseModel):
             parts.append(f"梅花時辰{'用真太陽時' if m.hour_source == 'true_solar' else '用手錶時間'}、晚子時農曆日{'不換' if m.late_zi == 'same_day' else '算隔日'}")
         if system == "astrology":
             parts.append(f"宮制用{'整宮制' if self.astrology.house_system == 'whole_sign' else 'Placidus'}")
+        if system == "xiaoliuren":
+            parts.append(f"小六壬晚子時農曆日{'算隔日' if self.xiaoliuren.late_zi == 'next_day' else '不換'}")
         return f"{self.title}：" + "、".join(parts)
 
     def as_dict(self) -> dict[str, Any]:
@@ -122,6 +129,9 @@ OPTION_LABELS: dict[str, dict[str, dict[str, str]]] = {
         "stroke_basis": {"kangxi": "康熙筆畫（部首還原：氵算水 4、艹算艸 6）", "modern": "現代筆畫（照字形數）"},
         "numeral_strokes": {"value": "一～十照數值算（四算 4、九算 9）", "shape": "一～十照字形算（四算 5、九算 2）"},
         "jiashu": {"on": "單姓天格、單名地格加假數 1", "off": "不加假數"},
+    },
+    "xiaoliuren": {
+        "late_zi": {"same_day": "晚子時農曆日不換（時辰算子）", "next_day": "晚子時農曆日算隔日（時辰算子）"},
     },
 }
 OPTION_LABELS["meihua"] = {
@@ -183,6 +193,9 @@ def resolve(name: str | None = None, overrides: dict[str, Any] | None = None) ->
     for k, v in (overrides.get("astrology") or {}).items():   # 西洋占星（12-6）
         if k in data["astrology"]:
             data["astrology"][k] = v
+    for k, v in (overrides.get("xiaoliuren") or {}).items():   # 小六壬（12-2 加映）
+        if k in data["xiaoliuren"]:
+            data["xiaoliuren"][k] = v
     data["name"] = f"{base.name}+custom"
     data["title"] = f"{base.title}（單次覆寫）"
     return School.model_validate(data)        # 不合法的選項值會在這裡丟 ValidationError

@@ -7,6 +7,7 @@
   /reading bazi|ziwei|xingming   六段解讀（含查核結果）
   /reading meihua                梅花易數（年月日時起卦；需要出生時辰）
   /reading astrology             西洋占星六段解讀；/birth 可加出生地（例：/birth 1990-06-15 14:30 女 台北），沒給就當台北
+  /reading xiaoliuren            小六壬六段解讀（以 /birth 的日期時間起課；12-2 加映）
   其他文字                        追問（走 /api/chat 同一套邏輯）
   /forget                        刪除自己的資料
 """
@@ -50,6 +51,7 @@ def _astro_place(b: BirthInput, text: str) -> BirthInput:
 def _astro_birth(b: BirthInput) -> BirthInput:
     """沒給出生地就當台北（和 _parse_birth 的經度 121.5 一致），上升與宮位才排得出來；台灣日光節約時間由 with_geo 帶入。"""
     return b if b.place else b.model_copy(update={"place": "台北", "longitude": None}).with_geo()
+_SYSTEMS += ("xiaoliuren",)        # 小六壬（12-2 加映）
 
 
 def _parse_birth(text: str) -> BirthInput:
@@ -129,6 +131,8 @@ def handle(uid: int, text: str) -> str:
         sun, moon = (next(x for x in ap["planets"] if x["key"] == k) for k in ("sun", "moon"))
         asc = f"上升{ap['angles']['asc']['sign']}座" if ap["angles"] else "上升需要出生時辰"
         out += f"\n占星：太陽{sun['sign']}座、月亮{moon['sign']}座、{asc}"
+        xl = cast("xiaoliuren", b)                 # 小六壬（12-2 加映）：三宮與本課
+        out += f"\n小六壬：{xl.fact('xiaoliuren.path').value}，本課{xl.fact('xiaoliuren.result').value}"
         return out
     if text.startswith("/reading") and system == "astrology":
         b = _astro_birth(b)                            # 12-6：沒給出生地就當台北

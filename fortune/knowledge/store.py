@@ -89,6 +89,9 @@ def select_cards(chart: ChartData, limit: int = 30) -> list[Card]:
         signs = [x["sign"] for x in p["planets"]] + ([p["angles"]["asc"]["sign"], p["angles"]["mc"]["sign"]] if p.get("angles") else [])
         text = " ".join([x["name"] for x in p["planets"]] + [s + "座" for s in signs] + [a["name"] for a in p["aspects"]])
         text += " 第一宮 第二宮 第七宮 第十宮" if p.get("angles") else ""
+    elif chart.system == "xiaoliuren":
+        # 小六壬：只挑三步實際落到的宮（月上、日上、時上），數的過程經過的宮不算
+        text = " ".join(f.value for f in chart.facts if f.id.startswith("xiaoliuren.step."))
     else:
         keys = ("ziwei.palace.命宮", "ziwei.palace.夫妻宮", "ziwei.palace.官祿宮", "ziwei.palace.財帛宮",
                 "ziwei.palace.遷移宮", "ziwei.palace.福德宮", "ziwei.daxian.current", "ziwei.body_palace", "ziwei.laiyin_palace")

@@ -874,3 +874,32 @@ input:focus, select:focus { outline: none; border-color: var(--gold); box-shadow
 .astro-aspects tr.harm td.name { color: var(--jade); }
 .astro-aspects tr.hard td.name { color: var(--cinnabar); }
 .astro-how ul { margin: 6px 0 0; padding-left: 18px; font-size: 0.82rem; color: var(--ink-soft); line-height: 1.6; }
+
+/* ------------------------------------------------------------------ 小六壬（12-2 加映） */
+.xl-palaces { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin: 8px 0 14px; }
+.xl-palace { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 4px 8px; border: 1px solid var(--line-soft); border-radius: var(--radius); text-align: center; cursor: help; }
+.xl-palace.landed { border-color: var(--line); }
+.xl-palace.result { border-color: var(--gold); background: var(--gold-soft); }
+.xl-palace.result.xiong { border-color: var(--cinnabar); background: var(--cinnabar-soft); }
+.xl-name { font-family: var(--serif); font-size: 1.35rem; color: var(--ink); letter-spacing: 0.05em; }
+.xl-luck { display: inline-block; padding: 0 6px; border: 1px solid; border-radius: 999px; font-size: 0.75rem; }
+.xl-luck.ji { color: var(--gold); border-color: var(--gold); }
+.xl-luck.xiong { color: var(--cinnabar); border-color: var(--cinnabar); }
+.xl-attr { color: var(--ink-mute); font-size: 0.72rem; }
+.xl-marks { display: flex; gap: 3px; min-height: 1.2rem; }
+.xl-mark { display: inline-block; min-width: 1.2rem; padding: 0 3px; border-radius: 4px; background: var(--gold); color: var(--bg); font-size: 0.72rem; line-height: 1.2rem; }
+.xl-steps { margin: 12px 0; padding-left: 1.4rem; }
+.xl-steps li { margin: 6px 0; }
+.xl-steps li b { display: inline-flex; gap: 4px; min-width: 3em; color: var(--ink-mute); font-weight: 400; font-size: 0.85rem; letter-spacing: 0.1em; }
+.xl-steps .xl-val { font-family: var(--serif); font-size: 1.1rem; color: var(--ink); margin: 0 8px 0 4px; }
+.xl-steps small { display: block; color: var(--ink-soft); font-size: 0.8rem; line-height: 1.5; }
+.xl-result { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 0 0 12px; padding: 10px 12px; border: 1px solid var(--gold); border-radius: var(--radius); }
+.xl-result.xiong { border-color: var(--cinnabar); }
+.xl-result b { color: var(--ink-mute); font-weight: 400; font-size: 0.85rem; letter-spacing: 0.1em; }
+.xl-result .xl-res { font-family: var(--serif); font-size: 1.4rem; color: var(--gold); }
+.xl-result.xiong .xl-res { color: var(--cinnabar); }
+.xl-result small { flex-basis: 100%; color: var(--ink-soft); font-size: 0.82rem; }
+@media (max-width: 560px) {
+  .xl-palaces { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .xl-name { font-size: 1.15rem; }
+}

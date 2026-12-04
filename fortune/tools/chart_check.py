@@ -121,6 +121,15 @@ def run_case(case: dict) -> dict:
                     diffs.append({"system": "astrology", "field": k, "want": want, "got": have})
             elif have != want:
                 diffs.append({"system": "astrology", "field": k, "want": want, "got": have})
+    if "xiaoliuren" in exp:                       # 小六壬（12-2 加映）：農曆月日、時辰、三宮、本課
+        from fortune.xiaoliuren import engine as XL
+        xc = XL.cast(birth, school=school)
+        got["xiaoliuren"] = {"lunar": xc.lunar["text"], "hour": xc.hour_branch, "path": [p.name for p in xc.path],
+                             "result": xc.result.name if xc.result else None, "candidates": [x["palace"] for x in xc.candidates] or None}
+        for k, want in exp["xiaoliuren"].items():
+            have = got["xiaoliuren"].get(k)
+            if have != want:
+                diffs.append({"system": "xiaoliuren", "field": k, "want": want, "got": have})
     return {"id": case["id"], "title": case.get("title", ""), "note": case.get("note", ""), "ok": not diffs, "diffs": diffs, "got": got}
 
 

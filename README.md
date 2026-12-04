@@ -82,6 +82,7 @@ python -m fortune name 陳美玲 1990-06-15 14:30 女      # 姓名學：筆畫�
 python -m fortune meihua 1990-06-15 14:30 女          # 梅花易數：年月日時起卦、本互變卦、體用生剋
 python -m fortune astro 1990-06-15 14:30 女 台北 小美   # 西洋占星本命盤：十顆行星、上升、天頂、宮位、相位
 python -m fortune reading astrology 1990-06-15 14:30 女 台北   # 西洋占星六段解讀＋查核
+python -m fortune xiaoliuren 1990-06-15 14:30 女       # 小六壬：月上、日上、時上，每一步都是一條事實（12-2）
 python -m fortune.tools.chart_check                    # 標準命例逐格驗收（4-2）
 python -m fortune.tools.reading_check --demo ziwei 1990-06-15 14:30 女   # 解讀查核（第 6 章）
 python -m fortune.tools.consistency bazi 1990-06-15 14:30 女            # 同盤問三次（6-5）
@@ -115,6 +116,15 @@ pip install -e ".[oracles]" && python -m fortune.tools.oracle_check --n 200   # 
 - 時區與日光節約照課程的 `birth`／`geo`：只填出生地就自動帶入經緯度與時區（1975 台北夏天是 UTC+9）；上升與宮位要時辰＋出生地，缺了就只排行星、明說資料不足
 - 流派開關 `astrology.house_system`：整宮制（預設，同主專案）／Placidus
 - 準確度：行星黃經對 JPL Horizons 差 ≤ 2″，上升、天頂、Placidus 宮頭對主專案（Swiss Ephemeris 驗過）差 < 0.01°；標準命例在 [tests/cases/standard_cases.yaml](tests/cases/standard_cases.yaml) 的 `astro_*`
+
+## 小六壬（12-2 加映）
+
+排盤分頁多一個「小六壬」：用出生資料的日期時間起課（問事就填問事當下），大安起正月順數到農曆月（月上），從月上起初一數到農曆日（日上），從日上起子時數到時辰（時上），時上那一宮就是這一課。解讀一樣六段、標依據、跑查核；占事不論性格、不推流年，所以第二段改成「三宮走勢」、第六段改成「時機宜忌」。
+
+- 每一步查得到：起課時刻、時辰、農曆月日、月上、日上、時上、本課、三宮走勢、宜忌各是一條 `xiaoliuren.*` 事實，`note` 寫出這一步怎麼數（例：「從日上「速喜」起子時順數到未時（第 8 位）：子速喜、丑赤口……未赤口」）
+- 流派開關：晚子時（23 時後）的農曆日換不換（`xiaoliuren.late_zi`，預設不換，同主專案）；時辰用真太陽時或手錶時間，跟八字同一個開關。閏月按本月數；時辰不明不猜，改列十二時辰各落哪一宮
+- 六宮表（五行、方位、六神、斷語、宜忌）在 [fortune/xiaoliuren/engine.py](fortune/xiaoliuren/engine.py) 頂端，知識卡 `liugong.*` 六張；標準命例在 [tests/cases/standard_cases.yaml](tests/cases/standard_cases.yaml) 尾段（閏月、晚子時兩派、真太陽時跨日、時辰不明）
+- 一頁式報告一定印小六壬的盤；小六壬的 AI 解讀要網址帶 `xiaoliuren=1`（在主頁的小六壬分頁按「一頁式報告」會自動帶），預設報告不多花一次 AI 費用
 
 ## 這個專案怎麼對應課程
 
@@ -161,6 +171,7 @@ fortune/
   xingming/     姓名學引擎（康熙筆畫表、五格、三才、81 數理）
   meihua/       梅花易數引擎（年月日時起卦、六十四卦表、互卦變卦、體用生剋）
   astrology/    西洋占星引擎（行星黃經、上升天頂、整宮制／Placidus、相位）
+  xiaoliuren/   小六壬引擎（六宮表；月上 → 日上 → 時上，12-2 加映）
   chart.py      統一命盤格式：facts（有 id 的事實）＋ payload（畫面用）
   knowledge/    知識卡（cards/*.md）與挑卡邏輯
   reading/      人設、六段方向規則、prompt、LLM 閘道、報告、四種查核
