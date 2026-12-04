@@ -696,7 +696,8 @@ function renderXiaoliuren(chart, { bare = false } = {}) {
   const how = el('details', { class: 'xm-how xl-how', open: bare },
     el('summary', { text: '每一步怎麼數的' }),
     el('ul', {}, ['xiaoliuren.hour', 'xiaoliuren.lunar', 'xiaoliuren.step.month', 'xiaoliuren.step.day', 'xiaoliuren.step.hour', 'xiaoliuren.result', 'xiaoliuren.path']
-      .map((id) => fact(id)).filter((f) => f.id && f.how).map((f) => el('li', {}, el('b', { text: f.label }), '：', f.how))));
+      .map((id) => fact(id)).filter((f) => f.id && f.how).map((f) => el('li', {}, el('b', { text: f.label }), '：',
+        f.how.startsWith(f.label + '：') ? f.how.slice(f.label.length + 1) : f.how))));   // how 開頭已寫標題的，不要印兩次
   return el('div', { class: 'card xiaoliuren' },
     !bare && el('h3', {}, '小六壬', schoolTitle(chart.school)),
     !bare && el('p', { class: 'subject', text: chart.subject }),
