@@ -2,7 +2,7 @@
 
 只用 httpx 做 long polling，不另裝套件。指令：
   /start                         說明
-  /birth 1990-06-15 14:30 女 陳美玲   設定生辰（時間、性別、姓名可省略；姓名給姓名學用）
+  /birth 1990-06-15 14:30 女 陳美玲 香港   設定生辰（時間、性別、姓名、出生地可省略；姓名給姓名學用，出生地沒給當台北）
   /chart                         看八字四柱＋紫微命宮（有姓名再加五格）
   /reading bazi|ziwei|xingming   六段解讀（含查核結果）
   其他文字                        追問（走 /api/chat 同一套邏輯）
@@ -20,6 +20,7 @@ from fortune.birth import BirthInput
 from fortune.chart import cast
 from fortune.chat.session import chat, delete_session, start_session
 from fortune.config import get_settings
+from fortune.geo import cities
 from fortune.reading.report import make_reading
 from fortune.xingming.engine import NameInputError, analyze
 from fortune.ziwei.engine import NeedsBirthTime
@@ -28,6 +29,7 @@ _users: dict[int, dict] = {}       # telegram user id → {"birth": ..., "sessio
 
 
 _SYSTEMS = ("bazi", "ziwei", "xingming")
+_PLACES = {n for c in cities() for n in (c["name"], *c["aliases"])}     # 城市表裡的名字，整個詞對上才算出生地
 
 
 def _parse_birth(text: str) -> BirthInput:
@@ -36,8 +38,10 @@ def _parse_birth(text: str) -> BirthInput:
     genders = ("男", "女", "male", "female")
     t = next((p for p in parts[1:] if ":" in p), None)
     g = next((p for p in parts[1:] if p in genders), None)
-    n = next((p for p in parts[1:] if p not in genders and any("一" <= ch <= "鿿" for ch in p)), None)
-    return BirthInput(birth_date=d, birth_time=t, gender=g, longitude=121.5, full_name=n)
+    place = next((p for p in parts[1:] if p in _PLACES), None)
+    n = next((p for p in parts[1:] if p not in genders and p != place and any("一" <= ch <= "鿿" for ch in p)), None)
+    # 經度、時區、當年的日光節約時間都照出生地查，跟網站同一張城市表（4-3）
+    return BirthInput(birth_date=d, birth_time=t, gender=g, place=place or "台北", full_name=n).with_geo()
 
 
 def handle(uid: int, text: str) -> str:
@@ -70,6 +74,8 @@ def handle(uid: int, text: str) -> str:
                 analyze(b.full_name or "")
             except NameInputError as e:
                 return f"{e}。請用 /birth 把姓名加在最後，例如：/birth 1990-06-15 14:30 女 陳美玲"
+        if system == "ziwei" and not b.has_time:
+            return "紫微需要出生時辰，請用 /birth 補上時間。"
     # 解讀與對話會花 AI 費用：跟網站一樣走每人每日次數、全站上限、預算（8-2）
     if text.startswith("/reading") or not text.startswith("/"):
         try:
@@ -103,8 +109,11 @@ def handle(uid: int, text: str) -> str:
         return f"{body}\n\n查核：{r.checks['summary']}\n{r.disclaimer}"
     out = chat(u["session_id"], text, b)
     u["session_id"] = out["session_id"]
-    if out.get("usage") and out.get("backend"):
-        limits.add_cost(0.0, kind="tg_chat", backend=out["backend"], model=out.get("model", ""),
+    if out.get("usage") and out.get("backend"):            # 追問照網站 /api/chat 的單價算進每日預算
+        from fortune.reading.providers import MODEL_PRICES, resolve
+        pin, pout = MODEL_PRICES.get(out.get("model", ""), resolve().price())
+        usd = round(out["usage"]["input_tokens"] * pin / 1e6 + out["usage"]["output_tokens"] * pout / 1e6, 6)
+        limits.add_cost(usd, kind="tg_chat", backend=out["backend"], model=out.get("model", ""),
                         input_tokens=out["usage"]["input_tokens"], output_tokens=out["usage"]["output_tokens"])
     tail = f"\n依據：{', '.join(out['evidence'])}" if out.get("evidence") else ""
     return out["reply"] + tail

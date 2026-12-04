@@ -32,6 +32,38 @@ def test_telegram_bot_respects_rate_limit(monkeypatch, fresh_limits):
     assert "已刪除" in tg.handle(42, "/forget")
 
 
+def test_telegram_birth_uses_place_table_like_the_website(fresh_limits):
+    """1975 夏天台北是 UTC+9（4-3）：bot 跟網站查同一張城市表，時柱才會一樣。"""
+    from fortune.bot import telegram as tg
+    tg._users.clear()
+    assert "UTC+9" in tg.handle(43, "/birth 1975-07-01 11:30 女")
+    assert tg.handle(43, "/chart").startswith("八字：乙卯 壬午 戊申 丁巳")
+    assert "香港" in tg.handle(44, "/birth 1990-06-15 14:30 女 陳美玲 香港")
+    assert tg._users[44]["birth"].full_name == "陳美玲"          # 城市名不會被當成姓名
+
+
+def test_telegram_ziwei_without_time_is_not_counted(monkeypatch, fresh_limits):
+    from fortune.bot import telegram as tg
+    tg._users.clear()
+    tg.handle(45, "/birth 1992-03-08 女")
+    assert "需要出生時辰" in tg.handle(45, "/reading ziwei")
+    assert fresh_limits._state["per_ip"].get("tg:45", 0) == 0     # 沒給解讀，就不扣次數
+
+
+def test_telegram_chat_cost_goes_into_daily_budget(monkeypatch, fresh_limits):
+    """追問照網站 /api/chat 的單價算進每日預算，不再記 0。"""
+    from fortune.bot import telegram as tg
+    from fortune.reading.providers import MODEL_PRICES
+    model = next(iter(MODEL_PRICES))
+    monkeypatch.setattr(tg, "chat", lambda sid, text, b: {
+        "session_id": sid, "reply": "好", "backend": "test", "model": model,
+        "usage": {"input_tokens": 1_000_000, "output_tokens": 0}})
+    tg._users.clear()
+    tg.handle(46, "/birth 1990-06-15 14:30 女")
+    tg.handle(46, "明年呢？")
+    assert fresh_limits._state["cost_usd"] == pytest.approx(MODEL_PRICES[model][0])
+
+
 def test_cost_log_written_and_summarised(fresh_limits):
     limits = fresh_limits
     limits.add_cost(0.0025, kind="reading", backend="deepseek", model="deepseek-flash", input_tokens=5000, output_tokens=800)
