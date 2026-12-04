@@ -79,6 +79,7 @@ LLM_BACKEND=mock .venv/bin/python -m fortune
 python -m fortune cast 1990-06-15 14:30 女            # 排盤
 python -m fortune reading bazi 1990-06-15 14:30 女    # 六段解讀＋查核
 python -m fortune name 陳美玲 1990-06-15 14:30 女      # 姓名學：筆畫、五格、三才、配八字喜用
+python -m fortune meihua 1990-06-15 14:30 女          # 梅花易數：年月日時起卦、本互變卦、體用生剋
 python -m fortune.tools.chart_check                    # 標準命例逐格驗收（4-2）
 python -m fortune.tools.reading_check --demo ziwei 1990-06-15 14:30 女   # 解讀查核（第 6 章）
 python -m fortune.tools.consistency bazi 1990-06-15 14:30 女            # 同盤問三次（6-5）
@@ -93,6 +94,16 @@ pip install -e ".[oracles]" && python -m fortune.tools.oracle_check --n 200   # 
 - 筆畫查得到：康熙筆畫＝部首原形筆畫＋其餘筆畫（氵算水 4、艹算艸 6、左阝算阜 8），資料來自 Unicode 官方 Unihan（`python -m fortune.tools.build_strokes` 產生 [fortune/xingming/strokes.tsv](fortune/xingming/strokes.tsv)），每個字都標出部首與 Unihan 編號
 - 流派開關：筆畫用康熙或現代、一～十照數值或字形、單姓單名加不加假數；81 數理的吉凶分類在 [fortune/xingming/engine.py](fortune/xingming/engine.py) 頂端，照自己的師承改
 - 標準命例在 [tests/cases/standard_cases.yaml](tests/cases/standard_cases.yaml) 尾段，`chart_check` 一起驗；複姓自動辨識，冠夫姓在姓與名之間加空白（`陳林 美玲`）
+
+## 梅花易數（年月日時起卦）
+
+排盤分頁多一個「梅花」：用出生的農曆年月日時起卦，畫出本卦、互卦、變卦，標出體卦與用卦，算體用五行生剋。每一步都是有 id 的事實（`meihua.*`），note 寫算式與取餘數，可以拿紙筆逐步驗算：
+
+- 起卦：上卦數＝年支數（子 1…亥 12）＋農曆月＋農曆日，除以 8 取餘數（餘 0 當 8）對先天數（乾 1 兌 2 離 3 震 4 巽 5 坎 6 艮 7 坤 8）；下卦數再加時辰數；動爻＝下卦數除以 6 取餘數（餘 0 當 6）。年數照農曆年（不是八字的立春年柱），閏月照本月
+- 互卦取二三四、三四五爻；變卦把動爻陰陽互換；動爻所在的卦是用卦、另一卦是體卦；生體、比和、體剋為吉，體生（洩）、剋體為凶
+- 六段解讀：總論＝本卦體用（兩票）＋互卦＋變卦；性格＝體卦；事業＝互卦；感情＝本卦體用；財運＝變卦；流年＝今年地支五行對體卦（課程延伸）。規則在 [fortune/reading/sections.py](fortune/reading/sections.py)
+- 沒有出生時辰不起卦（下卦與動爻都要加時辰數），跟紫微一樣先要時辰；流派開關：時辰用真太陽時或手錶時間、晚子時的農曆日換不換
+- 知識卡：八卦 8 張（`bagua.*`）、體用生剋 5 張（`tiyong.*`）、卦法 3 張（`guafa.*`）；標準命例在 `standard_cases.yaml` 的 `meihua_*`
 
 ## 這個專案怎麼對應課程
 
@@ -137,6 +148,7 @@ fortune/
   bazi/         八字引擎、合盤
   ziwei/        紫微引擎（含閏月規則、時辰候選）
   xingming/     姓名學引擎（康熙筆畫表、五格、三才、81 數理）
+  meihua/       梅花易數引擎（年月日時起卦、六十四卦表、互卦變卦、體用生剋）
   chart.py      統一命盤格式：facts（有 id 的事實）＋ payload（畫面用）
   knowledge/    知識卡（cards/*.md）與挑卡邏輯
   reading/      人設、六段方向規則、prompt、LLM 閘道、報告、四種查核

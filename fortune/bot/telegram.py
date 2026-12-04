@@ -5,6 +5,7 @@
   /birth 1990-06-15 14:30 女 陳美玲 香港   設定生辰（時間、性別、姓名、出生地可省略；姓名給姓名學用，出生地沒給當台北）
   /chart                         看八字四柱＋紫微命宮（有姓名再加五格）
   /reading bazi|ziwei|xingming   六段解讀（含查核結果）
+  /reading meihua                梅花易數（年月日時起卦；需要出生時辰）
   其他文字                        追問（走 /api/chat 同一套邏輯）
   /forget                        刪除自己的資料
 """
@@ -30,6 +31,7 @@ _users: dict[int, dict] = {}       # telegram user id → {"birth": ..., "sessio
 
 _SYSTEMS = ("bazi", "ziwei", "xingming")
 _PLACES = {n for c in cities() for n in (c["name"], *c["aliases"])}     # 城市表裡的名字，整個詞對上才算出生地
+_SYSTEMS += ("meihua",)
 
 
 def _parse_birth(text: str) -> BirthInput:
@@ -68,7 +70,7 @@ def handle(uid: int, text: str) -> str:
     system = (text.split()[1:2] or ["bazi"])[0] if text.startswith("/reading") else ""
     if text.startswith("/reading"):                # 扣次數之前先擋掉打錯的系統與缺姓名
         if system not in _SYSTEMS:
-            return "用法：/reading bazi、/reading ziwei 或 /reading xingming"
+            return "用法：/reading bazi、/reading ziwei、/reading xingming 或 /reading meihua"
         if system == "xingming":
             try:
                 analyze(b.full_name or "")
@@ -76,6 +78,8 @@ def handle(uid: int, text: str) -> str:
                 return f"{e}。請用 /birth 把姓名加在最後，例如：/birth 1990-06-15 14:30 女 陳美玲"
         if system == "ziwei" and not b.has_time:
             return "紫微需要出生時辰，請用 /birth 補上時間。"
+        if system == "meihua" and not b.has_time:
+            return "梅花易數需要出生時辰（下卦與動爻都要加時辰數）。請用 /birth 補上時間，例如：/birth 1990-06-15 14:30 女"
     # 解讀與對話會花 AI 費用：跟網站一樣走每人每日次數、全站上限、預算（8-2）
     if text.startswith("/reading") or not text.startswith("/"):
         try:
@@ -96,6 +100,12 @@ def handle(uid: int, text: str) -> str:
                 out += f"\n姓名：{xm['surname']}{xm['given']}，" + "、".join(f"{g['name']}{g['number']}" for g in xm["grids"]) + f"，三才{xm['sancai']}"
             except NameInputError as e:
                 out += f"\n姓名學：{e}"
+        if b.has_time:
+            mh = cast("meihua", b).payload
+            out += (f"\n梅花：本卦{mh['ben']['name']}、互卦{mh['hu']['name']}、變卦{mh['bian']['name']}，"
+                    f"動爻第{mh['moving']}爻，體{mh['ti']}用{mh['yong']}・{mh['relations']['ben']['label']}")
+        else:
+            out += "\n梅花：需要出生時辰"
         return out
     if text.startswith("/reading"):
         try:

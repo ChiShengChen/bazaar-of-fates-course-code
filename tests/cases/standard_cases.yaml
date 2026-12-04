@@ -165,3 +165,81 @@
   expect:
     xingming: {strokes: [16, 9, 10], tian: 16, ren: 25, di: 19, wai: 10, zong: 35, sancai: 土土水}
   note: 不加假數時單姓天格就是姓的筆畫；外格＝天格＋地格－人格＝10。與第一例對照。
+
+# ---------------------------------------------------------------- 梅花易數（年月日時起卦）
+# 上卦數＝年支數＋農曆月＋農曆日，除以 8 取餘（餘 0 當 8）；下卦數再加時辰數，同樣除以 8；動爻＝下卦數除以 6 取餘（餘 0 當 6）。
+# 年支數、時辰數：子 1…亥 12；先天數：乾 1 兌 2 離 3 震 4 巽 5 坎 6 艮 7 坤 8。互卦取二三四、三四五爻；變卦把動爻陰陽互換。
+# 第一例搬自主專案 tests/test_smoke.py::test_iching_traditional_time_casting（已驗證）；其餘為教學推演，逐步算式寫在 note。
+
+- id: meihua_standard_1990
+  title: 梅花：一般命例（1990-06-15 14:30 女 台北，小美）
+  birth: {name: 小美, birth_date: "1990-06-15", birth_time: "14:30", gender: female, longitude: 121.5}
+  expect:
+    meihua: {lunar: 庚午年五月廿三 未時, upper_sum: 35, lower_sum: 43, upper: 離, lower: 離, moving: 1,
+             ben: 離為火, hu: 澤風大過, bian: 火山旅, ti: 離, yong: 離, relation: 比和}
+  note: 搬自主專案 tests/test_smoke.py（已驗證）。年支午 7＋五月 5＋廿三 23＝35，35÷8 餘 3 → 離；＋未時 8＝43，43÷8 餘 3 → 離；43÷6 餘 1 → 初爻。動在下卦，下離為用、上離為體，同屬火比和。二三四爻陰陽陽（巽）、三四五爻陽陽陰（兌）→ 互卦澤風大過；初爻陽變陰，下離變艮 → 變卦火山旅。
+
+- id: meihua_late_zi_same_day
+  title: 梅花：晚子時＋動爻餘 0（2000-01-07 23:30 男）
+  birth: {birth_date: "2000-01-07", birth_time: "23:30", gender: male, longitude: 121.5}
+  expect:
+    meihua: {lunar: 己卯年十二月初一 子時, upper_sum: 17, lower_sum: 18, upper: 乾, lower: 兌, moving: 6,
+             ben: 天澤履, hu: 風火家人, bian: 兌為澤, ti: 兌, yong: 乾, relation: 比和}
+  note: 教學推演。2000-01-07 是農曆己卯年十二月初一（年支卯 4，不是 2000 年的辰）。23:30 是子時，時辰數 1；課程預設晚子時農曆日不換 → 4＋12＋1＝17，17÷8 餘 1 → 乾；17＋1＝18，18÷8 餘 2 → 兌；18÷6 餘 0 → 當 6，上爻動，上乾為用、下兌為體（同屬金比和）。六爻由下而上陽陽陰陽陽陽：二三四爻陽陰陽（離）、三四五爻陰陽陽（巽）→ 互卦風火家人；上爻陽變陰，上乾變兌 → 變卦兌為澤。
+
+- id: meihua_late_zi_next_day
+  title: 梅花：晚子時算隔日派（同上，換一派）
+  birth: {birth_date: "2000-01-07", birth_time: "23:30", gender: male, longitude: 121.5}
+  overrides: {meihua: {late_zi: next_day}}
+  expect:
+    meihua: {lunar: 己卯年十二月初二 子時, upper_sum: 18, lower_sum: 19, upper: 兌, lower: 離, moving: 1,
+             ben: 澤火革, hu: 天風姤, bian: 澤山咸, ti: 兌, yong: 離, relation: 用剋體}
+  note: 教學推演。晚子時算隔日 → 日數 2：4＋12＋2＝18，18÷8 餘 2 → 兌；＋子時 1＝19，19÷8 餘 3 → 離；19÷6 餘 1 → 初爻。下離火為用、上兌金為體，火剋金 → 用剋體。與上一例只差一天，本卦就從天澤履變成澤火革、體用從比和變成用剋體。
+
+- id: meihua_leap_month
+  title: 梅花：閏月＋下卦餘 0（2023-04-10 10:00 女）
+  birth: {birth_date: "2023-04-10", birth_time: "10:00", gender: female, longitude: 121.5}
+  expect:
+    meihua: {lunar: 癸卯年閏二月二十 巳時, upper_sum: 26, lower_sum: 32, upper: 兌, lower: 坤, moving: 2,
+             ben: 澤地萃, hu: 風山漸, bian: 澤水困, ti: 兌, yong: 坤, relation: 用生體}
+  note: 教學推演。農曆癸卯年閏二月二十，梅花的月數照本月算 2（不像紫微的閏月分上下半月）：卯 4＋2＋20＝26，26÷8 餘 2 → 兌；＋巳時 6＝32，32÷8 餘 0 → 當 8 → 坤；32÷6 餘 2 → 二爻。下坤土為用生上兌金 → 用生體。二三四爻陰陰陽（艮）、三四五爻陰陽陽（巽）→ 互卦風山漸；二爻陰變陽，下坤變坎 → 變卦澤水困。
+
+- id: meihua_true_solar_hour
+  title: 梅花：真太陽時改變時辰（2020-11-03 14:55 男 台北）
+  birth: {birth_date: "2020-11-03", birth_time: "14:55", gender: male, longitude: 121.5}
+  expect:
+    meihua: {lunar: 庚子年九月十八 申時, upper_sum: 28, lower_sum: 37, upper: 震, lower: 巽, moving: 1,
+             ben: 雷風恆, hu: 澤天夬, bian: 雷天大壯, ti: 震, yong: 巽, relation: 比和}
+  note: 教學推演。真太陽時 15:17 → 申時 9：子 1＋九月 9＋十八 18＝28，28÷8 餘 4 → 震；＋9＝37，37÷8 餘 5 → 巽；37÷6 餘 1 → 初爻。震、巽同屬木比和。與下一例（手錶時間）對照：差一個時辰，整卦都不同。
+
+- id: meihua_clock_hour
+  title: 梅花：手錶時間派（2020-11-03 14:55 男）——順便鎖住噬嗑與豐
+  birth: {birth_date: "2020-11-03", birth_time: "14:55", gender: male, longitude: 121.5}
+  school: clock-time
+  expect:
+    meihua: {lunar: 庚子年九月十八 未時, upper_sum: 28, lower_sum: 36, upper: 震, lower: 震, moving: 6,
+             ben: 震為雷, hu: 水山蹇, bian: 火雷噬嗑, ti: 震, yong: 震, relation: 比和}
+  note: 教學推演。手錶 14:55 → 未時 8：28＋8＝36，36÷8 餘 4 → 震；36÷6 餘 0 → 當 6，上爻動。上爻陰變陽，上震變離、下震不動 → 上離下震＝火雷噬嗑。主專案的六十四卦表把火雷噬嗑（21）與雷火豐（55）對調，這一例會錯成雷火豐。
+
+- id: meihua_lunar_year_not_lichun
+  title: 梅花：立春後、春節前，年數照農曆年（2024-02-08 10:00 男）
+  birth: {birth_date: "2024-02-08", birth_time: "10:00", gender: male, longitude: 121.5}
+  expect:
+    meihua: {lunar: 癸卯年十二月廿九 巳時, upper_sum: 45, lower_sum: 51, upper: 巽, lower: 離, moving: 3,
+             ben: 風火家人, hu: 火水未濟, bian: 風雷益, ti: 巽, yong: 離, relation: 體生用}
+  note: 教學推演。八字年柱過了立春是甲辰，但梅花的年數照農曆年：還沒過春節，仍是癸卯 → 卯 4。4＋12＋29＝45，45÷8 餘 5 → 巽；真太陽時 09:51 仍是巳時 6 → 51，51÷8 餘 3 → 離；51÷6 餘 3 → 三爻。下離火為用，上巽木為體，木生火 → 體生用。若誤用八字年支辰 5，上卦數 46 → 坎，整卦都錯。
+
+- id: meihua_early_zi
+  title: 梅花：早子時（1984-02-05 00:30 男）
+  birth: {birth_date: "1984-02-05", birth_time: "00:30", gender: male, longitude: 121.5}
+  expect:
+    meihua: {lunar: 甲子年正月初四 子時, upper_sum: 6, lower_sum: 7, upper: 坎, lower: 艮, moving: 1,
+             ben: 水山蹇, hu: 火水未濟, bian: 水火既濟, ti: 坎, yong: 艮, relation: 用剋體}
+  note: 教學推演。00:30 是子時（早子時，日子照當天，不涉晚子時流派）：甲子年（子 1）正月初四 → 1＋1＋4＝6 → 坎；＋子時 1＝7 → 艮；7÷6 餘 1 → 初爻。下艮土為用剋上坎水 → 用剋體。
+
+- id: meihua_no_birth_time
+  title: 梅花：時辰不明（1990-06-15 女）
+  birth: {birth_date: "1990-06-15", gender: female}
+  expect:
+    meihua: needs_birth_time
+  note: 下卦數與動爻都要加時辰數，沒有時辰不硬猜。主專案以午時代替；課程版跟紫微一樣先要時辰。

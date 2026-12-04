@@ -31,6 +31,7 @@ const SWITCH_LABELS = {
   ziwei: { leap_month: '閏月', sihua_variant: '四化', hour_source: '時支', late_zi: '晚子時', tianma_basis: '天馬' },
   xingming: { stroke_basis: '筆畫', numeral_strokes: '數字字', jiashu: '假數' },
 };
+SWITCH_LABELS.meihua = { hour_source: '時辰', late_zi: '晚子時' };
 const SCHOOL_STORE_KEY = 'bof.school';
 const LLM_STORE_KEY = 'bof.llm';
 // 思考深度的中文（清單本身來自 /api/llm/backends 的 thinking）
@@ -162,6 +163,7 @@ function explainError(err) {
   if (err.status === 429) return '今日次數已達上限，明天再來吧。';
   if (err.status === 503) return '命理師暫時休息中，請稍後再試。';
   if (err.status === 400 && err.code === 'refused') return err.data.reply || err.message;
+  if (err.status === 422 && err.code === 'needs_birth_time' && err.data && err.data.system === 'meihua') return err.message || '梅花易數需要出生時辰。';
   if (err.status === 422 && err.code === 'needs_birth_time') return '紫微斗數需要出生時辰。';
   if (err.status === 422 && (err.code === 'needs_full_name' || err.code === 'bad_name')) { $('#birth-panel').open = true; return err.code === 'needs_full_name' ? '姓名學需要完整姓名，請在出生資料填「姓名」。' : err.message; }
   if (err.status === 400 && err.code === 'bad_school') { const p = $('#school-panel'); if (p) p.open = true; return err.message || '流派設定有誤。'; }
@@ -210,8 +212,13 @@ async function mockRequest(path, body) {
   if (path === API.castAll) {
     const hasTime = birthHasTime(body.birth);
     return { bazi: withSchool(M.bazi), ziwei: hasTime ? withSchool(M.ziwei) : null, ziwei_candidates: hasTime ? null : M.ziwei_candidates,
-      xingming: hasName ? withSchool(M.xingming) : null, xingming_error: null };
+      xingming: hasName ? withSchool(M.xingming) : null, xingming_error: null,
+      meihua: hasTime && M.meihua ? withSchool(M.meihua) : null, meihua_error: hasTime ? null : '梅花易數需要出生時辰：下卦與動爻都要加上時辰數，沒有時辰不硬猜' };
   }
+  // 梅花易數：有時辰才有盤（mock 只有一份：小美）
+  const meihuaGuard = () => { if (body.system === 'meihua' && !birthHasTime(body.birth)) throw new ApiError(422, { error: 'needs_birth_time', system: 'meihua', message: '梅花易數需要出生時辰：下卦與動爻都要加上時辰數，沒有時辰不硬猜' }); };
+  if (path === API.cast && body.system === 'meihua') { meihuaGuard(); return withSchool(M.meihua); }
+  if (path === API.reading && body.system === 'meihua') { meihuaGuard(); return withByok(M.reading_meihua); }
   if (path === API.cast) {
     if (body.system === 'ziwei' && !birthHasTime(body.birth)) throw new ApiError(422, { error: 'needs_birth_time', message: '紫微斗數需要出生時辰', candidates: M.ziwei_candidates });
     needsName();
@@ -540,6 +547,7 @@ function renderSchoolSwitches() {
   const schema = schoolSchema();
   const base = schoolBase(state.school.name);
   const titles = { bazi: '八字', ziwei: '紫微', xingming: '姓名學' };
+  titles.meihua = '梅花易數';
   for (const sys of Object.keys(schema)) {
     const fields = Object.entries(schema[sys] || {}).filter(([, sw]) => sw && sw.options && typeof sw.options === 'object');
     if (!fields.length) continue;
@@ -900,6 +908,13 @@ function renderChartArea() {
   const area = clear($('#chart-area'));
   const sys = state.chartSystem;
   const chart = state.charts[sys];
+  if (sys === 'meihua') {                       // 梅花易數：有時辰才有盤；沒有就說明原因
+    area.append(chart ? renderMeihua(chart) : el('p', { class: 'empty', text: state.charts.bazi
+      ? `梅花易數排不出來：${state.meihuaError || '需要出生時辰'}。在出生資料填「出生時間」，再按「排盤」。` : '填好出生資料後按「排盤」。' }));
+    $('#export-png').disabled = !chart;
+    $('#print-chart').disabled = !chart;
+    return;
+  }
   if (chart) area.append(sys === 'bazi' ? renderBazi(chart, { order: state.pillarOrder, onOrder: setPillarOrder }) : { ziwei: renderZiwei, xingming: renderXingming }[sys](chart));
   else if (sys === 'ziwei' && state.candidates) area.append(renderCandidates(state.candidates));
   else if (sys === 'xingming' && state.charts.bazi) area.append(el('p', { class: 'empty', text: state.xingmingError ? `姓名學排不出來：${state.xingmingError}` : '在出生資料填「姓名」，再按「排盤」就會排姓名學。' }));
@@ -919,10 +934,13 @@ async function castAll(birth) {
     state.charts.ziwei = data.ziwei || null;
     state.charts.xingming = data.xingming || null;
     state.xingmingError = data.xingming_error || null;
+    state.charts.meihua = data.meihua || null;    // 梅花易數：沒時辰時是 null，原因在 meihua_error
+    state.meihuaError = data.meihua_error || null;
     state.candidates = data.ziwei ? null : (data.ziwei_candidates || null);
     state.chat.sessionId = null;                  // 換了出生資料，對話要重新開 session
     $('#birth-brief').textContent = describeBirth(birth);
     learnSchool(state.charts.bazi); learnSchool(state.charts.ziwei); learnSchool(state.charts.xingming);   // 回填這個流派的真實開關值
+    learnSchool(state.charts.meihua);
     const stale = $('#school-stale'); if (stale) stale.hidden = true;
     if (!data.ziwei && state.candidates) {
       state.chartSystem = 'ziwei';

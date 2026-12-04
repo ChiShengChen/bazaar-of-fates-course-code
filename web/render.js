@@ -683,3 +683,58 @@ function renderChecks(checks) {
       el('code', { text: i.check }), i.section ? `　段落「${i.section}」` : '', i.sentence ? `　句子：「${i.sentence}」` : '', i.rule ? `　規則：${i.rule}` : '',
       (!i.section && !i.sentence && !i.rule) ? '　' + JSON.stringify(i) : ''))));
 }
+
+// ------------------------------------------------------------------ 梅花易數
+const MH_YAO = ['初', '二', '三', '四', '五', '上'];
+
+/** 一個卦的六爻（上爻畫在最上面）。moving：本卦的動爻 1–6；roles：{upper:'體', lower:'用'}，標在上下卦旁 */
+function mhHexagram(g, { moving = 0, roles = null, title = '' } = {}) {
+  const lines = (g && Array.isArray(g.lines)) ? g.lines : [];
+  const rows = [];
+  for (let i = 5; i >= 0; i -= 1) {
+    const yang = lines[i] === 1;
+    const mv = moving === i + 1;
+    rows.push(el('div', { class: `mh-line ${yang ? 'yang' : 'yin'}${mv ? ' moving' : ''}`, title: `${MH_YAO[i]}爻・${yang ? '陽' : '陰'}${mv ? '・動爻' : ''}` },
+      yang ? el('span', { class: 'seg' }) : [el('span', { class: 'seg' }), el('span', { class: 'seg' })],
+      mv && el('span', { class: 'mh-dot', text: '動' })));
+  }
+  const tri = (pos) => el('div', { class: 'mh-tri' }, rows.slice(pos === 'upper' ? 0 : 3, pos === 'upper' ? 3 : 6),
+    roles && roles[pos] && el('span', { class: `mh-role ${roles[pos] === '體' ? 'ti' : 'yong'}`, text: roles[pos] }));
+  return el('div', { class: 'mh-gua' },
+    el('b', { class: 'mh-gua-title', text: title }),
+    el('div', { class: 'mh-lines' }, tri('upper'), tri('lower')),
+    el('span', { class: 'mh-gua-name', text: g ? g.name : '—' }),
+    el('small', { class: 'mh-gua-sub', text: g ? `上${g.upper}下${g.lower}・第 ${g.num} 卦` : '' }));
+}
+
+/** 梅花易數盤面：起卦算式（可逐步驗算）→ 本卦／互卦／變卦 → 體用生剋 → 每一步怎麼算的。bare：報告用，不帶標題列 */
+function renderMeihua(chart, { bare = false } = {}) {
+  const p = chart.payload || {};
+  const fact = (id) => (chart.facts || []).find((f) => f.id === id) || {};
+  const val = (id) => fact(id).value || '—';
+  const roles = p.yong_pos === '上卦' ? { upper: '用', lower: '體' } : { upper: '體', lower: '用' };
+  const step = (label, ids, ...parts) => el('li', {}, el('b', { text: label }, schoolMark(chart, ids)), '：', ...parts);
+  const steps = el('ol', { class: 'mh-steps' },
+    step('起卦時間', 'meihua.lunar', val('meihua.lunar'), el('small', { class: 'mh-note', text: fact('meihua.lunar').note || '' })),
+    step('上卦', ['meihua.sum.upper', 'meihua.upper'], fact('meihua.sum.upper').note || '', '；', fact('meihua.upper').note || '', ' → ', el('b', { class: 'mh-val', text: val('meihua.upper') })),
+    step('下卦', ['meihua.sum.lower', 'meihua.lower'], fact('meihua.sum.lower').note || '', '；', fact('meihua.lower').note || '', ' → ', el('b', { class: 'mh-val', text: val('meihua.lower') })),
+    step('動爻', 'meihua.moving', fact('meihua.moving').note || '', ' → ', el('b', { class: 'mh-val', text: val('meihua.moving') })));
+  const guas = el('div', { class: 'mh-guas' },
+    mhHexagram(p.ben, { moving: p.moving, roles, title: '本卦' }),
+    mhHexagram(p.hu, { title: '互卦・過程' }),
+    mhHexagram(p.bian, { title: '變卦・結局' }));
+  const kv = (id) => el('div', {}, el('b', { text: fact(id).label || id }, schoolMark(chart, id)),
+    el('span', { text: val(id) }), fact(id).note && el('small', { class: 'mh-note', text: fact(id).note }));
+  const seen = new Set();
+  const how = el('details', { class: 'mh-how', open: bare },
+    el('summary', { text: '每一步怎麼算的' }),
+    el('ul', {}, (chart.facts || []).filter((f) => f.how && !seen.has(f.how) && seen.add(f.how)).map((f) => el('li', {}, el('b', { text: f.label }), '：', f.how))));
+  return el('div', { class: 'card meihua' },
+    !bare && el('h3', {}, '梅花易數', schoolTitle(chart.school)),
+    !bare && el('p', { class: 'subject', text: chart.subject }),
+    warningsBlock(chart.warnings),
+    steps,
+    guas,
+    el('div', { class: 'kv mh-kv' }, ['meihua.ti', 'meihua.yong', 'meihua.tiyong', 'meihua.tiyong.hu', 'meihua.tiyong.bian', 'meihua.liunian'].map(kv)),
+    how);
+}

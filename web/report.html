@@ -150,7 +150,13 @@
           return info ? { ...chart, school: info } : chart;
         };
         const hasName = Boolean(body.birth && body.birth.full_name && M.xingming);
-        if (path === API.castAll) return { bazi: withSchool(M.bazi), ziwei: hasTime ? withSchool(M.ziwei) : null, ziwei_candidates: hasTime ? null : M.ziwei_candidates, xingming: hasName ? withSchool(M.xingming) : null, xingming_error: null };
+        if (path === API.castAll) return { bazi: withSchool(M.bazi), ziwei: hasTime ? withSchool(M.ziwei) : null, ziwei_candidates: hasTime ? null : M.ziwei_candidates, xingming: hasName ? withSchool(M.xingming) : null, xingming_error: null,
+          meihua: hasTime && M.meihua ? withSchool(M.meihua) : null, meihua_error: hasTime ? null : '梅花易數需要出生時辰：下卦與動爻都要加上時辰數，沒有時辰不硬猜' };
+        if (path === API.reading && body.system === 'meihua') {
+          if (!hasTime) throw new ApiError(422, { error: 'needs_birth_time', system: 'meihua', message: '梅花易數需要出生時辰' });
+          const r = M.reading_meihua;
+          return body.llm ? { ...r, byok: true, backend: body.llm.backend, model: body.llm.model || r.model } : r;
+        }
         if (path === API.reading) {
           if (body.system === 'ziwei' && !hasTime) throw new ApiError(422, { error: 'needs_birth_time', message: '紫微斗數需要出生時辰' });
           if (body.system === 'xingming' && !hasName) throw new ApiError(422, { error: 'needs_full_name', message: '姓名學需要完整姓名' });
@@ -164,6 +170,7 @@
         if (e.status === 429) return '今日次數已達上限，明天再來吧。';
         if (e.status === 503) return '命理師暫時休息中，請稍後再試。';
         if (e.status === 400 && e.code === 'refused') return e.data.reply || e.message;
+        if (e.status === 422 && e.code === 'needs_birth_time' && e.data && e.data.system === 'meihua') return e.message || '梅花易數需要出生時辰。';
         if (e.status === 422 && e.code === 'needs_birth_time') return '紫微斗數需要出生時辰。';
         if (e.status === 422 && e.code === 'needs_full_name') return '姓名學需要完整姓名。';
         return e.message;
@@ -239,6 +246,12 @@
         return [h2('姓名學', chart.subject), renderXingming(chart, { bare: true })];
       }
 
+      /** 梅花易數：有時辰才有盤；沒有就印原因 */
+      function renderMeihuaSection(chart, error) {
+        if (!chart) return [h2('梅花易數'), el('p', { class: 'err', text: `梅花易數排不出來：${error || '沒有梅花易數盤面。'}` })];
+        return [h2('梅花易數', chart.subject), renderMeihua(chart, { bare: true })];
+      }
+
       function renderReadingSection(reading, charts, zh) {
         const list = [charts[reading.system], charts.bazi, charts.ziwei, charts.xingming];
         return [
@@ -284,11 +297,14 @@
         const charts = { bazi: data.bazi || null, ziwei: data.ziwei || null, xingming: data.xingming || null };
         root.append(renderHead(birth, charts), ...renderBaziSection(charts.bazi), ...renderZiweiSection(charts.ziwei, data.ziwei_candidates),
           ...renderXingmingSection(charts.xingming, data.xingming_error, birth));
+        charts.meihua = data.meihua || null;
+        root.append(...renderMeihuaSection(charts.meihua, data.meihua_error));
         document.title = `${describe((charts.bazi || charts.ziwei || {}).birth || birth)}・命理報告`;
         setStatus('命理師解讀中…');
         const r1 = await readingBlock('bazi', '八字', birth, charts, extra);
         const r2 = await readingBlock('ziwei', '紫微', birth, charts, extra);
         const r3 = charts.xingming ? await readingBlock('xingming', '姓名學', birth, charts, extra) : null;
+        if (charts.meihua) await readingBlock('meihua', '梅花易數', birth, charts, extra);
         const disclaimer = (r1 && r1.disclaimer) || (r2 && r2.disclaimer) || (r3 && r3.disclaimer) || '本報告依命盤事實與程式規則產生，僅供參考，不構成醫療、投資、法律建議。';
         root.append(el('div', { class: 'report-foot' }, el('p', { class: 'disclaimer', text: disclaimer }), el('p', { class: 'hint', text: `命運市集・${new Date().toLocaleString('zh-TW', { hour12: false })} 產生${MOCK ? '・mock 模式（假資料）' : ''}` })));
         setStatus('完成，可按「列印／存 PDF」。');

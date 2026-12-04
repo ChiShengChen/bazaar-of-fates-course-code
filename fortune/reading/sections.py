@@ -169,5 +169,48 @@ def _xingming_directions(c: ChartData) -> list[Direction]:
     return out
 
 
+# ---------------------------------------------------------------- 梅花易數
+# 六段對應（課程規則）：梅花以體為自己、用為所問之事與對方；本卦看現況、互卦看過程、變卦看結局。
+#   總論＝本卦體用為主（兩票）＋互卦＋變卦（各一票）　性格＝體卦（描述）　事業＝互卦對體　感情＝本卦體用
+#   財運＝變卦對體　流年＝今年地支五行對體卦（課程延伸，比照卦氣）
+# 每一組生剋：生體、比和、體剋 +1；體生（洩）、剋體 −1。
+def _sgn(n: int) -> int:
+    return (n > 0) - (n < 0)
+
+
+def _pm(n: int) -> str:
+    return f"{n:+d}".replace("-", "−") if n else "0"
+
+
+def _rel_text(r: dict) -> str:
+    """「用坤土生體兌金，用生體」；比和的句子本身就有「比和」，不重複。"""
+    return r["text"] if r["label"] in r["text"] else f"{r['text']}，{r['label']}"
+
+
+def _meihua_directions(c: ChartData) -> list[Direction]:
+    r = c.payload["relations"]
+    rb, (h1, h2), rv, rl = r["ben"], r["hu"], r["bian"], r["liunian"]
+    hu = h1["score"] + h2["score"]
+    ov = 2 * _sgn(rb["score"]) + _sgn(hu) + _sgn(rv["score"])
+    rule = "生體、比和、體剋 +1，體生（洩）、剋體 −1"
+    return [
+        Direction("overview", _d(ov),
+                  f"本卦{rb['label']}（{_d(rb['score'])}，算兩票）、互卦{_d(hu)}、變卦{_d(rv['score'])}，合計 {_pm(ov)}"
+                  "（規則：本卦體用為主算兩票，互卦、變卦各一票；吉 +1、平 0、凶 −1，合計 ≥1 吉、≤−1 凶）",
+                  ["meihua.tiyong", "meihua.tiyong.hu", "meihua.tiyong.bian", "meihua.ben"]),
+        Direction("personality", "平", "性格段為描述，不判吉凶（看體卦）", ["meihua.ti", "meihua.ben"]),
+        Direction("career", _d(hu), f"事業看互卦（事情的中段與過程）：{h1['text']}、{h2['text']}，合計 {_pm(hu)}（規則：{rule}）",
+                  ["meihua.tiyong.hu", "meihua.hu"]),
+        Direction("love", _d(rb["score"]), f"感情看本卦體用（體為自己、用為對方）：{_rel_text(rb)}（規則：{rule}）",
+                  ["meihua.tiyong", "meihua.yong", "meihua.ti"]),
+        Direction("wealth", _d(rv["score"]), f"財運看變卦（事情的結局）：{_rel_text(rv)}（規則：{rule}）",
+                  ["meihua.tiyong.bian", "meihua.bian"]),
+        Direction("year", _d(rl["score"]), f"今年流年地支對體卦：{_rel_text(rl)}（課程延伸，比照卦氣；規則：{rule}）",
+                  ["meihua.liunian", "meihua.ti"]),
+    ]
+
+
 def directions(chart: ChartData) -> list[Direction]:
+    if chart.system == "meihua":
+        return _meihua_directions(chart)
     return {"bazi": _bazi_directions, "ziwei": _ziwei_directions, "xingming": _xingming_directions}[chart.system](chart)

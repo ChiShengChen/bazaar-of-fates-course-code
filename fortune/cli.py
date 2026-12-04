@@ -4,6 +4,8 @@
   python -m fortune reading bazi 1990-06-15 14:30 female
   python -m fortune name 陳美玲 1990-06-15 14:30 女    姓名學（五格、三才、81 數理、配八字喜用）
   python -m fortune reading xingming 陳美玲 1990-06-15 14:30 女
+  python -m fortune meihua 1990-06-15 14:30 女     梅花易數（年月日時起卦：本卦、互卦、變卦、體用生剋）
+  python -m fortune reading meihua 1990-06-15 14:30 女
   python -m fortune bot             啟動 Telegram 機器人（需 TELEGRAM_BOT_TOKEN）
 """
 
@@ -52,6 +54,13 @@ def main(argv: list[str] | None = None) -> None:
             print(cast("xingming", _birth(argv[1:])).facts_text())
         except NameInputError as e:
             print(f"姓名學：{e}")
+    elif cmd == "meihua":
+        from fortune.chart import cast
+        from fortune.meihua.engine import NeedsBirthHour
+        try:
+            print(cast("meihua", _birth(argv[1:])).facts_text())
+        except NeedsBirthHour as e:
+            print(f"梅花易數：{e}")
     elif cmd == "reading":
         from fortune.reading.report import make_reading
         system = argv[1]

@@ -81,6 +81,8 @@ def select_cards(chart: ChartData, limit: int = 30) -> list[Card]:
                         or f.id.startswith("bazi.liunian.") or f.id in ("bazi.changsheng.day", "bazi.changsheng.month"))
     elif chart.system == "xingming":
         text = " ".join(f.label + " " + f.value + " " + f.note for f in chart.facts if f.group != "筆畫")
+    elif chart.system == "meihua":           # 梅花：體用、互變、流年的生剋關係，加上盤上出現的八卦（體、用、互、變）
+        text = " ".join(f.label + " " + f.value + " " + f.note for f in chart.facts if f.group in ("卦", "體用", "流年"))
     else:
         keys = ("ziwei.palace.命宮", "ziwei.palace.夫妻宮", "ziwei.palace.官祿宮", "ziwei.palace.財帛宮",
                 "ziwei.palace.遷移宮", "ziwei.palace.福德宮", "ziwei.daxian.current", "ziwei.body_palace", "ziwei.laiyin_palace")

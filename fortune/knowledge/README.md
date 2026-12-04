@@ -47,6 +47,9 @@ source: 示範知識庫・課程編寫（綜合《子平真詮》《滴天髓》
 | 81 數理 | `shuli.` | `shuli.ji` 吉、`banji` 半吉、`xiong` 凶 |
 | 姓名五行 | `wuxing.` | `wuxing.mu` 木、`huo` 火、`tu` 土、`jin` 金、`shui` 水 |
 | 三才 | `sancai.` | `sancai.peizhi` 三才配置、`xiangsheng` 相生、`bihe` 比和、`xiangke` 相剋、`bazi` 姓名配八字 |
+| 梅花八卦 | `bagua.` | `bagua.qian` 乾、`dui` 兌、`li` 離、`zhen` 震、`xun` 巽、`kan` 坎、`gen` 艮、`kun` 坤（system: meihua） |
+| 梅花體用生剋 | `tiyong.` | `tiyong.bihe` 比和、`shengti` 生體、`tike` 體剋、`tisheng` 體生、`keti` 剋體 |
+| 梅花卦法 | `guafa.` | `guafa.tiyong` 體用、`hugua` 互卦、`biangua` 變卦 |
 | 十二長生 | `changsheng.` | `changsheng.zhangsheng` 長生、`muyu` 沐浴、`guandai` 冠帶、`linguan` 臨官、`diwang` 帝旺、`shuai` 衰、`bing` 病、`si` 死、`mu` 墓、`jue` 絕、`tai` 胎、`yang` 養 |
 
 ## 程式怎麼用

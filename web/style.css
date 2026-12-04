@@ -829,3 +829,37 @@ input:focus, select:focus { outline: none; border-color: var(--gold); box-shadow
   .xm-grids { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .xm-num { font-size: 1.25rem; }
 }
+
+/* ------------------------------------------------------------------ 梅花易數 */
+.mh-steps { margin: 8px 0 14px; padding-left: 1.4em; font-size: 0.9rem; color: var(--ink-soft); }
+.mh-steps li { margin: 4px 0; }
+.mh-steps li > b:first-child { color: var(--ink); font-weight: 600; }
+.mh-val { color: var(--gold); font-family: var(--serif); font-weight: 400; }
+.mh-note { display: block; color: var(--ink-mute); font-size: 0.75rem; }
+.mh-guas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0 0 14px; }
+.mh-gua { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 6px; border: 1px solid var(--line-soft); border-radius: var(--radius); }
+.mh-gua:first-child { border-color: var(--gold); background: var(--gold-soft); }
+.mh-gua-title { color: var(--ink-mute); font-weight: 400; font-size: 0.78rem; letter-spacing: 0.1em; }
+.mh-lines { display: flex; flex-direction: column; gap: 8px; }
+.mh-tri { position: relative; display: flex; flex-direction: column; gap: 5px; }
+.mh-line { position: relative; display: flex; justify-content: space-between; width: 68px; height: 8px; }
+.mh-line .seg { display: block; height: 100%; background: var(--ink); border-radius: 2px; }
+.mh-line.yang .seg { width: 100%; }
+.mh-line.yin .seg { width: 42%; }
+.mh-line.moving .seg { background: var(--cinnabar); }
+.mh-dot { position: absolute; left: calc(100% + 6px); top: 50%; transform: translateY(-50%); color: var(--cinnabar); font-size: 0.7rem; }
+.mh-role { position: absolute; right: calc(100% + 8px); top: 50%; transform: translateY(-50%); padding: 0 5px; border: 1px solid; border-radius: 999px; font-size: 0.7rem; }
+.mh-role.ti { color: var(--jade); border-color: var(--jade); }
+.mh-role.yong { color: var(--gold); border-color: var(--gold); }
+.mh-gua-name { font-family: var(--serif); font-size: 1.15rem; color: var(--ink); }
+.mh-gua-sub { color: var(--ink-mute); font-size: 0.72rem; }
+.mh-kv { margin-top: 4px; }
+.mh-how { margin-top: 12px; font-size: 0.85rem; }
+.mh-how summary { cursor: pointer; color: var(--gold); }
+.mh-how li { margin: 4px 0; color: var(--ink-soft); }
+.mh-how li b { color: var(--ink); font-weight: 600; }
+@media (max-width: 560px) {
+  .mh-guas { gap: 6px; }
+  .mh-line { width: 48px; }
+  .mh-gua-name { font-size: 1rem; }
+}

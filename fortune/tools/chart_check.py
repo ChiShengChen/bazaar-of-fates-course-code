@@ -74,6 +74,23 @@ def run_case(case: dict) -> dict:
             have = got["xingming"].get(k)
             if have != want:
                 diffs.append({"system": "xingming", "field": k, "want": want, "got": have})
+    if "meihua" in exp:
+        from fortune.meihua import engine as MH
+        try:
+            m = MH.cast(birth, MH.Rules(**school.meihua.model_dump()))
+            got["meihua"] = {"lunar": m.lunar["text"], "upper_sum": m.numbers["upper_sum"], "lower_sum": m.numbers["lower_sum"],
+                             "upper": m.upper, "lower": m.lower, "moving": m.moving, "ben": m.ben.name, "hu": m.hu.name,
+                             "bian": m.bian.name, "ti": m.ti, "yong": m.yong, "relation": m.rel_ben["label"]}
+            for k, want in (exp["meihua"] if isinstance(exp["meihua"], dict) else {}).items():
+                have = got["meihua"].get(k)
+                if have != want:
+                    diffs.append({"system": "meihua", "field": k, "want": want, "got": have})
+            if exp["meihua"] == "needs_birth_time":
+                diffs.append({"system": "meihua", "field": "cast", "want": "needs_birth_time", "got": m.ben.name})
+        except MH.NeedsBirthHour:
+            got["meihua"] = "needs_birth_time"
+            if exp["meihua"] != "needs_birth_time":
+                diffs.append({"system": "meihua", "field": "cast", "want": exp["meihua"], "got": "needs_birth_time"})
     return {"id": case["id"], "title": case.get("title", ""), "note": case.get("note", ""), "ok": not diffs, "diffs": diffs, "got": got}
 
 

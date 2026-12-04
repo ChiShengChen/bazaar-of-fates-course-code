@@ -55,6 +55,11 @@ class XingmingRules(BaseModel):
     jiashu: Literal["on", "off"] = "on"                                    # 單姓天格、單名地格加假數 1｜不加
 
 
+class MeihuaRules(BaseModel):
+    hour_source: Literal["true_solar", "clock"] = "true_solar"             # 時辰數用真太陽時｜手錶時間
+    late_zi: Literal["same_day", "next_day"] = "same_day"                  # 晚子時（23 時後）的農曆日：不換｜換隔日
+
+
 class School(BaseModel):
     name: str = "default"
     title: str = "課程預設"
@@ -63,6 +68,7 @@ class School(BaseModel):
     bazi: BaziRules = Field(default_factory=BaziRules)
     ziwei: ZiweiRules = Field(default_factory=ZiweiRules)
     xingming: XingmingRules = Field(default_factory=XingmingRules)
+    meihua: MeihuaRules = Field(default_factory=MeihuaRules)
 
     def summary(self, system: str | None = None) -> str:
         """給 AI 與畫面看的一行說明。姓名學的開關只在姓名學的盤上列出。"""
@@ -77,6 +83,9 @@ class School(BaseModel):
         ]
         if system == "xingming":
             parts.append(f"姓名筆畫{'用康熙' if self.xingming.stroke_basis == 'kangxi' else '用現代'}")
+        if system == "meihua":
+            m = self.meihua
+            parts.append(f"梅花時辰{'用真太陽時' if m.hour_source == 'true_solar' else '用手錶時間'}、晚子時農曆日{'不換' if m.late_zi == 'same_day' else '算隔日'}")
         return f"{self.title}：" + "、".join(parts)
 
     def as_dict(self) -> dict[str, Any]:
@@ -107,6 +116,10 @@ OPTION_LABELS: dict[str, dict[str, dict[str, str]]] = {
         "numeral_strokes": {"value": "一～十照數值算（四算 4、九算 9）", "shape": "一～十照字形算（四算 5、九算 2）"},
         "jiashu": {"on": "單姓天格、單名地格加假數 1", "off": "不加假數"},
     },
+}
+OPTION_LABELS["meihua"] = {
+    "hour_source": {"true_solar": "梅花時辰數用真太陽時", "clock": "梅花時辰數用手錶時間"},
+    "late_zi": {"same_day": "晚子時農曆日不換（日數照當天）", "next_day": "晚子時農曆日算隔日（日數加一）"},
 }
 
 
@@ -154,6 +167,9 @@ def resolve(name: str | None = None, overrides: dict[str, Any] | None = None) ->
         for k, v in (overrides.get(sysname) or {}).items():
             if k in data[sysname]:
                 data[sysname][k] = v
+    for k, v in (overrides.get("meihua") or {}).items():
+        if k in data["meihua"]:
+            data["meihua"][k] = v
     data["name"] = f"{base.name}+custom"
     data["title"] = f"{base.title}（單次覆寫）"
     return School.model_validate(data)        # 不合法的選項值會在這裡丟 ValidationError

@@ -84,6 +84,47 @@ def _xingming_issues(s, sent: str, chart: ChartData) -> list[dict[str, Any]]:
     return out
 
 
+_YAO_NUM = {"初": 1, "一": 1, "二": 2, "三": 3, "四": 4, "五": 5, "上": 6, "六": 6}
+
+
+def _meihua_issues(s, sent: str, chart: ChartData) -> list[dict[str, Any]]:
+    """梅花易數：卦名要是本卦／互卦／變卦之一；「本卦是…」「體卦…」「動爻…」「上卦數…」要跟盤上一致；八卦配的五行不能說錯。"""
+    from fortune.meihua.engine import NAMES, TRIGRAMS
+    p = chart.payload
+    gua = {"本卦": p["ben"]["name"], "互卦": p["hu"]["name"], "變卦": p["bian"]["name"]}
+    tri = {"上卦": p["upper"], "下卦": p["lower"], "體卦": p["ti"], "用卦": p["yong"]}
+    nums = {"上卦數": p["numbers"]["upper_sum"], "下卦數": p["numbers"]["lower_sum"]}
+    out = []
+
+    def bad(rule: str) -> None:
+        out.append({"section": s.key, "sentence": sent.strip(), "rule": rule})
+
+    for name in NAMES.values():
+        if name in sent and name not in gua.values():
+            bad(f"卦名「{name}」不在本盤（本卦{gua['本卦']}、互卦{gua['互卦']}、變卦{gua['變卦']}）")
+    for m in re.finditer(r"(本卦|互卦|變卦)(?:是|為|：|:)?「?([一-鿿]{3,4})", sent):
+        got = next((n for n in NAMES.values() if m.group(2).startswith(n)), None)
+        if got and got != gua[m.group(1)]:
+            bad(f"{m.group(1)}是{gua[m.group(1)]}，不是{got}")
+    for m in re.finditer(r"(上卦|下卦|體卦|用卦)(?:是|為|：|:)?「?([乾兌離震巽坎艮坤])", sent):
+        if m.group(2) != tri[m.group(1)]:
+            bad(f"{m.group(1)}是{tri[m.group(1)]}，不是{m.group(2)}")
+    for m in re.finditer(r"動(?:爻)?(?:在|是|為|：|:)?\s*(?:第\s*)?([1-6]|[初一二三四五六上])\s*爻", sent):
+        n = int(m.group(1)) if m.group(1).isdigit() else _YAO_NUM[m.group(1)]
+        if n != p["moving"]:
+            bad(f"動爻是第 {p['moving']} 爻，不是第 {n} 爻")
+    for m in re.finditer(r"(上卦數|下卦數)(?:是|為|共|：|:|\s)*(\d{1,3})(?!\d)", sent):
+        if int(m.group(2)) != nums[m.group(1)]:
+            bad(f"{m.group(1)}是 {nums[m.group(1)]}，不是 {m.group(2)}")
+    for m in re.finditer(r"([乾兌離震巽坎艮坤])(?:卦)?(?:（|\()?(?:五行)?(?:屬|為|是)?([木火土金水])", sent):
+        if m.group(2) != TRIGRAMS[m.group(1)]["wuxing"]:
+            bad(f"{m.group(1)}卦五行屬{TRIGRAMS[m.group(1)]['wuxing']}，不是{m.group(2)}")
+    m = re.search(r"(?:本卦|體用)[^。；]{0,12}?(用生體|體生用|用剋體|體剋用)", sent)
+    if m and m.group(1) != p["relations"]["ben"]["label"] and not re.search(r"規則|傳統上|通論|一般|指的是|也就是|所謂|知識卡|為吉|為凶", sent):
+        bad(f"本卦體用是{p['relations']['ben']['label']}，不是{m.group(1)}")
+    return out
+
+
 def chart_check(reading: "Reading", chart: ChartData) -> dict[str, Any]:
     v = _vocab_in_chart(chart)
     issues = []
@@ -93,6 +134,8 @@ def chart_check(reading: "Reading", chart: ChartData) -> dict[str, Any]:
                 continue                              # 在講流派歧見的句子，不當成對本盤的宣稱
             if chart.system == "xingming":
                 issues += _xingming_issues(s, sent, chart)
+            elif chart.system == "meihua":
+                issues += _meihua_issues(s, sent, chart)
             elif chart.system == "bazi":
                 for g in TEN_GODS:
                     if g not in sent or g in v["gods"]:

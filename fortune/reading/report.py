@@ -185,6 +185,46 @@ def mock_reading(chart: ChartData, cards: list[Card], dirs: list[Direction], per
             f"八字喜用五行為{fav.value}（{fav.note}）。姓名這邊{link.value}；各格對照：{link.note}。{tone[d.direction]}。"
             "姓名不隨年份變，這一段看的是名字與八字的配合，不是流年。",
             ["xingming.bazi.link", "xingming.bazi.favourable"], ["sancai.bazi"]))
+    elif chart.system == "meihua":
+        p, T = chart.payload, chart.payload["trigrams"]
+        rel = p["relations"]
+        ti, yong, hu, bian = p["ti"], p["yong"], p["hu"], p["bian"]
+        bagua = lambda x: f"bagua.{T[x]['id']}"  # noqa: E731
+        ty = lambda r: f"tiyong.{r['kind']}"  # noqa: E731
+        rt = lambda r: r["text"] if r["label"] in r["text"] else f"{r['text']}，{r['label']}"  # noqa: E731
+        d0 = next(x for x in dirs if x.key == "overview")
+        parts.append(sec("overview",
+            f"本卦{p['ben']['name']}，上{p['upper']}下{p['lower']}，動在{f['meihua.moving'].value.split('（')[0]}；"
+            f"體卦{ti}（{T[ti]['wuxing']}）、用卦{yong}（{T[yong]['wuxing']}），{rt(rel['ben'])}。"
+            f"互卦{hu['name']}看過程，變卦{bian['name']}看結局。{tone[d0.direction]}。這一段的方向來自：{d0.reason}。",
+            ["meihua.ben", "meihua.ti", "meihua.yong", "meihua.tiyong", "meihua.tiyong.hu", "meihua.tiyong.bian"],
+            ["guafa.tiyong", ty(rel["ben"]), bagua(ti)]))
+        parts.append(sec("personality",
+            f"性格看體卦：體卦{ti}，五行屬{T[ti]['wuxing']}，性情是「{T[ti]['nature']}」。體卦代表自己，{ti}的正面與負面特質見知識卡；"
+            "這是由卦象引申的描述，不判吉凶。",
+            ["meihua.ti", "meihua.ben"], [bagua(ti)]))
+        h1, h2 = rel["hu"]
+        d = next(x for x in dirs if x.key == "career")
+        parts.append(sec("career",
+            f"事業看互卦，也就是事情的中段與經營過程：互卦{hu['name']}，上互{hu['upper']}、下互{hu['lower']}。{h1['text']}，{h2['text']}。"
+            f"{tone[d.direction]}；判定規則：{d.reason}。",
+            ["meihua.hu", "meihua.tiyong.hu", "meihua.ti"], ["guafa.hugua", ty(h1), ty(h2)]))
+        d = next(x for x in dirs if x.key == "love")
+        parts.append(sec("love",
+            f"感情看本卦體用：體為自己、用為對方。用卦{yong}（{T[yong]['wuxing']}），{rt(rel['ben'])}。"
+            f"{tone[d.direction]}；判定規則：{d.reason}。",
+            ["meihua.tiyong", "meihua.yong", "meihua.ti"], [ty(rel["ben"]), bagua(yong), "guafa.tiyong"]))
+        d = next(x for x in dirs if x.key == "wealth")
+        parts.append(sec("wealth",
+            f"財運看變卦，也就是事情的結局：變卦{bian['name']}，{p['yong_pos']}{yong}變成{p['bian_yong']}，{rt(rel['bian'])}。"
+            f"{tone[d.direction]}；判定規則：{d.reason}。",
+            ["meihua.bian", "meihua.tiyong.bian"], ["guafa.biangua", ty(rel["bian"]), bagua(p["bian_yong"])]))
+        ln = f["meihua.liunian"]
+        d = next(x for x in dirs if x.key == "year")
+        parts.append(sec("year",
+            f"{ln.label}：{ln.value}，{rel['liunian']['text']}。{tone[d.direction]}。"
+            "這一段是課程延伸：比照梅花看體卦得不得時令的「卦氣」，把今年地支的五行對體卦論生剋，不是《梅花易數》原文的流年法。",
+            ["meihua.liunian", "meihua.ti"], [ty(rel["liunian"]), bagua(ti)]))
     else:
         life, soul, five = f["ziwei.palace.命宮"], f["ziwei.soul_star"], f["ziwei.five_class"]
         d0 = next(x for x in dirs if x.key == "overview")

@@ -8,3 +8,5 @@ bazi:
   late_zi: same_day
 ziwei:
   hour_source: clock
+meihua:
+  hour_source: clock

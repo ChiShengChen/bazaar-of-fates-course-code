@@ -26,7 +26,7 @@ class Fact(BaseModel):
 
 
 class ChartData(BaseModel):
-    system: Literal["bazi", "ziwei", "xingming"]
+    system: Literal["bazi", "ziwei", "xingming", "meihua"]
     system_zh: str
     subject: str
     birth: dict[str, Any]
@@ -431,6 +431,96 @@ def xingming_chart(birth: BirthInput, *, today: date | None = None, years_ahead:
                      school=_school_info(school, "xingming"))
 
 
+# ---------------------------------------------------------------- 梅花易數 → ChartData
+_HOW_MEIHUA = {
+    "lunar": "公曆換農曆（lunardate）；時辰依流派用真太陽時或手錶時間（23–1 時子、1–3 時丑……）；"
+             "晚子時（23 時後）的農曆日依流派不換或算隔日；閏月照本月的月數。",
+    "sum_upper": "上卦數＝年支數＋農曆月＋農曆日。年支數照農曆年的地支：子 1、丑 2……亥 12（不是八字以立春換年的年柱）。",
+    "sum_lower": "下卦數＝上卦數＋時辰數（子 1、丑 2……亥 12）。",
+    "trigram": "除以 8 取餘數，餘 0 當 8；對先天八卦數：乾 1、兌 2、離 3、震 4、巽 5、坎 6、艮 7、坤 8。",
+    "moving": "下卦數除以 6 取餘數，餘 0 當 6；由下往上數：初、二、三、四、五、上爻。動爻在一到三爻，下卦是用卦；在四到六爻，上卦是用卦。",
+    "ben": "上卦在上、下卦在下，查六十四卦表（文王卦序）。卦名＝上卦象＋下卦象＋卦名，上下同卦叫「某為某」。",
+    "hu": "本卦去掉初爻與上爻：二、三、四爻組成下互卦，三、四、五爻組成上互卦，再查六十四卦表。互卦看事情的中段與過程。",
+    "bian": "動爻陰陽互換（陽變陰、陰變陽），其餘五爻不動，再查六十四卦表。變卦看事情的結局。",
+    "tiyong": "動爻所在的卦是用卦，另一卦是體卦。八卦五行：乾兌金、離火、震巽木、坎水、坤艮土。"
+              "用生體、比和、體剋用為吉；體生用（耗洩）、用剋體（受制）為凶。",
+    "hu_rel": "互卦上下兩卦各自對體卦論生剋：生體、比和、體剋 +1；體生（洩）、剋體 −1；合計 ≥1 吉、≤−1 凶、0 平（課程規則）。",
+    "bian_rel": "看變卦裡由用卦變出來的那一卦（體卦不變）對體卦的生剋；判語同本卦體用。",
+    "liunian": "課程延伸，不是《梅花易數》原文的流年法：比照梅花看體卦得不得時令的「卦氣」，把今年（農曆年）地支的五行對體卦論生剋。",
+}
+
+
+def meihua_chart(birth: BirthInput, *, today: date | None = None, years_ahead: int = 2, school=None, _no_alt: bool = False) -> ChartData:
+    from fortune.meihua import engine as M
+    from fortune.school import resolve as _resolve_school
+
+    school = school or _resolve_school()
+    today = today or date.today()
+    c = M.cast(birth, M.Rules(**school.meihua.model_dump()))      # 沒有時辰丟 NeedsBirthHour，由上層接住
+    n, lu, T = c.numbers, c.lunar, M.TRIGRAMS
+    tg = lambda x: f"{x}{T[x]['symbol']}（{T[x]['image']}，五行{T[x]['wuxing']}）"  # noqa: E731
+    ti_pos = "上卦" if c.yong_pos == "下卦" else "下卦"
+    tone = lambda s: "吉" if s >= 1 else ("凶" if s <= -1 else "平")  # noqa: E731
+    sgn = lambda s: f"{s:+d}".replace("-", "−")  # noqa: E731
+    facts: list[Fact] = []
+    facts.append(Fact(id="meihua.lunar", group="起卦", label="起卦時間（農曆）", value=lu["text"],
+                      note=c.hour_note + (f"；農曆日依 {lu['solar_date']} 換算" if lu["solar_date"] != birth.birth_date.isoformat() else ""),
+                      how=_HOW_MEIHUA["lunar"]))
+    facts.append(Fact(id="meihua.sum.upper", group="起卦", label="上卦數（年＋月＋日）", value=str(n["upper_sum"]),
+                      note=f"年支{lu['year_branch']} {n['year_branch']}＋{'閏' if lu['is_leap'] else ''}{M.LUNAR_MONTHS[n['month'] - 1]} {n['month']}"
+                           f"＋{M.lunar_day_name(n['day'])} {n['day']}＝{n['upper_sum']}",
+                      how=_HOW_MEIHUA["sum_upper"]))
+    facts.append(Fact(id="meihua.sum.lower", group="起卦", label="下卦數（再加時辰）", value=str(n["lower_sum"]),
+                      note=f"上卦數 {n['upper_sum']}＋{lu['hour_branch']}時 {n['hour']}＝{n['lower_sum']}", how=_HOW_MEIHUA["sum_lower"]))
+    for key, zh, total, name in (("upper", "上卦", n["upper_sum"], c.upper), ("lower", "下卦", n["lower_sum"], c.lower)):
+        facts.append(Fact(id=f"meihua.{key}", group="起卦", label=zh, value=tg(name),
+                          note=f"{M.div_text(total, 8)} → 先天數 {M.ORDER.index(name) + 1}＝{name}", how=_HOW_MEIHUA["trigram"]))
+    facts.append(Fact(id="meihua.moving", group="起卦", label="動爻", value=f"{M.YAO_NAMES[c.moving - 1]}（第 {c.moving} 爻）",
+                      note=f"{M.div_text(n['lower_sum'], 6)} → 第 {c.moving} 爻；在{c.yong_pos}，所以{c.yong_pos}{c.yong}是用卦",
+                      how=_HOW_MEIHUA["moving"]))
+    ben, hu, bian = c.ben, c.hu, c.bian
+    facts.append(Fact(id="meihua.ben", group="卦", label="本卦", value=f"{ben.name}（第 {ben.num} 卦）",
+                      note=f"上{c.upper}下{c.lower}；六爻由下而上：{ben.lines_text()}", how=_HOW_MEIHUA["ben"]))
+    facts.append(Fact(id="meihua.hu", group="卦", label="互卦", value=f"{hu.name}（第 {hu.num} 卦）",
+                      note=f"二三四爻{ben.lines_text(1, 4)} → 下互{hu.lower}；三四五爻{ben.lines_text(2, 5)} → 上互{hu.upper}",
+                      how=_HOW_MEIHUA["hu"]))
+    facts.append(Fact(id="meihua.bian", group="卦", label="變卦", value=f"{bian.name}（第 {bian.num} 卦）",
+                      note=f"第 {c.moving} 爻{'陽變陰' if ben.lines[c.moving - 1] else '陰變陽'}：{c.yong_pos}{c.yong}變{c.bian_yong}，{ti_pos}{c.ti}不動",
+                      how=_HOW_MEIHUA["bian"]))
+    facts.append(Fact(id="meihua.ti", group="體用", label="體卦", value=f"{c.ti}（{T[c.ti]['wuxing']}）",
+                      note=f"{ti_pos}不含動爻 → 體卦，代表自己；{c.ti}的性情是「{T[c.ti]['nature']}」", how=_HOW_MEIHUA["tiyong"]))
+    facts.append(Fact(id="meihua.yong", group="體用", label="用卦", value=f"{c.yong}（{T[c.yong]['wuxing']}）",
+                      note=f"動爻在{c.yong_pos} → 用卦，代表所問之事、對方或環境", how=_HOW_MEIHUA["tiyong"]))
+    rb, rv, (h1, h2) = c.rel_ben, c.rel_bian, c.rel_hu
+    facts.append(Fact(id="meihua.tiyong", group="體用", label="體用生剋（本卦）", value=f"{rb['label']}・{rb['verdict']}",
+                      note=f"{rb['text']}；{rb['why']}", how=_HOW_MEIHUA["tiyong"]))
+    hs = h1["score"] + h2["score"]
+    facts.append(Fact(id="meihua.tiyong.hu", group="體用", label="互卦對體（過程）", value=f"{h1['label']}、{h2['label']}・{tone(hs)}",
+                      note=f"{h1['text']} {sgn(h1['score'])}；{h2['text']} {sgn(h2['score'])}；合計 {sgn(hs)}", how=_HOW_MEIHUA["hu_rel"]))
+    facts.append(Fact(id="meihua.tiyong.bian", group="體用", label="變卦對體（結局）", value=f"{rv['label']}・{rv['verdict']}",
+                      note=f"{rv['text']}；{rv['why']}", how=_HOW_MEIHUA["bian_rel"]))
+    ln = M.liunian(today, c.ti)
+    lr = ln["rel"]
+    facts.append(Fact(id="meihua.liunian", group="流年", label=f"{ln['year']} 流年對體", value=f"{ln['gz']}年・{lr['label']}・{lr['verdict']}",
+                      note=f"{lr['text']}・今年（以農曆新年為界）", how=_HOW_MEIHUA["liunian"]))
+
+    involved = list(dict.fromkeys([c.upper, c.lower, hu.upper, hu.lower, bian.upper, bian.lower]))
+    payload = {
+        "numbers": n, "lunar": lu, "hour_note": c.hour_note,
+        "upper": c.upper, "lower": c.lower, "moving": c.moving, "yong_pos": c.yong_pos,
+        "ben": ben.as_dict(), "hu": hu.as_dict(), "bian": bian.as_dict(),
+        "ti": c.ti, "yong": c.yong, "bian_yong": c.bian_yong,
+        "relations": {"ben": rb, "hu": [h1, h2], "bian": rv, "liunian": lr},
+        "liunian": {k: ln[k] for k in ("year", "gz", "branch", "element")},
+        "trigrams": {x: {"number": M.ORDER.index(x) + 1, "symbol": T[x]["symbol"], "image": T[x]["image"], "wuxing": T[x]["wuxing"],
+                         "nature": T[x]["nature"], "lines": list(T[x]["lines"]), "id": M.TRIGRAM_IDS[x]} for x in involved},
+    }
+    info = _school_info(school, "meihua")
+    info["settings"]["meihua"] = school.meihua.model_dump()
+    return ChartData(system="meihua", system_zh="梅花易數", subject=birth.label(), birth=birth.model_dump(mode="json"),
+                     cast_at=datetime.now(), facts=facts, payload=payload, warnings=c.warnings, missing=[], school=info)
+
+
 def _stars_text(p) -> str:
     parts = []
     if p.major:
@@ -455,9 +545,11 @@ _SWITCHES = {
     "ziwei": [("ziwei", k) for k in ("leap_month", "sihua_variant", "hour_source", "late_zi", "tianma_basis")] + [("bazi", "xusui_boundary")],
     "xingming": [("xingming", k) for k in ("stroke_basis", "numeral_strokes", "jiashu")] + [("bazi", "strength_method")],
 }
+_SWITCHES["meihua"] = [("meihua", k) for k in ("hour_source", "late_zi")]
 
 
 _CHART_FN = {"bazi": bazi_chart, "ziwei": ziwei_chart, "xingming": xingming_chart}
+_CHART_FN["meihua"] = meihua_chart
 
 
 def _attach_alternatives(chart: ChartData, birth: BirthInput, today: date, school, years_ahead: int) -> None:

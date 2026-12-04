@@ -23,3 +23,6 @@ xingming:
   stroke_basis: kangxi
   numeral_strokes: value
   jiashu: "on"
+meihua:
+  hour_source: true_solar
+  late_zi: same_day

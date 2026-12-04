@@ -19,6 +19,7 @@ from fortune.chat.session import chat as do_chat
 from fortune.chat.session import delete_session
 from fortune.config import ROOT, get_settings
 from fortune.knowledge.store import get_card, load_cards
+from fortune.meihua.engine import NeedsBirthHour
 from fortune.reading.checks import run_checks
 from fortune.reading.consistency import consistency_report
 from fortune.reading.persona import load_persona
@@ -39,8 +40,14 @@ def _name_error(e: NameInputError) -> JSONResponse:
     return _err(422, e.code, str(e))
 
 
+def _meihua_error(e: NeedsBirthHour) -> JSONResponse:
+    return _err(422, e.code, str(e), system="meihua")
+
+
 def _name_guard(system: str, birth: BirthInput) -> JSONResponse | None:
     """姓名學在扣用量之前先驗姓名（沒填、非中文、查不到筆畫），錯了直接回 422。"""
+    if system == "meihua" and not birth.has_time:     # 梅花易數同樣在扣用量之前擋：沒時辰起不了下卦與動爻
+        return _meihua_error(NeedsBirthHour())
     if system != "xingming":
         return None
     try:
@@ -219,6 +226,8 @@ def api_cast(req: CastRequest):
         return _err(422, "needs_birth_time", "紫微斗數需要出生時辰，請對照候選命宮補填", candidates=e.candidates)
     except NameInputError as e:
         return _name_error(e)
+    except NeedsBirthHour as e:
+        return _meihua_error(e)
     except KeyError as e:
         return _err(400, "bad_request", str(e))
 
@@ -237,6 +246,11 @@ def api_cast_all(req: AllRequest):
             out["xingming"] = cast("xingming", req.birth, school=sch)
         except NameInputError as e:
             out["xingming_error"] = str(e)
+    out["meihua"], out["meihua_error"] = None, None      # 梅花易數：有時辰才排（下卦與動爻要加時辰數）
+    try:
+        out["meihua"] = cast("meihua", req.birth, school=sch)
+    except NeedsBirthHour as e:
+        out["meihua_error"] = str(e)
     return out
 
 
